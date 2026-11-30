@@ -10,7 +10,9 @@
 (function (global) {
   'use strict';
 
+  // 排頭係 443 埠（標準 HTTPS 埠，學校防火牆通常唔擋）；其餘三個係後備。
   var BROKERS = [
+    'wss://mqtt.eclipseprojects.io:443/mqtt',
     'wss://broker.emqx.io:8084/mqtt',
     'wss://broker.hivemq.com:8884/mqtt',
     'wss://test.mosquitto.org:8081/mqtt'
