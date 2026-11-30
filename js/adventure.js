@@ -1,11 +1,11 @@
 /**
- * 聰明鳥 — protagonist adventure progress (run / jump / fly).
- * Advances on correct answers; stumbles briefly on wrong.
+ * 小芽（滬江人仔）— adventure progress. Stage names stay; the bird is the bean.
+ * Correct: standing smile or wave. Wrong: grayscale shake +「唔開心」.
  */
 (function (global) {
   'use strict';
 
-  var HERO_NAME = '聰明鳥';
+  var HERO_NAME = '小芽';
 
   /** Mission stages (index = stage) */
   var STAGES = [
@@ -36,20 +36,20 @@
     return Math.min(100, Math.round((correct / t) * 100));
   }
 
-  /** Cute bird SVG; pose via CSS class on wrapper */
-  function birdSvg(extraClass) {
+  function beanFile(who, pose) {
+    var wave = pose === 'cheer' || pose === 'jump' || pose === 'fly' || pose === 'soar';
+    if (who === 'girl') return wave ? 'assets/girl-u-b.png' : 'assets/girl-u-a.png';
+    return wave ? 'assets/boy-u-b.png' : 'assets/boy-u-a.png';
+  }
+
+  /** School-uniform sprout bean. who: boy | girl. Pose picks smile vs wave. */
+  function beanImg(who, pose, extraClass) {
+    var sad = pose === 'stumble';
     return (
-      '<svg class="bird-svg ' + (extraClass || '') + '" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-      '<ellipse class="bird-body" cx="30" cy="34" rx="16" ry="13"/>' +
-      '<circle class="bird-head" cx="44" cy="24" r="11"/>' +
-      '<circle class="bird-eye" cx="47" cy="22" r="2.2"/>' +
-      '<circle class="bird-eye-shine" cx="47.6" cy="21.4" r="0.7"/>' +
-      '<path class="bird-beak" d="M54 24 L62 26 L54 29 Z"/>' +
-      '<path class="bird-wing" d="M22 32 Q14 22 20 36 Q24 38 28 34 Z"/>' +
-      '<path class="bird-tail" d="M16 36 L8 30 L10 40 L16 38 Z"/>' +
-      '<ellipse class="bird-belly" cx="30" cy="37" rx="9" ry="7"/>' +
-      '<path class="bird-scarf" d="M36 30 Q42 34 40 20" fill="none"/>' +
-      '</svg>'
+      '<span class="bean-frame' + (sad ? ' bean-frame--sad' : '') + '">' +
+      '<img class="bean-img ' + (extraClass || '') + '" src="' + beanFile(who, pose) + '" alt="" />' +
+      (sad ? '<span class="bean-sad-label">唔開心</span>' : '') +
+      '</span>'
     );
   }
 
@@ -127,7 +127,7 @@
     return (
       '<div class="adv-strip' + (opts.variant ? ' adv-strip--' + opts.variant : '') + '" data-stage="' + stage + '">' +
       '<div class="adv-head">' +
-      '<span class="adv-hero-name">🐦 ' + HERO_NAME + '</span>' +
+      '<span class="adv-hero-name">' + HERO_NAME + '</span>' +
       '<span class="adv-stage-name">' + label + STAGES[stage].name +
       (pose === 'stumble' ? '（絆倒…）' : pose === 'cheer' ? '（完成！）' : '') +
       '</span>' +
@@ -135,7 +135,7 @@
       '<div class="adv-track-wrap">' +
       sceneBackdrop(stage) +
       '<div class="adv-bird-wrap pose-' + pose + '" style="left:' + leftPct + '%">' +
-      birdSvg() +
+      beanImg('boy', pose) +
       '</div>' +
       '<div class="adv-rail"><div class="adv-rail-fill" style="width:' + pct + '%"></div></div>' +
       '</div>' +
@@ -149,8 +149,11 @@
     return (
       '<div class="home-hero-art" aria-hidden="true">' +
       '<div class="home-sky">' +
-      birdSvg('bird-home') +
-      '<div class="home-caption"><strong>' + HERO_NAME + '</strong> 等你一齊闖關！答對就跑、跳、飛～</div>' +
+      '<span class="home-beans">' +
+      beanImg('boy', 'cheer', 'bean-home') +
+      beanImg('girl', 'cheer', 'bean-home') +
+      '</span>' +
+      '<div class="home-caption">我哋等你一齊嚟闖關！</div>' +
       '</div></div>'
     );
   }
@@ -171,12 +174,15 @@
       '<div class="vs-center" data-stage="' + stage + '">' +
       '<div class="vs-center-scores">' +
       '<span class="vs-pill vs-pill-a">A ' + aCorrect + '✓</span>' +
-      '<span class="vs-center-title">🐦 ' + HERO_NAME + ' · ' + STAGES[stage].name + '</span>' +
+      '<span class="vs-center-title">' + HERO_NAME + ' · ' + STAGES[stage].name + '</span>' +
       '<span class="vs-pill vs-pill-b">B ' + bCorrect + '✓</span>' +
       '</div>' +
       '<div class="vs-center-bird-row">' +
       '<div class="vs-mini-bar"><div class="vs-mini-fill a" style="width:' + pctA + '%"></div></div>' +
-      '<div class="vs-center-bird pose-' + pose + '">' + birdSvg('bird-vs-center') + '</div>' +
+      '<div class="vs-center-bird pose-' + pose + ' bean-pair">' +
+      beanImg('boy', pose, 'bean-vs') +
+      beanImg('girl', pose, 'bean-vs') +
+      '</div>' +
       '<div class="vs-mini-bar"><div class="vs-mini-fill b" style="width:' + pctB + '%"></div></div>' +
       '</div>' +
       '</div>'
@@ -188,7 +194,8 @@
     STAGES: STAGES,
     stageFromCorrect: stageFromCorrect,
     progressPct: progressPct,
-    birdSvg: birdSvg,
+    beanImg: beanImg,
+    beanFile: beanFile,
     renderStrip: renderStrip,
     homeBannerHtml: homeBannerHtml,
     renderVersusCenter: renderVersusCenter

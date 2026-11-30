@@ -1,19 +1,41 @@
 /**
- * UI controller — 小六數學競技場
- * Versus: opposite seating (top A rotated 180°, bottom B), simultaneous answers.
+ * UI controller – 小六數學競技場
+ * - Versus: opposite seating (top A rotated 180°, bottom B), simultaneous answers.
+ * - Solo: 3-wrong-answer scaffolding ("答錯三次觸發引導性問題") + review-mistakes round.
  */
 (function () {
   'use strict';
 
   var state = {
-    topic: 'mixed',
+    topic: 'frac4',
     mode: 'solo',
     difficulty: 'normal',
     session: null,
     timerId: null,
     data: null,
     advPose: 'idle',
-    advPoseTimer: null
+    advPoseTimer: null,
+    paceId: null,
+    briefQ: null,
+    lastMissedQuestions: []
+  };
+
+  var BLURB = {
+    dec4: '小數加減乘除：加減要對齊小數點，乘除先當整數計，再點啱小數點。',
+    frac4: '分數加減乘除，通分母再計，答案約簡至最簡分數。',
+    conv: '分數、小數、百分數可以互相轉換；化分數記得約簡至最簡。',
+    avg: '平均數 = 總和 ÷ 數目；知道平均數可以求返總和。',
+    pct: '百分數即係分母係 100 的分數；折扣、利息、增減都係咁計。',
+    ratio: '化簡比、求比值、按比例分配。',
+    speed: '距離 = 速率 × 時間，留意單位要一致。',
+    circle: '圓周 = π × 直徑，圓面積 = π × 半徑²；π 取 3.14。',
+    stats: '讀棒形圖、折線圖、圓形圖：先睇標題同單位，再逐格讀數。',
+    capvol: '長方體體積 = 長 × 闊 × 高；1 立方厘米 = 1 毫升，1 立方分米 = 1 升。',
+    alg: '解方程：加變減、乘變除，將未知數留喺一邊。',
+    solids: '數面、稜、頂點：角柱 n+2 面、3n 條稜；角錐 n+1 面、2n 條稜。',
+    nets: '正方體展開圖有 6 個正方形；摺起時唔可以重疊、唔可以缺面。',
+    sym: '沿對稱軸摺合，兩邊完全重合；數一數有幾多條對稱軸。',
+    mixper: '周界、面積、體積混合題：睇清楚問咩，先揀啱公式。'
   };
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -37,22 +59,61 @@
   }
 
   function typeLabel(t) {
-    return ({ fill: '填充', mc: '選擇', tf: '判斷', compare: '比較' })[t] || t;
+    return ({ fill: '填充', mc: '選擇', tf: '判斷', compare: '比較', multi: '多選' })[t] || t;
   }
 
-  function formatAnswerDisplay(ans) {
+  function formatAnswerDisplay(ans, q) {
+    if (q && q.answerHtml) return q.answerHtml;
     if (typeof ans === 'boolean') return ans ? '對' : '錯';
+    if (ans && typeof ans === 'object' && ans.h != null && ans.m != null && ans.q == null) {
+      return Diagrams.timeDigital(Number(ans.h), Number(ans.m));
+    }
+    if (ans && typeof ans === 'object' && ans.q != null && ans.r != null) {
+      return '商 ' + Frac.escape(String(ans.q)) + ' 餘 ' + Frac.escape(String(ans.r));
+    }
+    if (Array.isArray(ans)) return Frac.escape(ans.join('、'));
     if (ans && typeof ans === 'object' && ans.__frac) return Frac.pretty(ans);
     if (ans && typeof ans === 'object' && ans.n != null && ans.d != null) {
-      return Frac.html(ans.n, ans.d);
+      var w = (ans.whole != null && ans.whole !== '' && Number(ans.whole) !== 0) ? Number(ans.whole) : undefined;
+      return Frac.html(Number(ans.n), Number(ans.d), { whole: w });
     }
     return Frac.escape(String(ans));
+  }
+
+  var versusOrientQuery = window.matchMedia('(orientation: landscape)');
+
+  function applyVersusOrientation() {
+    var vs = $('#versus-play');
+    if (!vs) return;
+    var landscape = !!(versusOrientQuery && versusOrientQuery.matches);
+    var changed = vs.classList.contains('vs-landscape') !== landscape
+      || vs.classList.contains('vs-portrait') === landscape;
+    if (!changed) return;
+    vs.classList.toggle('vs-landscape', landscape);
+    vs.classList.toggle('vs-portrait', !landscape);
+    window.requestAnimationFrame(function () {
+      document.querySelectorAll('.scratch-canvas').forEach(function (canvas) {
+        if (canvas._scratch && canvas._scratch.resize) canvas._scratch.resize();
+      });
+    });
+  }
+
+  function bindVersusOrientation() {
+    applyVersusOrientation();
+    if (versusOrientQuery.addEventListener) {
+      versusOrientQuery.addEventListener('change', applyVersusOrientation);
+    } else if (versusOrientQuery.addListener) {
+      versusOrientQuery.addListener(applyVersusOrientation);
+    }
+    window.addEventListener('resize', applyVersusOrientation);
+    window.addEventListener('orientationchange', applyVersusOrientation);
   }
 
   function setPlayModeLayout(mode) {
     var solo = $('#solo-play');
     var vs = $('#versus-play');
     var play = $('#screen-play');
+    applyVersusOrientation();
     if (mode === 'versus') {
       if (solo) solo.hidden = true;
       if (vs) vs.hidden = false;
@@ -84,11 +145,11 @@
     var best = state.data.bestScores || {};
     var ul = $('#best-scores');
     ul.innerHTML = '';
-    Topics.TOPIC_ORDER.concat(['mixed']).forEach(function (id) {
+    Topics.TOPIC_ORDER.forEach(function (id) {
       var li = document.createElement('li');
       var score = best[id];
       li.innerHTML = '<span>' + Frac.escape(topicName(id)) + '</span><span>' +
-        (score != null ? score + ' 分' : '—') + '</span>';
+        (score != null ? score + ' 分' : '-') + '</span>';
       ul.appendChild(li);
     });
 
@@ -110,11 +171,90 @@
         slot.innerHTML = Diagrams.topicIcon(slot.getAttribute('data-icon'));
       }
     });
+    paintMasteryDots();
 
     showScreen('screen-home');
   }
 
-  function startGame() {
+  function paintMasteryDots() {
+    $$('[data-topic]').forEach(function (btn) {
+      var id = btn.getAttribute('data-topic');
+      var pct = Game.masteryPct(Store.topicStat(id), Game.targetSeconds(id, 'normal'));
+      var band = Game.masteryBand(pct);
+      var dot = btn.querySelector('.mastery-dot');
+      if (!dot) {
+        dot = document.createElement('span');
+        btn.appendChild(dot);
+      }
+      dot.className = 'mastery-dot band-' + band.id;
+      dot.textContent = pct == null ? '未做' : (pct + '%');
+      dot.title = band.label + (pct == null ? '' : ' ' + pct + '%');
+    });
+  }
+
+  function openBrief() {
+    SFX.resume();
+    var settings = Store.load().settings;
+    var count = settings.questionsPerRound || 10;
+    var target = Game.targetSeconds(state.topic, state.difficulty);
+    state.briefQ = Topics.generateOne(state.topic, state.difficulty);
+    $('#brief-title').textContent = topicName(state.topic);
+    $('#brief-blurb').textContent = BLURB[state.topic] || '';
+    var targetText = (Math.round(target * 10) / 10).toString();
+    $('#brief-target').textContent = targetText + ' 秒';
+    $('#brief-count').textContent = String(count);
+    $('#brief-diff').textContent = ({ easy: '簡易', normal: '普通', hard: '挑戰' })[state.difficulty];
+    $('#brief-example').innerHTML = state.briefQ.promptHtml;
+    var ans = $('#brief-answer');
+    ans.hidden = true;
+    ans.innerHTML = '';
+    if ($('#brief-hero') && typeof Adventure !== 'undefined') {
+      $('#brief-hero').innerHTML = Adventure.beanImg('boy', 'cheer', 'bean-brief') +
+        (state.mode === 'versus' ? Adventure.beanImg('girl', 'cheer', 'bean-brief') : '');
+    }
+    showScreen('screen-brief');
+  }
+
+  function revealBriefAnswer() {
+    if (!state.briefQ) return;
+    var ans = $('#brief-answer');
+    ans.hidden = false;
+    ans.innerHTML = '答案：' + formatAnswerDisplay(state.briefQ.answer, state.briefQ);
+  }
+
+  function stopPace() {
+    if (state.paceId) cancelAnimationFrame(state.paceId);
+    state.paceId = null;
+  }
+
+  function paintPace() {
+    var s = state.session;
+    if (!s || !s.questionStartedAt) return;
+    var cap = document.getElementById('pace-caption');
+    if (s.pacePaused) {
+      if (cap) cap.textContent = '🌱 小芽引導中（計時條已暫停）';
+      return;
+    }
+    var target = Game.targetSeconds(s.topic, s.difficulty);
+    var used = s.lockedElapsedMs != null
+      ? s.lockedElapsedMs / 1000
+      : (Date.now() - s.questionStartedAt) / 1000;
+    var pct = Math.min(100, (used / target) * 100);
+    ['pace-fill', 'pace-fill-a', 'pace-fill-b'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.style.width = pct + '%';
+      el.parentElement.classList.toggle('over', used > target);
+    });
+    if (cap) cap.textContent = '黃條 · 目標 ' + used.toFixed(1) + ' / ' + target.toFixed(1) + ' 秒';
+  }
+
+  function paceLoop() {
+    paintPace();
+    state.paceId = requestAnimationFrame(paceLoop);
+  }
+
+  function startGame(customQuestions) {
     SFX.resume();
     SFX.start();
     Store.update(function (d) { d.settings.difficulty = state.difficulty; });
@@ -122,10 +262,11 @@
     var settings = Store.load().settings;
     state.session = Game.createSession({
       topic: state.topic,
-      mode: state.mode,
+      mode: Array.isArray(customQuestions) ? 'solo' : state.mode,
       difficulty: state.difficulty,
       questionsPerRound: settings.questionsPerRound || 10,
-      secondsPerRound: settings.secondsPerRound || 120
+      secondsPerRound: settings.secondsPerRound || 180,
+      customQuestions: customQuestions
     });
 
     if (state.timerId) clearInterval(state.timerId);
@@ -133,13 +274,14 @@
     state.advPose = 'idle';
     if (state.advPoseTimer) clearTimeout(state.advPoseTimer);
 
-    setPlayModeLayout(state.mode);
+    setPlayModeLayout(state.session.mode);
     showScreen('screen-play');
     renderPlay();
   }
 
   function quitToHome() {
     if (state.timerId) clearInterval(state.timerId);
+    stopPace();
     state.session = null;
     setPlayModeLayout('solo');
     initHome();
@@ -249,7 +391,7 @@
       '<input type="text" inputmode="numeric" class="frac-part-input" id="' + prefix + 'frac-den" placeholder="分母" aria-label="分母" autocomplete="off"/>' +
       '</span></div>';
     var btn = document.createElement('button');
-    btn.className = 'btn btn-primary';
+    btn.className = 'btn btn-primary btn-submit-lg';
     btn.type = 'button';
     btn.textContent = '提交';
     btn.addEventListener('click', function () { onSubmit(readFractionFrom(prefix)); });
@@ -286,18 +428,19 @@
     var id = opts.inputId || 'answer-input';
     var onSubmit = opts.onSubmit || function () {};
     var textMode = opts.textMode;
+    var integer = opts.integer !== false;
     var row = document.createElement('div');
     row.className = 'answer-input-row';
     var input = document.createElement('input');
     input.className = 'answer-input';
     input.id = id;
     input.type = 'text';
-    input.inputMode = textMode ? 'text' : 'decimal';
+    input.inputMode = textMode ? 'text' : 'numeric';
     input.autocomplete = 'off';
-    input.placeholder = textMode ? '例如 3x+5' : '輸入答案';
+    input.placeholder = opts.placeholder || '輸入答案';
     input.setAttribute('aria-label', '答案');
     var btn = document.createElement('button');
-    btn.className = 'btn btn-primary';
+    btn.className = 'btn btn-primary btn-submit-lg';
     btn.type = 'button';
     btn.textContent = '提交';
     btn.addEventListener('click', function () { onSubmit(input.value); });
@@ -310,10 +453,12 @@
     if (!textMode) {
       var pad = document.createElement('div');
       pad.className = 'numpad show';
-      ['7','8','9','4','5','6','1','2','3','.','0','⌫'].forEach(function (k) {
+      var keys = integer ? ['7','8','9','4','5','6','1','2','3','0','⌫'] : ['7','8','9','4','5','6','1','2','3','.','0','⌫'];
+      keys.forEach(function (k) {
         var b = document.createElement('button');
         b.type = 'button';
         b.textContent = k;
+        if (k === '0' && integer) b.className = 'wide';
         b.addEventListener('click', function () {
           SFX.click();
           if (k === '⌫') input.value = input.value.slice(0, -1);
@@ -324,6 +469,116 @@
       });
       area.appendChild(pad);
     }
+  }
+
+  function mountPairInput(area, opts) {
+    opts = opts || {};
+    var prefix = opts.idPrefix || '';
+    var onSubmit = opts.onSubmit || function () {};
+    var fields = opts.fields;
+    var wrap = document.createElement('div');
+    wrap.className = 'pair-answer-wrap';
+    var hint = document.createElement('p');
+    hint.className = 'frac-answer-hint';
+    hint.textContent = opts.legend || '輸入答案';
+    wrap.appendChild(hint);
+    var row = document.createElement('div');
+    row.className = 'pair-answer';
+    fields.forEach(function (f) {
+      var box = document.createElement('label');
+      box.className = 'pair-field';
+      box.innerHTML = '<span>' + f.label + '</span>';
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.inputMode = 'numeric';
+      input.autocomplete = 'off';
+      input.id = prefix + f.key;
+      input.placeholder = f.placeholder || f.label;
+      input.setAttribute('aria-label', f.label);
+      box.appendChild(input);
+      row.appendChild(box);
+    });
+    wrap.appendChild(row);
+    var btn = document.createElement('button');
+    btn.className = 'btn btn-primary btn-submit-lg';
+    btn.type = 'button';
+    btn.textContent = '提交';
+    function read() {
+      var raw = {};
+      for (var i = 0; i < fields.length; i++) {
+        var el = document.getElementById(prefix + fields[i].key);
+        if (!el || String(el.value).trim() === '') return null;
+        raw[fields[i].key] = String(el.value).trim();
+      }
+      return raw;
+    }
+    btn.addEventListener('click', function () { onSubmit(read()); });
+    wrap.appendChild(btn);
+    area.appendChild(wrap);
+    fields.forEach(function (f) {
+      var el = document.getElementById(prefix + f.key);
+      if (!el) return;
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') onSubmit(read());
+      });
+    });
+    var pad = document.createElement('div');
+    pad.className = 'numpad show';
+    var active = document.getElementById(prefix + fields[0].key);
+    fields.forEach(function (f) {
+      var el = document.getElementById(prefix + f.key);
+      if (el) el.addEventListener('focus', function () { active = el; });
+    });
+    ['7','8','9','4','5','6','1','2','3','0','⌫'].forEach(function (k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = k;
+      if (k === '0') b.className = 'wide';
+      b.addEventListener('click', function () {
+        SFX.click();
+        if (!active) active = document.getElementById(prefix + fields[0].key);
+        if (k === '⌫') active.value = active.value.slice(0, -1);
+        else active.value += k;
+        active.focus();
+      });
+      pad.appendChild(b);
+    });
+    area.appendChild(pad);
+  }
+
+  function mountMultiInput(area, q, opts) {
+    opts = opts || {};
+    var selected = {};
+    var grid = document.createElement('div');
+    grid.className = 'multi-grid';
+    (q.choices || []).forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'multi-choice';
+      b.setAttribute('aria-pressed', 'false');
+      if (c.labelHtml) b.innerHTML = c.labelHtml;
+      else b.textContent = c.label;
+      b.addEventListener('click', function () {
+        if (b.disabled) return;
+        SFX.click();
+        var on = b.getAttribute('aria-pressed') === 'true';
+        b.setAttribute('aria-pressed', on ? 'false' : 'true');
+        b.classList.toggle('selected', !on);
+        if (on) delete selected[String(c.value)];
+        else selected[String(c.value)] = c.value;
+      });
+      grid.appendChild(b);
+    });
+    area.appendChild(grid);
+    var btn = document.createElement('button');
+    btn.className = 'btn btn-primary btn-submit-lg';
+    btn.type = 'button';
+    btn.textContent = '提交';
+    btn.addEventListener('click', function () {
+      var vals = Object.keys(selected).map(function (k) { return selected[k]; });
+      opts.onSubmit(vals, btn);
+    });
+    area.appendChild(btn);
   }
 
   function mountChoiceInput(area, q, onSubmit) {
@@ -347,11 +602,13 @@
     }
     var grid = document.createElement('div');
     grid.className = 'choices';
+    if (q.choiceLayout === 'shapes') grid.classList.add('choices--shapes');
     (q.choices || []).forEach(function (c) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'choice-btn';
-      b.textContent = c.label;
+      if (c.labelHtml) b.innerHTML = c.labelHtml;
+      else b.textContent = c.label;
       b.addEventListener('click', function () { onSubmit(c.value, b); });
       grid.appendChild(b);
     });
@@ -363,19 +620,42 @@
     var onSubmit = opts.onSubmit;
     var idPrefix = opts.idPrefix || '';
     area.innerHTML = '';
-    if (q.type === 'fill' && q.inputMode === 'fraction') {
+    if (q.type === 'multi') {
+      mountMultiInput(area, q, { onSubmit: onSubmit });
+    } else if (q.type === 'fill' && q.inputMode === 'fraction') {
       mountFractionInput(area, { idPrefix: idPrefix, onSubmit: onSubmit });
+    } else if (q.type === 'fill' && q.inputMode === 'remainder') {
+      mountPairInput(area, {
+        idPrefix: idPrefix,
+        legend: '先寫商，再寫餘數',
+        fields: [
+          { key: 'q', label: '商', placeholder: '商' },
+          { key: 'r', label: '餘', placeholder: '餘' }
+        ],
+        onSubmit: onSubmit
+      });
+    } else if (q.type === 'fill' && q.inputMode === 'time') {
+      mountPairInput(area, {
+        idPrefix: idPrefix,
+        legend: '24 小時報時制：輸入時和分',
+        fields: [
+          { key: 'h', label: '時', placeholder: '時' },
+          { key: 'm', label: '分', placeholder: '分' }
+        ],
+        onSubmit: onSubmit
+      });
     } else if (q.type === 'fill') {
       mountNumericInput(area, {
         inputId: idPrefix + 'answer-input',
         textMode: q.inputMode === 'text',
+        integer: q.inputMode !== 'decimal',
+        placeholder: q.placeholder || '輸入答案',
         onSubmit: onSubmit
       });
     } else {
       mountChoiceInput(area, q, onSubmit);
     }
   }
-
 
   function mountScratch(parent, opts) {
     if (typeof ScratchPad === 'undefined' || !parent) return null;
@@ -390,6 +670,9 @@
       endGame();
       return;
     }
+    Game.stampQuestion(s);
+    stopPace();
+    paceLoop();
     if (s.mode === 'versus') {
       renderVersusPlay(q);
       return;
@@ -397,14 +680,169 @@
     renderSoloPlay(q);
   }
 
-  function renderSoloPlay(q) {
+  function setAnswerAreaEnabled(enabled) {
+    $$('#answer-area button, #answer-area input').forEach(function (el) {
+      if (el.id !== 'btn-next') el.disabled = !enabled;
+    });
+  }
+
+  function renderGuideCard(q) {
     var s = state.session;
+    var card = $('#question-card');
+    var oldGuide = $('#guide-box');
+    if (oldGuide) oldGuide.remove();
+
+    var box = document.createElement('div');
+    box.id = 'guide-box';
+    box.className = 'guide-card';
+
+    var g = q.guide;
+    var head = '<div class="guide-card__head">🌱 小芽引導小問題</div>';
+
+    if (!g) {
+      // 舊課題未設分步引導題時，提供針對課題的具體提示與直接看解說選項
+      var tip = (Game.HINTS && Game.HINTS[q.topic]) || '再細心檢查一次步驟或用算草區寫出來！';
+      box.innerHTML = head +
+        '<p class="guide-card__prompt">' + Frac.escape(tip) + '</p>' +
+        '<div class="guide-card__actions">' +
+        '<button type="button" class="btn btn-primary" id="btn-guide-retry">我明白了，再試一次</button>' +
+        '<button type="button" class="btn btn-ghost" id="btn-guide-skip">睇正確答案</button>' +
+        '</div>';
+      card.insertBefore(box, $('#next-wrap').parentNode === card ? $('#next-wrap') : null);
+      if ($('#next-wrap') && $('#next-wrap').parentNode === $('#answer-area')) {
+        $('#answer-area').insertBefore(box, $('#next-wrap'));
+      } else {
+        card.appendChild(box);
+      }
+
+      setAnswerAreaEnabled(false);
+      $('#btn-guide-retry').addEventListener('click', function () {
+        SFX.click();
+        box.classList.add('guide-card--done');
+        setAnswerAreaEnabled(true);
+        var inp = $('#answer-input');
+        if (inp) { inp.value = ''; inp.focus(); }
+      });
+      $('#btn-guide-skip').addEventListener('click', function () {
+        SFX.click();
+        Game.revealAndFinishQuestion(s);
+        box.innerHTML = head + '<p class="guide-card__explain">正確答案：' + formatAnswerDisplay(q.answer, q) + '</p>';
+        setAnswerAreaEnabled(false);
+        var nw = $('#next-wrap');
+        if (nw) nw.style.display = 'block';
+        updateHud();
+      });
+      return;
+    }
+
+    // 有結構化引導題（如新課題：圓括號、乘加乘減、三角形）
+    var bodyHtml = head + '<p class="guide-card__prompt">' + g.stepPromptHtml + '</p>';
+    if (g.stepType === 'mc') {
+      bodyHtml += '<div class="guide-card__choices" id="guide-choices"></div>';
+    } else {
+      bodyHtml +=
+        '<div class="guide-card__input-row">' +
+        '<input type="text" inputmode="numeric" class="answer-input guide-input" id="guide-step-input" placeholder="先輸入這一步" autocomplete="off"/>' +
+        '<button type="button" class="btn btn-primary" id="btn-guide-check">檢查這一步</button>' +
+        '</div>';
+    }
+    bodyHtml += '<div class="guide-card__result" id="guide-step-result"></div>' +
+      '<div class="guide-card__actions" style="margin-top:0.5rem">' +
+      '<button type="button" class="btn btn-ghost" id="btn-guide-explain" style="font-size:0.85rem">直接睇解說</button>' +
+      '</div>';
+
+    box.innerHTML = bodyHtml;
+
+    var nw = $('#next-wrap');
+    if (nw && nw.parentNode) nw.parentNode.insertBefore(box, nw);
+    else card.appendChild(box);
+
+    setAnswerAreaEnabled(false);
+
+    function showFullExplain() {
+      Game.revealAndFinishQuestion(s);
+      var resEl = $('#guide-step-result');
+      if (resEl) {
+        resEl.className = 'guide-card__result show explain';
+        resEl.innerHTML = '💡 ' + g.explainHtml + '<br>正確答案：<strong>' + formatAnswerDisplay(q.answer, q) + '</strong>';
+      }
+      setAnswerAreaEnabled(false);
+      if (nw) nw.style.display = 'block';
+      updateHud();
+    }
+
+    function onStepPass() {
+      SFX.correct();
+      var resEl = $('#guide-step-result');
+      if (resEl) {
+        resEl.className = 'guide-card__result show ok';
+        resEl.innerHTML = '✅ ' + g.afterHintHtml;
+      }
+      setAnswerAreaEnabled(true);
+      var inp = $('#answer-input');
+      if (inp) { inp.value = ''; inp.focus(); }
+    }
+
+    if (g.stepType === 'mc') {
+      var chWrap = $('#guide-choices');
+      (g.stepChoices || []).forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'choice-btn guide-choice-btn';
+        b.textContent = c.label;
+        b.addEventListener('click', function () {
+          if (String(c.value) === String(g.stepAnswer)) {
+            b.classList.add('correct');
+            $$('#guide-choices button').forEach(function (x) { x.disabled = true; });
+            onStepPass();
+          } else {
+            SFX.wrong();
+            b.classList.add('wrong');
+            $$('#guide-choices button').forEach(function (x) { x.disabled = true; });
+            showFullExplain();
+          }
+        });
+        chWrap.appendChild(b);
+      });
+    } else {
+      var stepInp = $('#guide-step-input');
+      var stepBtn = $('#btn-guide-check');
+      function checkStep() {
+        var val = global.U.parseAnswer(stepInp.value);
+        if (global.U.almostEqual(val, g.stepAnswer, 0.001)) {
+          stepInp.disabled = true;
+          stepBtn.disabled = true;
+          onStepPass();
+        } else {
+          SFX.wrong();
+          stepInp.disabled = true;
+          stepBtn.disabled = true;
+          showFullExplain();
+        }
+      }
+      stepBtn.addEventListener('click', checkStep);
+      stepInp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') checkStep();
+      });
+      setTimeout(function () { stepInp.focus(); }, 60);
+    }
+
+    $('#btn-guide-explain').addEventListener('click', function () {
+      SFX.click();
+      showFullExplain();
+    });
+  }
+
+  function renderSoloPlay(q) {
     if (state.advPose !== 'stumble') {
       state.advPose = 'idle';
       renderAdventure();
     }
     var card = $('#question-card');
     card.classList.remove('flash-ok', 'flash-no');
+    var oldGuide = $('#guide-box');
+    if (oldGuide) oldGuide.remove();
+
     $('#feedback').className = 'feedback';
     $('#feedback').textContent = '';
     $('#q-topic').textContent = topicName(q.topic);
@@ -429,15 +867,15 @@
     nextWrap.appendChild(nextBtn);
     area.appendChild(nextWrap);
 
-    // 算草區（單人，答案區下方，細緻唔搶空間）
     var scratchHost = document.createElement('div');
     scratchHost.className = 'scratch-host scratch-host--solo';
-    area.appendChild(scratchHost);
-    mountScratch(scratchHost, { compact: true });
+    var oldScratch = card.querySelector('.scratch-host--solo');
+    if (oldScratch) oldScratch.remove();
+    card.appendChild(scratchHost);
+    mountScratch(scratchHost, { collapsed: true, height: 180 });
   }
 
   function renderVersusPlay(q) {
-    var s = state.session;
     state.advPose = 'idle';
     renderVersusCenter();
 
@@ -446,6 +884,8 @@
     $('#vs-topic-b').textContent = tname;
     $('#vs-qbody-a').innerHTML = q.promptHtml;
     $('#vs-qbody-b').innerHTML = q.promptHtml;
+    $('#vs-qbody-a').setAttribute('data-qid', q.id || '');
+    $('#vs-qbody-b').setAttribute('data-qid', q.id || '');
 
     ['a', 'b'].forEach(function (side) {
       var fb = $('#vs-feedback-' + side);
@@ -467,16 +907,19 @@
       onSubmit: function (raw, btn) { submitVersusSide(1, raw, btn); }
     });
 
-    // 各邊獨立算草區（跟面板旋轉）
+    var oldSa = document.querySelector('#vs-panel-a .scratch-host--vs');
+    if (oldSa) oldSa.remove();
+    var oldSb = document.querySelector('#vs-panel-b .scratch-host--vs');
+    if (oldSb) oldSb.remove();
     var sa = document.createElement('div');
     sa.className = 'scratch-host scratch-host--vs';
-    $('#vs-answer-a').appendChild(sa);
-    mountScratch(sa, { compact: true });
+    $('#vs-panel-a .vs-panel-inner').appendChild(sa);
+    mountScratch(sa, { collapsed: true, height: 180 });
 
     var sb = document.createElement('div');
     sb.className = 'scratch-host scratch-host--vs';
-    $('#vs-answer-b').appendChild(sb);
-    mountScratch(sb, { compact: true });
+    $('#vs-panel-b .vs-panel-inner').appendChild(sb);
+    mountScratch(sb, { collapsed: true, height: 180 });
 
     updateHud();
   }
@@ -490,41 +933,80 @@
 
     var card = $('#question-card');
     var fb = $('#feedback');
-    fb.classList.add('show');
+    fb.className = 'feedback show';
     var iconOk = Diagrams ? Diagrams.feedbackIcon(true) : '';
     var iconNo = Diagrams ? Diagrams.feedbackIcon(false) : '';
     if (state.advPoseTimer) clearTimeout(state.advPoseTimer);
 
     if (result.correct) {
+      s.lockedElapsedMs = result.elapsedMs;
+      var secs = Game.formatSeconds(result.elapsedMs);
       SFX.correct();
+      card.classList.remove('flash-no');
       card.classList.add('flash-ok');
       fb.classList.add('ok');
       var stIdx = Adventure.stageFromCorrect(result.player.correct);
       var actionPose = Adventure.STAGES[stIdx].action;
       state.advPose = actionPose;
       renderAdventure(actionPose);
-      fb.innerHTML = iconOk + ' <span>答對了！' + Adventure.HERO_NAME + '進入「' +
-        Adventure.STAGES[stIdx].name + '」· ' + result.player.score + ' 分</span>';
+      if (result.pace === 'slow') {
+        fb.innerHTML = iconOk + ' <span>答對了！· ' + secs + ' 秒</span>';
+      } else {
+        var combo = result.player.streak >= 2 ? ' · 連擊 ' + result.player.streak : '';
+        fb.innerHTML = iconOk + ' <span>好快！' + secs + ' 秒' + combo + ' · ' +
+          Adventure.HERO_NAME + '進入「' + Adventure.STAGES[stIdx].name + '」</span>';
+      }
       if (btnEl) btnEl.classList.add('correct');
-    } else {
-      SFX.wrong();
-      card.classList.add('flash-no');
-      fb.classList.add('no');
-      state.advPose = 'stumble';
-      renderAdventure('stumble');
-      state.advPoseTimer = setTimeout(function () {
-        state.advPose = 'idle';
-        renderAdventure();
-      }, 900);
-      fb.innerHTML = iconNo + ' <span>唔啱。正確答案：' + formatAnswerDisplay(result.answer) + '</span>';
-      if (btnEl) btnEl.classList.add('wrong');
+      setAnswerAreaEnabled(false);
+      var nw = $('#next-wrap');
+      if (nw) nw.style.display = 'block';
+      updateHud();
+      return;
     }
 
-    $$('#answer-area button, #answer-area input').forEach(function (el) {
-      if (el.id !== 'btn-next') el.disabled = true;
-    });
-    var nw = $('#next-wrap');
-    if (nw) nw.style.display = 'block';
+    // 答錯邏輯
+    SFX.wrong();
+    card.classList.remove('flash-no');
+    void card.offsetWidth;
+    card.classList.add('flash-no');
+    fb.classList.add('no');
+    state.advPose = 'stumble';
+    renderAdventure('stumble');
+    state.advPoseTimer = setTimeout(function () {
+      state.advPose = 'idle';
+      renderAdventure();
+    }, 800);
+
+    if (!result.triggerGuide && !result.finalFail) {
+      // 第 1 或 第 2 次答錯：重試機會
+      fb.innerHTML = iconNo + ' <span>唔啱，再試一次！（第 ' + result.attempts + '/3 次，錯 3 次會有小芽引導）</span>';
+      if (btnEl) {
+        btnEl.classList.add('wrong');
+        setTimeout(function () { btnEl.classList.remove('wrong'); }, 550);
+      }
+      var inp = $('#answer-input');
+      if (inp) { inp.select(); inp.focus(); }
+      updateHud();
+      return;
+    }
+
+    if (result.triggerGuide) {
+      // 第 3 次答錯：展開小芽引導小問題
+      fb.innerHTML = iconNo + ' <span>答錯 3 次了！先跟著下面的「小芽引導小問題」拆解一次吧！</span>';
+      renderGuideCard(Game.currentQuestion(s));
+      updateHud();
+      return;
+    }
+
+    // 引導後仍答錯：結束此題並顯示正解
+    s.lockedElapsedMs = result.elapsedMs;
+    var q = Game.currentQuestion(s);
+    var explain = (q && q.guide && q.guide.explainHtml) ? ('<br><small>' + q.guide.explainHtml + '</small>') : '';
+    fb.innerHTML = iconNo + ' <span>唔啱。正確答案：' + formatAnswerDisplay(result.answer, q) + explain + '</span>';
+    if (btnEl) btnEl.classList.add('wrong');
+    setAnswerAreaEnabled(false);
+    var nw2 = $('#next-wrap');
+    if (nw2) nw2.style.display = 'block';
     updateHud();
   }
 
@@ -542,21 +1024,26 @@
     var iconOk = Diagrams ? Diagrams.feedbackIcon(true) : '';
     var iconNo = Diagrams ? Diagrams.feedbackIcon(false) : '';
 
-    // lock this side after any submit (wrong = out for this Q; correct = race won)
     panel.classList.add('locked');
     $$('#vs-answer-' + side + ' button, #vs-answer-' + side + ' input').forEach(function (el) {
       el.disabled = true;
     });
 
     if (result.correct && result.raceWon) {
+      s.lockedElapsedMs = result.elapsedMs;
       SFX.correct();
       panel.classList.add('got-ok');
       fb.classList.add('ok', 'show');
-      fb.innerHTML = iconOk + ' <span>搶答成功！+' + (100 + (result.speedBonus || 0)) +
-        ' · 共 ' + result.player.score + ' 分</span>';
+      var secsWon = Game.formatSeconds(result.elapsedMs);
+      if (result.pace === 'slow') {
+        fb.innerHTML = iconOk + ' <span>答啱但太慢 · ' + secsWon + ' 秒</span>';
+      } else {
+        var comboWon = result.player.streak >= 2 ? ' · 連擊 ' + result.player.streak : '';
+        fb.innerHTML = iconOk + ' <span>好快！' + secsWon + ' 秒' + comboWon +
+          ' · 搶答成功 · ' + result.player.score + ' 分</span>';
+      }
       if (btnEl) btnEl.classList.add('correct');
 
-      // freeze other side — they lost the race
       var op = $('#vs-panel-' + other);
       op.classList.add('locked');
       $$('#vs-answer-' + other + ' button, #vs-answer-' + other + ' input').forEach(function (el) {
@@ -573,15 +1060,13 @@
       updateHud();
       $('#btn-vs-next').hidden = true;
 
-      // 搶答即過：短暫回饋後自動下一題
       if (state.advPoseTimer) clearTimeout(state.advPoseTimer);
       state.advPoseTimer = setTimeout(function () {
         goNext();
-      }, 420);
+      }, result.pace === 'slow' ? 900 : 480);
       return;
     }
 
-    // wrong — this side out; other may still 搶答
     SFX.wrong();
     panel.classList.add('got-no');
     fb.classList.add('no', 'show');
@@ -596,9 +1081,9 @@
     }, 600);
     updateHud();
 
-    // both wrong → optional skip only
     if (result.bothWrong) {
-      var reveal = formatAnswerDisplay(result.answer);
+      s.lockedElapsedMs = result.elapsedMs;
+      var reveal = formatAnswerDisplay(result.answer, Game.currentQuestion(s));
       fb.innerHTML = iconNo + ' <span>兩邊都唔啱 · 答案：' + reveal + '</span>';
       var ofb2 = $('#vs-feedback-' + other);
       ofb2.classList.add('no', 'show');
@@ -626,6 +1111,7 @@
       clearInterval(state.timerId);
       state.timerId = null;
     }
+    stopPace();
     var s = state.session;
     if (!s) return;
     s.finished = true;
@@ -635,11 +1121,21 @@
     if (s.mode === 'versus') renderVersusCenter('cheer');
     else renderAdventure('cheer');
 
+    state.lastMissedQuestions = (sum.reviews || [])
+      .map(function (r) { return r.question; })
+      .filter(Boolean);
+
     var primary = sum.players[0];
     if (s.mode === 'versus' && sum.winner != null) primary = sum.players[sum.winner];
     else if (s.mode === 'versus') {
       primary = sum.players[0].score >= sum.players[1].score ? sum.players[0] : sum.players[1];
     }
+    var yard = Game.targetSeconds(s.topic, s.difficulty);
+    var beforePct = Game.masteryPct(Store.topicStat(s.topic), yard);
+    if (!s.isReviewMode) {
+      Store.recordAnswers(s.topic, s.events || []);
+    }
+    var afterPct = Game.masteryPct(Store.topicStat(s.topic), yard);
     Store.recordSession({
       at: Date.now(),
       topic: s.topic,
@@ -654,36 +1150,102 @@
     showScreen('screen-end');
     setPlayModeLayout('solo');
     $('#end-topic').textContent = topicName(s.topic) + ' · ' +
-      (s.mode === 'versus' ? '雙人對坐對賽' : '單人') + ' · ' +
+      (s.isReviewMode ? '錯題重練' : (s.mode === 'versus' ? '雙人對賽' : '單人')) + ' · ' +
       ({ easy: '簡易', normal: '普通', hard: '挑戰' })[s.difficulty];
 
     var hero = $('#end-body');
+    hero.innerHTML = renderSummary(s, sum, beforePct, afterPct);
+
+    var retryBtn = $('#btn-retry-mistakes');
+    if (retryBtn) {
+      if (state.lastMissedQuestions.length > 0) {
+        retryBtn.hidden = false;
+        retryBtn.textContent = '只練錯題 (' + state.lastMissedQuestions.length + ' 題)';
+      } else {
+        retryBtn.hidden = true;
+      }
+    }
+  }
+
+  function pctText(pct) {
+    return pct == null ? '-' : (pct + '%');
+  }
+
+  function secText(ms) {
+    if (ms == null) return '-';
+    return Game.formatSeconds(ms) + ' 秒';
+  }
+
+  function givenText(raw) {
+    if (raw == null || raw === '') return '（未填）';
+    return formatAnswerDisplay(raw);
+  }
+
+  function statCards(p) {
+    var acc = p.total ? Math.round(p.accuracy * 100) : 0;
+    return (
+      '<div class="end-grid">' +
+      '<div class="end-card end-card--acc"><div class="label">準確率</div><div class="value">' + acc + '%</div></div>' +
+      '<div class="end-card end-card--combo"><div class="label">最高連擊</div><div class="value">' + (p.maxStreak || 0) + '</div></div>' +
+      '<div class="end-card end-card--avg"><div class="label">平均時間</div><div class="value">' + secText(p.avgMs) + '</div></div>' +
+      '<div class="end-card end-card--best"><div class="label">最快</div><div class="value">' + secText(p.bestMs) + '</div></div>' +
+      '</div>'
+    );
+  }
+
+  // 小六要快要準：結果頁一句評語，準確率 + 平均時間一齊睇。
+  function speedVerdict(pl, targetSec) {
+    var acc = pl.total ? pl.accuracy : 0;
+    var avgSec = pl.avgMs == null ? null : pl.avgMs / 1000;
+    var fast = avgSec != null && avgSec <= targetSec;
+    var text;
+    if (acc >= 0.9 && fast) text = '又快又準！';
+    else if (acc >= 0.9) text = '夠準，可以再快啲！';
+    else if (acc >= 0.7 && fast) text = '夠快，準確率再加油！';
+    else if (acc >= 0.7) text = '唔錯，準確同速度一齊練！';
+    else text = '慢慢嚟，先求準確！';
+    return '<p class="speed-verdict">' + text + '</p>';
+  }
+
+  function reviewList(reviews, versus) {
+    if (!reviews || !reviews.length) return '<p class="review-empty">今次冇錯題，好犀利！</p>';
+    return '<ul class="review-list">' + reviews.map(function (r) {
+      var who = versus ? ((r.playerIndex === 0 ? '玩家 A' : '玩家 B') + ' · ') : '';
+      return '<li>' +
+        '<div class="review-q">' + r.promptHtml + '</div>' +
+        '<div class="review-line">' + who + '你的答案：' + givenText(r.given) + '</div>' +
+        '<div class="review-line">正確答案：' + (r.answerHtml || formatAnswerDisplay(r.answer)) + '</div>' +
+        '<div class="review-hint">' + Frac.escape(r.hint || '') + '</div>' +
+        '</li>';
+    }).join('') + '</ul>';
+  }
+
+  function renderSummary(s, sum, beforePct, afterPct) {
+    var beans = '';
+    if (typeof Adventure !== 'undefined') {
+      beans = '<div class="end-beans">' + Adventure.beanImg('boy', 'cheer', 'bean-end') +
+        (s.mode === 'versus' ? Adventure.beanImg('girl', 'cheer', 'bean-end') : '') + '</div>';
+    }
+    var html = beans;
+    html += '<p class="mastery-change">掌握度 ' + pctText(beforePct) + ' → ' + pctText(afterPct) + '</p>';
     if (s.mode === 'versus') {
       var w = sum.winner;
-      var html = '<div class="vs-result">';
+      html += '<div class="vs-result">';
       html += '<div class="side"><div class="pname">玩家 A</div><div class="sc" style="color:var(--player-a)">' +
         sum.players[0].score + '</div>';
       if (w === 0) html += '<div class="winner-tag">勝出</div>';
-      html += '<div style="color:var(--muted);font-size:.85rem">正確 ' + sum.players[0].correct +
-        ' / ' + sum.players[0].total + '</div></div>';
-      html += '<div style="font-size:1.5rem;font-weight:900;opacity:.5">VS</div>';
+      html += statCards(sum.players[0]) + speedVerdict(sum.players[0], Game.targetSeconds(s.topic, s.difficulty)) + '</div>';
       html += '<div class="side"><div class="pname">玩家 B</div><div class="sc" style="color:var(--player-b)">' +
         sum.players[1].score + '</div>';
       if (w === 1) html += '<div class="winner-tag">勝出</div>';
-      html += '<div style="color:var(--muted);font-size:.85rem">正確 ' + sum.players[1].correct +
-        ' / ' + sum.players[1].total + '</div></div></div>';
+      html += statCards(sum.players[1]) + speedVerdict(sum.players[1], Game.targetSeconds(s.topic, s.difficulty)) + '</div></div>';
       if (w == null) html += '<p style="text-align:center;font-weight:700">平手！</p>';
-      hero.innerHTML = html;
     } else {
-      var acc = primary.total ? Math.round(primary.accuracy * 100) : 0;
-      hero.innerHTML =
-        '<div class="end-hero"><div class="big-score">' + primary.score + '</div><p>得分</p></div>' +
-        '<div class="stats-bar">' +
-        '<div class="stat"><div class="label">正確</div><div class="value">' + primary.correct + '</div></div>' +
-        '<div class="stat"><div class="label">準確率</div><div class="value">' + acc + '%</div></div>' +
-        '<div class="stat"><div class="label">用時</div><div class="value">' + formatTime(sum.timeUsed) + '</div></div>' +
-        '</div>';
+      html += '<div class="end-hero"><div class="big-score">' + sum.players[0].score + '</div><p>得分</p></div>';
+      html += statCards(sum.players[0]) + speedVerdict(sum.players[0], Game.targetSeconds(s.topic, s.difficulty));
     }
+    html += '<h2 class="section-title">再睇一眼</h2>' + reviewList(sum.reviews, s.mode === 'versus');
+    return html;
   }
 
   function bind() {
@@ -709,7 +1271,19 @@
       });
     });
 
-    $('#btn-start').addEventListener('click', startGame);
+    $('#btn-start').addEventListener('click', function () {
+      SFX.click();
+      openBrief();
+    });
+    $('#btn-brief-go').addEventListener('click', function () { startGame(); });
+    $('#btn-brief-back').addEventListener('click', function () {
+      SFX.click();
+      initHome();
+    });
+    $('#btn-brief-reveal').addEventListener('click', function () {
+      SFX.click();
+      revealBriefAnswer();
+    });
     $('#btn-mute').addEventListener('click', function () {
       var m = !SFX.isMuted();
       SFX.setMuted(m);
@@ -723,7 +1297,18 @@
     var nvs = $('#btn-vs-next');
     if (nvs) nvs.addEventListener('click', goNext);
     $('#btn-home').addEventListener('click', initHome);
-    $('#btn-rematch').addEventListener('click', startGame);
+    $('#btn-rematch').addEventListener('click', function () {
+      SFX.click();
+      openBrief();
+    });
+    var retryBtn = $('#btn-retry-mistakes');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', function () {
+        if (state.lastMissedQuestions && state.lastMissedQuestions.length) {
+          startGame(state.lastMissedQuestions);
+        }
+      });
+    }
     $('#btn-reset-progress').addEventListener('click', function () {
       if (confirm('確定清除所有本機進度？')) {
         localStorage.removeItem(Store.KEY);
@@ -736,8 +1321,239 @@
     });
   }
 
+
+  // ---- 即時搶答（Kahoot 式）：教師開場 / 學生掃碼加入 ----
+  var liveHost = null;
+  var livePlayer = null;
+  var liveHostDiff = 'normal';
+  var livePlayerChoices = [];
+
+  function escLive(s) {
+    if (typeof Frac !== 'undefined' && Frac.escape) return Frac.escape(String(s == null ? '' : s));
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function liveBoardHtml(board, meId) {
+    if (!board || !board.length) return '<p class="live-status">未有人加入。</p>';
+    var html = '<table class="live-board"><thead><tr><th>名次</th><th>名字</th><th>分數</th></tr></thead><tbody>';
+    board.forEach(function (pl) {
+      html += '<tr' + (meId && pl.id === meId ? ' class="me"' : '') + '><td>' + pl.rank + '</td><td>' + escLive(pl.name) + '</td><td>' + pl.points + '</td></tr>';
+    });
+    return html + '</tbody></table>';
+  }
+
+  function liveChoicesHtml(choices, markAnswer) {
+    return choices.map(function (ch, i) {
+      var cls = 'live-choice';
+      if (markAnswer && markAnswer.answer != null) {
+        var ok = (typeof ch.v === 'number' && typeof markAnswer.answer === 'number')
+          ? Math.abs(ch.v - markAnswer.answer) < 0.001
+          : String(ch.v) === String(markAnswer.answer);
+        if (ok) cls += ' correct';
+      }
+      return '<button type="button" class="' + cls + '" data-idx="' + i + '">' + (ch.labelHtml || escLive(ch.label)) + '</button>';
+    }).join('');
+  }
+
+  function showLiveHostPanel(id) {
+    ['live-host-setup', 'live-host-lobby', 'live-host-game', 'live-host-end'].forEach(function (pid) {
+      var el = document.getElementById(pid);
+      if (el) el.hidden = pid !== id;
+    });
+  }
+
+  function showLivePlayerPanel(id) {
+    ['live-player-join', 'live-player-lobby', 'live-player-q', 'live-player-reveal', 'live-player-end'].forEach(function (pid) {
+      var el = document.getElementById(pid);
+      if (el) el.hidden = pid !== id;
+    });
+  }
+
+  function closeLive() {
+    if (liveHost) { try { liveHost.close(); } catch (e) {} liveHost = null; }
+    if (livePlayer) { try { livePlayer.close(); } catch (e) {} livePlayer = null; }
+  }
+
+  function goHomeFromLive() {
+    closeLive();
+    showScreen('screen-home');
+    initHome();
+  }
+
+  function renderHostLobby(players) {
+    var ul = $('#live-players');
+    $('#live-player-count').textContent = players.length;
+    ul.innerHTML = players.map(function (pl) { return '<li>' + escLive(pl.name) + '</li>'; }).join('') || '<li>等緊同學加入…</li>';
+  }
+
+  function bindLive() {
+    if (typeof Live === 'undefined') return; // live.js 未載入：入口唔做嘢
+    var sel = $('#live-topic');
+    Topics.TOPIC_ORDER.forEach(function (id) {
+      var o = document.createElement('option');
+      o.value = id;
+      o.textContent = Topics.TOPICS[id].name;
+      sel.appendChild(o);
+    });
+    sel.value = state.topic || 'frac4';
+
+    $$('#live-diff-group [data-live-diff]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        liveHostDiff = btn.getAttribute('data-live-diff');
+        $$('#live-diff-group [data-live-diff]').forEach(function (b) { b.classList.toggle('selected', b === btn); });
+      });
+    });
+
+    $('#btn-live-host').addEventListener('click', function () {
+      showScreen('screen-live-host');
+      showLiveHostPanel('live-host-setup');
+    });
+    $('#btn-live-join').addEventListener('click', function () {
+      showScreen('screen-live-player');
+      showLivePlayerPanel('live-player-join');
+    });
+    $('#btn-live-host-back').addEventListener('click', goHomeFromLive);
+    $('#btn-live-host-home').addEventListener('click', goHomeFromLive);
+    $('#btn-live-player-back').addEventListener('click', goHomeFromLive);
+    $('#btn-live-player-home').addEventListener('click', goHomeFromLive);
+
+    $('#btn-live-create').addEventListener('click', function () {
+      closeLive();
+      var topic = $('#live-topic').value;
+      var count = parseInt($('#live-count').value, 10) || 10;
+      var limit = parseInt($('#live-limit').value, 10) || 30;
+      $('#live-host-status').textContent = '連線中…';
+      $('#live-room-code').textContent = '------';
+      $('#live-join-url').textContent = '';
+      renderHostLobby([]);
+      showLiveHostPanel('live-host-lobby');
+      liveHost = Live.createHost({
+        topic: topic, difficulty: liveHostDiff, count: count, timeLimit: limit,
+        onEvent: function (type, d) {
+          if (type === 'connected') {
+            $('#live-host-status').textContent = '已連線 · 等同學掃碼加入';
+            $('#live-room-code').textContent = liveHost.room;
+            var url = Live.joinUrl(liveHost.room);
+            $('#live-join-url').textContent = url;
+            Live.drawQr($('#live-qr'), url);
+          } else if (type === 'error') {
+            $('#live-host-status').textContent = '連線失敗：' + (d.message || '請檢查網絡再試');
+          } else if (type === 'lobby') {
+            renderHostLobby(d.players || []);
+          } else if (type === 'question') {
+            showLiveHostPanel('live-host-game');
+            $('#live-host-qnum').textContent = '第 ' + (d.n + 1) + ' / ' + d.total + ' 題';
+            $('#live-host-prompt').innerHTML = d.question.promptHtml;
+            $('#live-host-answered').textContent = '已答 0 / ' + d.players + ' 人';
+            $('#live-host-choices').innerHTML = liveChoicesHtml(d.question.choices);
+            $('#live-host-board').hidden = true;
+            $('#live-host-board').innerHTML = '';
+            $('#btn-live-reveal').hidden = false;
+            $('#btn-live-next').hidden = true;
+          } else if (type === 'answered') {
+            $('#live-host-answered').textContent = '已答 ' + d.answered + ' / ' + d.players + ' 人';
+          } else if (type === 'reveal') {
+            $('#live-host-choices').innerHTML = liveChoicesHtml(d.question.choices, { answer: d.question.answer });
+            $('#live-host-board').hidden = false;
+            $('#live-host-board').innerHTML = '<h3 class="section-title">排行榜</h3>' + liveBoardHtml(d.board);
+            $('#btn-live-reveal').hidden = true;
+            $('#btn-live-next').hidden = false;
+          } else if (type === 'end') {
+            showLiveHostPanel('live-host-end');
+            $('#live-host-final').innerHTML = liveBoardHtml(d.board);
+          }
+        }
+      });
+      $('#live-room-code').textContent = liveHost.room;
+    });
+
+    $('#btn-live-start').addEventListener('click', function () { if (liveHost) liveHost.start(); });
+    $('#btn-live-reveal').addEventListener('click', function () { if (liveHost) liveHost.reveal(); });
+    $('#btn-live-next').addEventListener('click', function () { if (liveHost) liveHost.next(); });
+    $('#btn-live-again').addEventListener('click', function () {
+      closeLive();
+      showLiveHostPanel('live-host-setup');
+    });
+
+    $('#btn-live-join-go').addEventListener('click', function () {
+      var room = ($('#live-player-room').value || '').trim().toUpperCase();
+      var name = ($('#live-player-name').value || '').trim() || '同學';
+      if (!/^[A-Z0-9]{6}$/.test(room)) {
+        $('#live-player-status').textContent = '房間碼要 6 個字（例如 ABC123）。';
+        return;
+      }
+      closeLive();
+      try { sessionStorage.setItem('p6-live-name', name); } catch (e) {}
+      $('#live-player-status').textContent = '加入緊…';
+      livePlayer = Live.createPlayer({
+        room: room, name: name,
+        onEvent: function (type, d) {
+          if (type === 'connected') {
+            $('#live-player-status').textContent = '已連線…';
+          } else if (type === 'error') {
+            $('#live-player-status').textContent = '連線失敗：' + (d.message || '請檢查網絡再試');
+          } else if (type === 'welcome') {
+            $('#live-player-who').textContent = '房間 ' + room + ' · 你係「' + d.name + '」';
+            showLivePlayerPanel('live-player-lobby');
+          } else if (type === 'start') {
+            $('#live-player-wait').textContent = '開始喇…';
+          } else if (type === 'question') {
+            livePlayerChoices = d.choices || [];
+            showLivePlayerPanel('live-player-q');
+            $('#live-player-qnum').textContent = '第 ' + (d.n + 1) + ' / ' + d.total + ' 題';
+            $('#live-player-prompt').innerHTML = d.promptHtml;
+            $('#live-player-waiting').hidden = true;
+            var box = $('#live-player-choices');
+            box.innerHTML = liveChoicesHtml(d.choices);
+            $$('.live-choice', box).forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                if (!livePlayer) return;
+                var idx = parseInt(btn.getAttribute('data-idx'), 10);
+                if (livePlayer.answer(livePlayerChoices[idx].v)) {
+                  $$('.live-choice', box).forEach(function (b) { b.disabled = true; });
+                  btn.classList.add('picked');
+                  $('#live-player-waiting').hidden = false;
+                }
+              });
+            });
+          } else if (type === 'reveal') {
+            showLivePlayerPanel('live-player-reveal');
+            var v = $('#live-player-verdict');
+            if (d.myCorrect === true) { v.textContent = '答啱喇！'; v.className = 'section-title live-verdict-ok'; }
+            else if (d.myCorrect === false) { v.textContent = '答錯咗'; v.className = 'section-title live-verdict-no'; }
+            else { v.textContent = '今題你冇答'; v.className = 'section-title'; }
+            var me = d.me;
+            $('#live-player-result').textContent = me ? ('你而家 ' + me.points + ' 分 · 第 ' + me.rank + ' 名（共 ' + (d.board || []).length + ' 人）') : '';
+            $('#live-player-board').innerHTML = liveBoardHtml(d.board, livePlayer ? livePlayer.playerId : null);
+          } else if (type === 'end') {
+            showLivePlayerPanel('live-player-end');
+            var me2 = d.me;
+            $('#live-player-final-me').textContent = me2 ? ('你係「' + me2.name + '」· ' + me2.points + ' 分 · 第 ' + me2.rank + ' 名') : '';
+            $('#live-player-final').innerHTML = liveBoardHtml(d.board, livePlayer ? livePlayer.playerId : null);
+          }
+        }
+      });
+    });
+
+    try {
+      var savedName = sessionStorage.getItem('p6-live-name');
+      if (savedName) $('#live-player-name').value = savedName;
+    } catch (e) {}
+    var deepRoom = Live.roomFromUrl();
+    if (deepRoom) {
+      $('#live-player-room').value = deepRoom;
+      showScreen('screen-live-player');
+      showLivePlayerPanel('live-player-join');
+      setTimeout(function () { $('#live-player-name').focus(); }, 50);
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     bind();
+    bindVersusOrientation();
     initHome();
+    bindLive();
   });
 })();

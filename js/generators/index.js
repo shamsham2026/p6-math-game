@@ -2,33 +2,65 @@
   'use strict';
 
   var TOPICS = {
-    decimal: { id: 'decimal', name: '小數四則', icon: '÷', gen: function (d) { return global.GenDecimal.generate(d); } },
-    fraction: { id: 'fraction', name: '分數四則', icon: '¼', gen: function (d) { return global.GenFraction.generate(d); } },
-    average: { id: 'average', name: '平均數', icon: '⌀', gen: function (d) { return global.GenAverage.generate(d); } },
-    area: { id: 'area', name: '面積', icon: '▭', gen: function (d) { return global.GenArea.generate(d); } },
-    volume: { id: 'volume', name: '體積', icon: '▣', gen: function (d) { return global.GenVolume.generate(d); } },
-    algebra: { id: 'algebra', name: '代數', icon: '𝑥', gen: function (d) { return global.GenAlgebra.generate(d); } },
-    equation: { id: 'equation', name: '方程', icon: '=', gen: function (d) { return global.GenEquation.generate(d); } },
-    word: { id: 'word', name: '文字題', icon: '文', gen: function (d) { return global.GenWord.generate(d); } },
-    mixed: { id: 'mixed', name: '綜合挑戰', icon: '★', gen: null }
+    dec4: { id: 'dec4', name: '小數四則', icon: '0.5', gen: function (d) { return global.GenDec4.generate(d); } },
+    frac4: { id: 'frac4', name: '分數四則', icon: '½', gen: function (d) { return global.GenFrac4.generate(d); } },
+    conv: { id: 'conv', name: '小數分數互化', icon: '⇄', gen: function (d) { return global.GenConv.generate(d); } },
+    avg: { id: 'avg', name: '平均數', icon: 'x̄', gen: function (d) { return global.GenAvg.generate(d); } },
+    pct: { id: 'pct', name: '百分數', icon: '%', gen: function (d) { return global.GenPct.generate(d); } },
+    ratio: { id: 'ratio', name: '比', icon: '2:3', gen: function (d) { return global.GenRatio.generate(d); } },
+    speed: { id: 'speed', name: '速率', icon: 'km/h', gen: function (d) { return global.GenSpeed.generate(d); } },
+    circle: { id: 'circle', name: '圓周與面積', icon: '○', gen: function (d) { return global.GenCircle.generate(d); } },
+    stats: { id: 'stats', name: '統計圖', icon: '▮▮▮', gen: function (d) { return global.GenStats.generate(d); } },
+    capvol: { id: 'capvol', name: '容量體積', icon: 'L', gen: function (d) { return global.GenCapVol.generate(d); } },
+    alg: { id: 'alg', name: '簡易方程／代數', icon: 'x', gen: function (d) { return global.GenAlg.generate(d); } },
+    solids: { id: 'solids', name: '立體圖形', icon: '▣', gen: function (d) { return global.GenSolids.generate(d); } },
+    nets: { id: 'nets', name: '紙樣', icon: '▦', gen: function (d) { return global.GenNets.generate(d); } },
+    sym: { id: 'sym', name: '對稱', icon: '◇', gen: function (d) { return global.GenSym.generate(d); } },
+    mixper: { id: 'mixper', name: '周界／體積／面積混合', icon: '▭', gen: function (d) { return global.GenMixper.generate(d); } }
   };
 
-  var TOPIC_ORDER = ['decimal', 'fraction', 'average', 'area', 'volume', 'algebra', 'equation', 'word'];
+  var TOPIC_ORDER = [
+    'dec4', 'frac4', 'conv',
+    'avg', 'pct', 'ratio',
+    'speed', 'circle', 'stats',
+    'capvol', 'alg', 'solids',
+    'nets', 'sym', 'mixper'
+  ];
 
   function generateOne(topicId, diff) {
-    if (topicId === 'mixed') {
-      var tid = global.U.pick(TOPIC_ORDER);
-      return TOPICS[tid].gen(diff);
-    }
     var t = TOPICS[topicId];
     if (!t || !t.gen) throw new Error('Unknown topic: ' + topicId);
     return t.gen(diff);
   }
 
+  // 同一題 = 同題型 + 同題目 + 同答案（選項次序不計）。一局之內絕不重複。
+  // 與小三版同一做法（p3-math-game commit 2124c709）。
+  function questionKey(q) {
+    var a = q && q.answer;
+    try { a = JSON.stringify(a); } catch (e) { a = String(a); }
+    return (q ? q.type : '') + '|' + (q ? q.promptHtml : '') + '|' + a;
+  }
+
   function generateRound(topicId, count, diff) {
     var list = [];
+    var seen = {};
     var guard = 0;
-    while (list.length < count && guard < count * 5) {
+    while (list.length < count && guard < count * 8) {
+      guard++;
+      try {
+        var q = generateOne(topicId, diff);
+        var k = questionKey(q);
+        if (seen[k]) continue;
+        seen[k] = true;
+        list.push(q);
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+    // 安全網：若某課題某級別的獨特題目少過一局題數，補回重複題，
+    // 保證一局永遠唔會唔夠題（正常情況下唔會行到呢度）。
+    guard = 0;
+    while (list.length < count && guard < count * 8) {
       guard++;
       try {
         list.push(generateOne(topicId, diff));
@@ -43,6 +75,7 @@
     TOPICS: TOPICS,
     TOPIC_ORDER: TOPIC_ORDER,
     generateOne: generateOne,
-    generateRound: generateRound
+    generateRound: generateRound,
+    questionKey: questionKey
   };
 })(typeof window !== 'undefined' ? window : globalThis);

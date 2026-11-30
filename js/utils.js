@@ -65,6 +65,17 @@
     return Math.max(lo, Math.min(hi, v));
   }
 
+  function pad2(n) {
+    n = Math.round(Number(n));
+    if (!isFinite(n)) n = 0;
+    if (n < 0) n = 0;
+    return (n < 10 ? '0' : '') + n;
+  }
+
+  function timeText(h, m) {
+    return pad2(h) + ':' + pad2(m);
+  }
+
   /** Difficulty scales */
   function difficultyParams(diff) {
     if (diff === 'easy') return { scale: 0.7, choices: 3, timeBonus: 1.2 };
@@ -93,7 +104,14 @@
     }
     add(correct);
     distractors.forEach(add);
-    return shuffle(list).slice(0, 4);
+    var correctItem = null;
+    var rest = [];
+    list.forEach(function (item) {
+      if (stringify(item.value) === stringify(correct)) correctItem = item;
+      else rest.push(item);
+    });
+    rest = shuffle(rest).slice(0, 3);
+    return shuffle(correctItem ? [correctItem].concat(rest) : rest);
   }
 
   global.U = {
@@ -104,6 +122,8 @@
     almostEqual: almostEqual,
     parseAnswer: parseAnswer,
     clamp: clamp,
+    pad2: pad2,
+    timeText: timeText,
     difficultyParams: difficultyParams,
     q: q,
     mcChoices: mcChoices

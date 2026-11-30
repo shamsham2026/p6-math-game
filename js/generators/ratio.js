@@ -1,0 +1,300 @@
+/**
+ * 比 (6N7)
+ * 符合香港教育局小六數學課程規範：
+ * - 化簡比、求比值、按比例分配
+ * - 比值可以是分數或小數
+ * - 答案為整數或最簡比（用 a:b 表示）
+ */
+(function (global) {
+  'use strict';
+
+  var U = global.U;
+  var GH = global.GH;
+  var Frac = global.Frac;
+
+  function guide(stepPromptHtml, stepType, stepAnswer, afterHintHtml, explainHtml, stepChoices) {
+    var g = {
+      stepPromptHtml: stepPromptHtml,
+      stepType: stepType,
+      stepAnswer: stepAnswer,
+      afterHintHtml: afterHintHtml,
+      explainHtml: explainHtml
+    };
+    if (stepChoices) g.stepChoices = stepChoices;
+    return g;
+  }
+
+  /** Parse "a:b" (allow spaces). Returns {a, b} or null. */
+  function parseRatio(str) {
+    if (str == null) return null;
+    var m = String(str).trim().match(/^(-?\d+(?:\.\d+)?)\s*[:：]\s*(-?\d+(?:\.\d+)?)$/);
+    if (!m) return null;
+    return { a: Number(m[1]), b: Number(m[2]) };
+  }
+
+  /** Accept only the simplified ratio (lowest terms, equal value). */
+  function ratioAccept(a, b) {
+    return function (raw) {
+      var r = parseRatio(raw);
+      if (!r || r.b === 0) return false;
+      if (Frac.gcd(Math.round(r.a), Math.round(r.b)) !== 1) return false;
+      return Math.abs(r.a * b - a * r.b) < 1e-9;
+    };
+  }
+
+  // ---------- 簡易 ----------
+  function genEasy() {
+    var kind = U.randInt(1, 3);
+
+    if (kind === 1) {
+      // 化簡比（填寫 a:b）
+      var pairs = [[6, 9], [8, 12], [10, 15], [12, 18], [4, 6], [9, 12], [15, 20], [14, 21], [18, 24], [20, 25]];
+      var p = U.pick(pairs);
+      var g = Frac.gcd(p[0], p[1]);
+      var sa = p[0] / g, sb = p[1] / g;
+      return GH.fillQ(
+        'ratio',
+        GH.lead('將 ' + p[0] + ' : ' + p[1] + ' 化簡（用 a:b 表示）。'),
+        sa + ':' + sb,
+        {
+          inputMode: 'text',
+          placeholder: '例如 2:3',
+          answerHtml: GH.esc(sa + ' : ' + sb),
+          accept: ratioAccept(sa, sb),
+          guide: guide('化簡比要將前項和後項同除以咩數？',
+            'fill', g,
+            '對了！同除以最大公因數 ' + g + '。',
+            p[0] + ' : ' + p[1] + ' 的最大公因數是 ' + g + '，' + p[0] + ' ÷ ' + g + ' = ' + sa + '，' + p[1] + ' ÷ ' + g + ' = ' + sb + '，所以是 ' + sa + ' : ' + sb + '。')
+        }
+      );
+    }
+
+    if (kind === 2) {
+      // 求比值（選擇題，分數或小數）
+      var sets = [
+        { a: 3, b: 4, f: [3, 4], dec: '0.75' },
+        { a: 1, b: 2, f: [1, 2], dec: '0.5' },
+        { a: 2, b: 5, f: [2, 5], dec: '0.4' },
+        { a: 3, b: 5, f: [3, 5], dec: '0.6' },
+        { a: 1, b: 4, f: [1, 4], dec: '0.25' },
+        { a: 4, b: 5, f: [4, 5], dec: '0.8' }
+      ];
+      var st = U.pick(sets);
+      var askFrac = U.randInt(0, 1) === 1;
+      var correct = askFrac ? st.f[0] + '/' + st.f[1] : st.dec;
+      var wrongs;
+      if (askFrac) {
+        wrongs = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5]]
+          .filter(function (x) { return !(x[0] === st.f[0] && x[1] === st.f[1]); });
+      } else {
+        wrongs = ['0.25', '0.4', '0.5', '0.6', '0.75', '0.8'].filter(function (x) { return x !== st.dec; });
+      }
+      var choices = askFrac
+        ? [{ value: correct, labelHtml: Frac.html(st.f[0], st.f[1]) }]
+        : [{ value: correct, label: correct }];
+      U.shuffle(wrongs).slice(0, 3).forEach(function (w) {
+        if (askFrac) choices.push({ value: w[0] + '/' + w[1], labelHtml: Frac.html(w[0], w[1]) });
+        else choices.push({ value: w, label: w });
+      });
+      return GH.choiceQ(
+        'ratio',
+        GH.lead(st.a + ' : ' + st.b + ' 的比值是幾多？'),
+        correct,
+        choices,
+        {
+          answerHtml: askFrac ? Frac.html(st.f[0], st.f[1]) : GH.esc(st.dec),
+          guide: guide('比值即係前項除以後項：' + st.a + ' ÷ ' + st.b + ' 是幾多？',
+            'fill', U.roundTo(st.a / st.b, 2),
+            '對了！比值就是這個數。',
+            st.a + ' : ' + st.b + ' 的比值是 ' + st.a + ' ÷ ' + st.b + ' = ' + (askFrac ? Frac.html(st.f[0], st.f[1]) : st.dec) + '。')
+        }
+      );
+    }
+
+    // 求比中的未知項
+    var r = U.pick([[2, 3], [3, 4], [2, 5], [4, 5], [1, 3], [3, 5]]);
+    var mult = U.randInt(2, 6);
+    var known = U.randInt(0, 1) === 1;
+    var q, ans, show;
+    if (known) {
+      q = r[0] * mult; ans = r[1] * mult; show = q + ' : ? = ' + r[0] + ' : ' + r[1];
+    } else {
+      q = r[1] * mult; ans = r[0] * mult; show = '? : ' + q + ' = ' + r[0] + ' : ' + r[1];
+    }
+    return GH.fillQ(
+      'ratio',
+      GH.lead('求 ? 的值：' + show),
+      ans,
+      {
+        guide: guide('兩個比相等，前項和後項同時乘幾多？',
+          'fill', mult,
+          '對了！前項和後項同時乘 ' + mult + '。',
+          r[0] + ' : ' + r[1] + ' 同時乘 ' + mult + '，? = ' + ans + '。')
+      }
+    );
+  }
+
+  // ---------- 普通 ----------
+  function genNormal() {
+    var kind = U.randInt(1, 4);
+
+    if (kind === 4) {
+      // Pre-S1 等值比：邊個比同目標比相等？
+      var a = U.randInt(2, 9), b = U.randInt(2, 9);
+      var g = Frac.gcd(a, b); a = a / g; b = b / g;
+      if (a === b) { a = 2; b = 3; }
+      var mult = U.pick([2, 3, 4]);
+      var correctText = (a * mult) + ':' + (b * mult);
+      var wrongs = [];
+      var tries = 0;
+      while (wrongs.length < 3 && tries < 60) {
+        tries++;
+        var x = U.randInt(1, 12), y = U.randInt(1, 12);
+        var text = x + ':' + y;
+        if (x * b === y * a) continue;
+        if (text === correctText || wrongs.indexOf(text) !== -1) continue;
+        wrongs.push(text);
+      }
+      if (wrongs.length < 3) return genNormal();
+      var choices = [{ value: correctText, label: correctText }];
+      wrongs.forEach(function (w) { choices.push({ value: w, label: w }); });
+      return GH.choiceQ('ratio',
+        GH.lead('等值比：') + GH.expr('以下哪個比與 ' + a + ' : ' + b + ' 相等？'),
+        correctText, U.shuffle(choices),
+        { guide: guide('等值比即係前項後項同乘一個數：將 ' + a + ' : ' + b + ' 的前項同後項同乘幾多，先至係 ' + correctText + '？', 'fill', mult, '對了！', correctText + ' = ' + a + ' : ' + b + '（前項後項同乘 ' + mult + '）。') });
+    }
+
+    if (kind === 1) {
+      // 按比例分配（求其中一份）
+      var ratios = [[2, 3], [3, 4], [2, 5], [3, 5], [1, 4], [4, 5]];
+      var rr = U.pick(ratios);
+      var parts = rr[0] + rr[1];
+      var per = U.randInt(6, 20);
+      var total = parts * per;
+      var askFirst = U.randInt(0, 1) === 1;
+      var ans = askFirst ? rr[0] * per : rr[1] * per;
+      var name = GH.name();
+      return GH.fillQ(
+        'ratio',
+        GH.word(name + '有 ' + total + ' 元，按 ' + rr[0] + ' : ' + rr[1] + ' 分給弟弟和妹妹，' + (askFirst ? '弟弟' : '妹妹') + '可得幾多蚊？'),
+        ans,
+        {
+          guide: guide('先求一份是幾多：' + total + ' ÷ ' + parts + ' 是幾多？',
+            'fill', per,
+            '對了！一份是 ' + per + ' 元。',
+            total + ' ÷ (' + rr[0] + ' ＋ ' + rr[1] + ') = ' + per + ' 元一份，' + (askFirst ? '弟弟' : '妹妹') + '得 ' + (askFirst ? rr[0] : rr[1]) + ' 份，共 ' + ans + ' 元。')
+        }
+      );
+    }
+
+    if (kind === 2) {
+      // 已知一份求另一份
+      var r2 = U.pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 7], [5, 6]]);
+      var per2 = U.randInt(4, 15);
+      var knownFirst = U.randInt(0, 1) === 1;
+      var knownVal = knownFirst ? r2[0] * per2 : r2[1] * per2;
+      var ans2 = knownFirst ? r2[1] * per2 : r2[0] * per2;
+      return GH.fillQ(
+        'ratio',
+        GH.word('甲和乙的錢之比是 ' + r2[0] + ' : ' + r2[1] + '，' + (knownFirst ? '甲' : '乙') + '有 ' + knownVal + ' 元，' + (knownFirst ? '乙' : '甲') + '有幾多蚊？'),
+        ans2,
+        {
+          guide: guide('先求一份是幾多：' + knownVal + ' ÷ ' + (knownFirst ? r2[0] : r2[1]) + ' 是幾多？',
+            'fill', per2,
+            '對了！一份是 ' + per2 + ' 元。',
+            '一份是 ' + knownVal + ' ÷ ' + (knownFirst ? r2[0] : r2[1]) + ' = ' + per2 + ' 元，' + (knownFirst ? '乙' : '甲') + '有 ' + (knownFirst ? r2[1] : r2[0]) + ' × ' + per2 + ' = ' + ans2 + ' 元。')
+        }
+      );
+    }
+
+    // 男女比例應用題
+    var r3 = U.pick([[2, 3], [3, 4], [1, 2], [4, 5], [3, 5]]);
+    var per3 = U.randInt(4, 9);
+    var boys = r3[0] * per3, girls = r3[1] * per3;
+    var askBoys = U.randInt(0, 1) === 1;
+    return GH.fillQ(
+      'ratio',
+      GH.word('一個班男女生的比是 ' + r3[0] + ' : ' + r3[1] + '，' + (askBoys ? '男生有 ' + boys + ' 人，女生有幾多人？' : '女生有 ' + girls + ' 人，男生有幾多人？')),
+      askBoys ? girls : boys,
+      {
+        guide: guide('先求一份是幾多人：' + (askBoys ? boys : girls) + ' ÷ ' + (askBoys ? r3[0] : r3[1]) + ' 是幾多？',
+          'fill', per3,
+          '對了！一份是 ' + per3 + ' 人。',
+          '一份是 ' + per3 + ' 人，' + (askBoys ? '女生' : '男生') + '有 ' + (askBoys ? r3[1] : r3[0]) + ' × ' + per3 + ' = ' + (askBoys ? girls : boys) + ' 人。')
+      }
+    );
+  }
+
+  // ---------- 挑戰 ----------
+  function genHard() {
+    var kind = U.randInt(1, 3);
+
+    if (kind === 1) {
+      // 三項比分配
+      var ratios = [[2, 3, 5], [1, 2, 3], [2, 3, 4], [1, 3, 5], [3, 4, 5]];
+      var rr = U.pick(ratios);
+      var parts = rr[0] + rr[1] + rr[2];
+      var per = U.randInt(5, 15);
+      var total = parts * per;
+      var idx = U.randInt(0, 2);
+      var names = ['甲', '乙', '丙'];
+      var ans = rr[idx] * per;
+      return GH.fillQ(
+        'ratio',
+        GH.word('甲、乙、丙三人按 ' + rr[0] + ' : ' + rr[1] + ' : ' + rr[2] + ' 分 ' + total + ' 元，' + names[idx] + '可得幾多蚊？'),
+        ans,
+        {
+          guide: guide('先求一份是幾多：' + total + ' ÷ ' + parts + ' 是幾多？',
+            'fill', per,
+            '對了！一份是 ' + per + ' 元。',
+            total + ' ÷ (' + rr[0] + ' ＋ ' + rr[1] + ' ＋ ' + rr[2] + ') = ' + per + ' 元一份，' + names[idx] + '得 ' + rr[idx] + ' 份，共 ' + ans + ' 元。')
+        }
+      );
+    }
+
+    if (kind === 2) {
+      // 比例尺
+      var scale = U.pick([20000, 25000, 50000, 100000]);
+      var cm = U.pick([2, 3, 4, 5, 6, 8]);
+      var realCm = scale * cm;
+      var realKm = U.roundTo(realCm / 100000, 2);
+      return GH.fillQ(
+        'ratio',
+        GH.word('地圖的比例尺是 1 : ' + scale + '，圖上兩地相距 ' + cm + ' 厘米，實際距離是幾多公里？'),
+        realKm,
+        {
+          inputMode: 'decimal',
+          guide: guide('實際距離 = 圖上距離 × 比例尺的分母：' + cm + ' × ' + scale + ' 是幾多厘米？',
+            'fill', realCm,
+            '對了！再將厘米化為公里（除以 100000）。',
+            cm + ' × ' + scale + ' = ' + realCm + ' 厘米 = ' + realKm + ' 公里。')
+        }
+      );
+    }
+
+    // 混合液體比例
+    var r3 = U.pick([[1, 4], [2, 3], [1, 3], [3, 7]]);
+    var per3 = U.randInt(50, 200);
+    var juice = r3[0] * per3, water = r3[1] * per3;
+    var askJuice = U.randInt(0, 1) === 1;
+    return GH.fillQ(
+      'ratio',
+      GH.word('沖果汁時，果汁和水的比是 ' + r3[0] + ' : ' + r3[1] + '，' + (askJuice ? '用了果汁 ' + juice + ' 毫升，需要幾多毫升水？' : '用了水 ' + water + ' 毫升，需要幾多毫升果汁？')),
+      askJuice ? water : juice,
+      {
+        guide: guide('先求一份是幾多毫升：' + (askJuice ? juice : water) + ' ÷ ' + (askJuice ? r3[0] : r3[1]) + ' 是幾多？',
+          'fill', per3,
+          '對了！一份是 ' + per3 + ' 毫升。',
+          '一份是 ' + per3 + ' 毫升，' + (askJuice ? '水' : '果汁') + '要 ' + (askJuice ? r3[1] : r3[0]) + ' × ' + per3 + ' = ' + (askJuice ? water : juice) + ' 毫升。')
+      }
+    );
+  }
+
+  function generate(diff) {
+    if (diff === 'easy') return genEasy();
+    if (diff === 'hard') return genHard();
+    return genNormal();
+  }
+
+  global.GenRatio = { generate: generate };
+})(typeof window !== 'undefined' ? window : globalThis);
