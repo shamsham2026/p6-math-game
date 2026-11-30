@@ -95,10 +95,18 @@ check(bySel('#live-player-lobby').hidden === true, 'player lobby panel should be
 bySel('#btn-live-host').click();
 check(bySel('#live-host-setup').hidden === false, 'host setup panel should show after clicking 教師開場');
 // click 開場 -> lobby visible + room code set (6 chars)
+// QR 唔等 broker 連線：用假 canvas 記低畫咗幾多格深色模組
+var qrDark = 0;
+bySel('#live-qr').getContext = function () {
+  return { fillStyle: '', fillRect: function () { if (this.fillStyle === '#292524') qrDark++; } };
+};
 bySel('#btn-live-create').click();
 check(bySel('#live-host-lobby').hidden === false, 'host lobby panel should show after clicking 開場');
 var code = bySel('#live-room-code').textContent;
 check(/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/.test(code), 'room code should be 6 chars, got "' + code + '"');
+// 加入連結同 QR 碼要即刻有，唔等 broker 連線（呢度係無連線嘅環境）
+check(bySel('#live-join-url').textContent.indexOf(code) !== -1, 'join URL should contain room code, got "' + bySel('#live-join-url').textContent + '"');
+check(qrDark > 100, 'QR should have drawn >100 dark modules without a broker connection, got ' + qrDark);
 // click 學生加入場次 -> player join panel visible
 bySel('#btn-live-join').click();
 check(bySel('#live-player-join').hidden === false, 'player join panel should show after clicking 學生加入場次');

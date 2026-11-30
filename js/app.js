@@ -1434,10 +1434,6 @@
         onEvent: function (type, d) {
           if (type === 'connected') {
             $('#live-host-status').textContent = '已連線 · 等同學掃碼加入';
-            $('#live-room-code').textContent = liveHost.room;
-            var url = Live.joinUrl(liveHost.room);
-            $('#live-join-url').textContent = url;
-            Live.drawQr($('#live-qr'), url);
           } else if (type === 'error') {
             $('#live-host-status').textContent = '連線失敗：' + (d.message || '請檢查網絡再試');
           } else if (type === 'lobby') {
@@ -1466,7 +1462,11 @@
           }
         }
       });
+      // 房間碼、加入連結同 QR 碼即刻顯示，唔等 broker 連線（QR 只係編碼加入連結，唔需要連線）
       $('#live-room-code').textContent = liveHost.room;
+      var joinUrl = Live.joinUrl(liveHost.room);
+      $('#live-join-url').textContent = joinUrl;
+      Live.drawQr($('#live-qr'), joinUrl);
     });
 
     $('#btn-live-start').addEventListener('click', function () { if (liveHost) liveHost.start(); });
