@@ -1,11 +1,14 @@
 /**
  * 小六數學競技場 — Kahoot 式即時搶答（教師開場 / 學生掃碼加入）。
- * 技術：免費公開 MQTT broker（broker.emqx.io 為主，hivemq / mosquitto 後備），
- * 每場一個房間碼，房間主題 p6arena/<room>/host 及 p6arena/<room>/player/<id>。
- * 沒有伺服器、沒有登入、沒有帳戶。題目由教師端（host）出，學生各自用自己裝置搶答。
+ * 技術：預設用 ntfy（純 HTTPS，學校網絡都用到；js/ntfy-bus.js）；網址加
+ * ?bus=mqtt 先至用免費公開 MQTT broker（broker.emqx.io 為主，hivemq /
+ * mosquitto 後備）。每場一個房間碼，房間主題 p6arena/<room>/host 及
+ * p6arena/<room>/player/<id>。沒有伺服器、沒有登入、沒有帳戶。題目由教師端
+ * （host）出，學生各自用自己裝置搶答。
  * 計分（Kahoot 式）：答啱 500–1000 分，愈快愈多；答錯 / 唔答 = 0 分。
  * 計時以學生裝置收到題目一刻起計（避免兩邊時鐘唔同步）。
- * 依賴：全域 mqtt（js/mqtt.min.js）、qrcode（js/qrcode.js）、Topics、U、Frac。
+ * 依賴：全域 createNtfyBus（js/ntfy-bus.js）、mqtt（js/mqtt.min.js，後備）、
+ * qrcode（js/qrcode.js）、Topics、U、Frac。
  */
 (function (global) {
   'use strict';
@@ -270,6 +273,21 @@
     };
   }
 
+  // ---- 預設傳輸：ntfy（純 HTTPS）；網址加 ?bus=mqtt 先至用 MQTT ----
+  function useMqttTransport() {
+    try {
+      if (!global.location || !global.location.search) return false;
+      return /(?:^|[?&])bus=mqtt(?:&|$)/.test(global.location.search);
+    } catch (e) { return false; }
+  }
+
+  function createDefaultBus(room, opts) {
+    opts = opts || {};
+    if (useMqttTransport()) return createBus(opts.mqttLib, opts);
+    if (typeof global.createNtfyBus === 'function') return global.createNtfyBus(room, opts);
+    return createBus(opts.mqttLib, opts);
+  }
+
   // ---- Host（教師端）----
   function createHost(opts) {
     opts = opts || {};
@@ -279,7 +297,9 @@
     var count = opts.count || 10;
     var timeLimit = opts.timeLimit || DEFAULT_TIME_LIMIT;
     var onEvent = opts.onEvent || function () {};
-    var bus = opts.busFactory ? opts.busFactory() : createBus(opts.mqttLib, { brokers: opts.brokers, onConnect: function (url) { onEvent('connected', { url: url, room: room }); }, onError: function (e) { onEvent('error', { message: e.message }); } });
+    var onConnect = function (url) { onEvent('connected', { url: url, room: room }); };
+    var onError = function (e) { onEvent('error', { message: e.message }); };
+    var bus = opts.busFactory ? opts.busFactory({ room: room, onConnect: onConnect, onError: onError }) : createDefaultBus(room, { brokers: opts.brokers, onConnect: onConnect, onError: onError });
     var players = {}; // id -> { name, points, totalMs }
     var questions = []; // toMC 後的問題
     var index = -1;
@@ -431,10 +451,12 @@
     var name = String(opts.name || '同學').slice(0, 12);
     var onEvent = opts.onEvent || function () {};
     var playerId = makePlayerId();
-    var bus = opts.busFactory ? opts.busFactory() : createBus(opts.mqttLib, { brokers: opts.brokers, onConnect: function (url) {
+    var onConnect = function (url) {
       bus.publish(playerTopic(room, playerId), { t: 'join', playerId: playerId, name: name });
       onEvent('connected', { url: url });
-    }, onError: function (e) { onEvent('error', { message: e.message }); } });
+    };
+    var onError = function (e) { onEvent('error', { message: e.message }); };
+    var bus = opts.busFactory ? opts.busFactory({ room: room, onConnect: onConnect, onError: onError }) : createDefaultBus(room, { brokers: opts.brokers, onConnect: onConnect, onError: onError });
     if (opts.busFactory) {
       // 測試用 mock bus：冇 onConnect，加入要手動發
       setTimeout(function () { bus.publish(playerTopic(room, playerId), { t: 'join', playerId: playerId, name: name }); }, 0);
@@ -536,7 +558,10 @@
     scoreFor: scoreFor,
     toMC: toMC,
     fracParts: fracParts,
+    NTFY_BASE: 'https://ntfy.sh',
+    createNtfyBus: (typeof global.createNtfyBus === 'function' ? global.createNtfyBus : null),
     createBus: createBus,
+    createDefaultBus: createDefaultBus,
     createHost: createHost,
     createPlayer: createPlayer,
     drawQr: drawQr,

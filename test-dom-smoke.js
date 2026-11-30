@@ -69,7 +69,7 @@ var files = [
   'js/generators/capvol.js', 'js/generators/alg.js', 'js/generators/solids.js',
   'js/generators/nets.js', 'js/generators/sym.js', 'js/generators/mixper.js',
   'js/generators/index.js', 'js/game.js',
-  'js/mqtt.min.js', 'js/qrcode.js', 'js/live.js', 'js/app.js'
+  'js/mqtt.min.js', 'js/qrcode.js', 'js/ntfy-bus.js', 'js/live.js', 'js/app.js'
 ];
 files.forEach(function (f) {
   try { vm.runInThisContext(fs.readFileSync(f, 'utf8'), { filename: f }); }
