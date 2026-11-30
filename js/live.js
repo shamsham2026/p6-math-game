@@ -1,14 +1,15 @@
 /**
  * 小六數學競技場 — Kahoot 式即時搶答（教師開場 / 學生掃碼加入）。
- * 技術：預設用 ntfy（純 HTTPS，學校網絡都用到；js/ntfy-bus.js）；網址加
- * ?bus=mqtt 先至用免費公開 MQTT broker（broker.emqx.io 為主，hivemq /
- * mosquitto 後備）。每場一個房間碼，房間主題 p6arena/<room>/host 及
- * p6arena/<room>/player/<id>。沒有伺服器、沒有登入、沒有帳戶。題目由教師端
- * （host）出，學生各自用自己裝置搶答。
+ * 技術：預設用 Cloudflare 中轉（純 HTTPS 短輪詢，js/cf-bus.js）；網址加
+ * ?bus=ntfy 先至用 ntfy（js/ntfy-bus.js），?bus=mqtt 先至用免費公開 MQTT
+ * broker（broker.emqx.io 為主，hivemq / mosquitto 後備）。每場一個房間碼，
+ * 房間主題 p6arena/<room>/host 及 p6arena/<room>/player/<id>。沒有伺服器、
+ * 沒有登入、沒有帳戶。題目由教師端（host）出，學生各自用自己裝置搶答。
  * 計分（Kahoot 式）：答啱 500–1000 分，愈快愈多；答錯 / 唔答 = 0 分。
  * 計時以學生裝置收到題目一刻起計（避免兩邊時鐘唔同步）。
- * 依賴：全域 createNtfyBus（js/ntfy-bus.js）、mqtt（js/mqtt.min.js，後備）、
- * qrcode（js/qrcode.js）、Topics、U、Frac。
+ * 依賴：全域 createCfBus（js/cf-bus.js）、createNtfyBus（js/ntfy-bus.js，
+ * 後備）、mqtt（js/mqtt.min.js，後備）、qrcode（js/qrcode.js）、Topics、
+ * U、Frac。
  */
 (function (global) {
   'use strict';
@@ -273,7 +274,8 @@
     };
   }
 
-  // ---- 預設傳輸：ntfy（純 HTTPS）；網址加 ?bus=mqtt 先至用 MQTT ----
+  // ---- 預設傳輸：Cloudflare 中轉（純 HTTPS 短輪詢）；網址加 ?bus=ntfy
+  // 先至用 ntfy，?bus=mqtt 先至用 MQTT ----
   function useMqttTransport() {
     try {
       if (!global.location || !global.location.search) return false;
@@ -281,9 +283,21 @@
     } catch (e) { return false; }
   }
 
+  function useNtfyTransport() {
+    try {
+      if (!global.location || !global.location.search) return false;
+      return /(?:^|[?&])bus=ntfy(?:&|$)/.test(global.location.search);
+    } catch (e) { return false; }
+  }
+
   function createDefaultBus(room, opts) {
     opts = opts || {};
     if (useMqttTransport()) return createBus(opts.mqttLib, opts);
+    if (useNtfyTransport()) {
+      if (typeof global.createNtfyBus === 'function') return global.createNtfyBus(room, opts);
+      return createBus(opts.mqttLib, opts);
+    }
+    if (typeof global.createCfBus === 'function') return global.createCfBus(room, opts);
     if (typeof global.createNtfyBus === 'function') return global.createNtfyBus(room, opts);
     return createBus(opts.mqttLib, opts);
   }
@@ -560,6 +574,8 @@
     fracParts: fracParts,
     NTFY_BASE: 'https://ntfy.sh',
     createNtfyBus: (typeof global.createNtfyBus === 'function' ? global.createNtfyBus : null),
+    CF_BASE: 'https://arena-relay.junesham.workers.dev',
+    createCfBus: (typeof global.createCfBus === 'function' ? global.createCfBus : null),
     createBus: createBus,
     createDefaultBus: createDefaultBus,
     createHost: createHost,
