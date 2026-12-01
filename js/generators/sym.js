@@ -1,9 +1,11 @@
 /**
  * 對稱 (6S2)
- * 改編自香港小學數學科遊戲平台 gSymmetry（對稱軸數目表、倒轉問法）
- * 加上：鏡像辨認、補畫對稱圖形（以 SVG 方格圖呈現，選出正確的完成圖）
- * - 對稱軸數目：正方形 4、長方形 2、等邊三角形 3、正五邊形 5、正六邊形 6、
- *   菱形 2、半圓形 1、等腰梯形 1、圓形無限多條、平行四邊形沒有對稱軸
+ * 隨機生題：圖形、數字、題型全部隨機，唔係固定幾條題目。
+ * - 52 個圖形：多邊形（正方形到正八邊形、菱形、梯形、半圓、圓、扇形、橢圓、五角星、箭嘴）、
+ *   英文字母（A–Y）、數字（0、3、8）、中文字（日、田、口、目、王、中、山、出、品、晶、回、呂、申、甲、由）
+ * - 題型隨機：數對稱軸（有圖）、倒轉問、判斷對錯、填充、辨認無對稱軸圖形、
+ *   鏡像（箭嘴／字母）、補畫對稱圖形、辨認對稱圖形（方格圖）
+ * - 「下圖」一定有圖：每個圖形都係 SVG 畫出嚟，唔再得個名
  */
 (function (global) {
   'use strict';
@@ -70,6 +72,116 @@
       '<polygon points="' + pts[dir] + '" fill="#0e9594"/></svg>';
   }
 
+  /** 正多邊形頂點（96×96 框，中心 48,48）。 */
+  function poly(n, r, rotDeg) {
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var a = (rotDeg + i * 360 / n) * Math.PI / 180;
+      pts.push((48 + r * Math.cos(a)).toFixed(1) + ',' + (48 + r * Math.sin(a)).toFixed(1));
+    }
+    return '<polygon points="' + pts.join(' ') + '" fill="#0e9594"/>';
+  }
+
+  /** 五角星。 */
+  function star(rO, rI, rotDeg) {
+    var pts = [];
+    for (var i = 0; i < 10; i++) {
+      var r = i % 2 === 0 ? rO : rI;
+      var a = (rotDeg + i * 36) * Math.PI / 180;
+      pts.push((48 + r * Math.cos(a)).toFixed(1) + ',' + (48 + r * Math.sin(a)).toFixed(1));
+    }
+    return '<polygon points="' + pts.join(' ') + '" fill="#0e9594"/>';
+  }
+
+  /** 字母／數字／中文字（直接畫個字出嚟）。 */
+  function textShape(ch, size) {
+    size = size || 52;
+    return '<text x="48" y="' + (48 + size * 0.36).toFixed(0) + '" font-size="' + size + '" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold" fill="#0e9594">' + ch + '</text>';
+  }
+
+  function shapeSVG(inner) {
+    return '<svg width="96" height="96" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
+  }
+
+  // ---------- 圖形池：{ n: 名, a: 對稱軸數目（'inf' = 無限多條）, s: SVG 內容 } ----------
+  // 軸數按小學課本標準：正多邊形軸數 = 邊數；字母／數字／中文字用常見印刷體。
+
+  function shape(n, a, s) { return { n: n, a: a, s: s }; }
+
+  var SHAPES = [
+    // 幾何圖形
+    shape('正方形', 4, '<rect x="22" y="22" width="52" height="52" fill="#0e9594"/>'),
+    shape('長方形', 2, '<rect x="14" y="30" width="68" height="36" fill="#0e9594"/>'),
+    shape('等邊三角形', 3, poly(3, 32, -90)),
+    shape('等腰三角形', 1, '<polygon points="48,22 74,70 22,70" fill="#0e9594"/>'),
+    shape('不等邊三角形', 0, '<polygon points="24,68 72,68 58,28" fill="#0e9594"/>'),
+    shape('正五邊形', 5, poly(5, 30, -90)),
+    shape('正六邊形', 6, poly(6, 30, 0)),
+    shape('正八邊形', 8, poly(8, 30, 22.5)),
+    shape('菱形', 2, '<polygon points="48,20 76,48 48,76 20,48" fill="#0e9594"/>'),
+    shape('平行四邊形', 0, '<polygon points="30,68 66,68 74,28 38,28" fill="#0e9594"/>'),
+    shape('等腰梯形', 1, '<polygon points="26,68 70,68 60,30 36,30" fill="#0e9594"/>'),
+    shape('直角梯形', 0, '<polygon points="26,68 70,68 70,30 48,30" fill="#0e9594"/>'),
+    shape('半圓形', 1, '<path d="M 22,66 A 26,26 0 0 1 74,66 Z" fill="#0e9594"/>'),
+    shape('圓形', 'inf', '<circle cx="48" cy="48" r="28" fill="#0e9594"/>'),
+    shape('扇形', 1, '<path d="M 48,48 L 48,20 A 28,28 0 0 1 76,48 Z" fill="#0e9594"/>'),
+    shape('橢圓形', 2, '<ellipse cx="48" cy="48" rx="32" ry="20" fill="#0e9594"/>'),
+    shape('五角星', 5, star(30, 12, -90)),
+    shape('箭嘴', 1, '<polygon points="18,40 56,40 56,26 84,48 56,70 56,56 18,56" fill="#0e9594"/>'),
+    // 英文字母
+    shape('A', 1, textShape('A')), shape('B', 1, textShape('B')), shape('C', 1, textShape('C')),
+    shape('D', 1, textShape('D')), shape('E', 1, textShape('E')), shape('H', 2, textShape('H')),
+    shape('I', 2, textShape('I')), shape('K', 1, textShape('K')), shape('M', 1, textShape('M')),
+    shape('O', 2, textShape('O')), shape('T', 1, textShape('T')), shape('U', 1, textShape('U')),
+    shape('V', 1, textShape('V')), shape('W', 1, textShape('W')), shape('X', 2, textShape('X')),
+    shape('Y', 1, textShape('Y')),
+    // 數字
+    shape('0', 2, textShape('0')), shape('3', 1, textShape('3')), shape('8', 2, textShape('8')),
+    // 中文字
+    shape('日', 2, textShape('日', 56)), shape('田', 4, textShape('田', 56)), shape('口', 4, textShape('口', 56)),
+    shape('目', 2, textShape('目', 56)), shape('王', 1, textShape('王', 56)), shape('中', 1, textShape('中', 56)),
+    shape('山', 1, textShape('山', 56)), shape('出', 2, textShape('出', 56)), shape('品', 1, textShape('品', 56)),
+    shape('晶', 1, textShape('晶', 56)), shape('回', 4, textShape('回', 56)), shape('呂', 2, textShape('呂', 56)),
+    shape('申', 1, textShape('申', 56)), shape('甲', 1, textShape('甲', 56)), shape('由', 1, textShape('由', 56))
+  ];
+
+  // 按軸數分組（key 用字串：'0'、'1' … '8'、'inf'）
+  var byAxes = {};
+  SHAPES.forEach(function (d) {
+    var k = String(d.a);
+    if (!byAxes[k]) byAxes[k] = [];
+    byAxes[k].push(d);
+  });
+
+  // 簡易池：軸數 0–4（唔出 5、6、8 條同無限多條）
+  var EASY_POOL = SHAPES.filter(function (d) { return d.a !== 'inf' && d.a <= 4; });
+  var ALL_AXES = [0, 1, 2, 3, 4, 5, 6, 8, 'inf'];
+
+  function axesSentence(def) {
+    if (def.a === 'inf') return def.n + '有無限多條對稱軸，任何一條直徑都係對稱軸。';
+    if (def.a === 0) return def.n + '沒有對稱軸，怎樣摺都不能令兩邊完全重合。';
+    return def.n + '有 ' + def.a + ' 條對稱軸，沿對稱軸摺合，兩邊完全重合。';
+  }
+
+  function axisChoices(correct) {
+    // correct 為數字（條數）或 'inf'（無限）或 0（沒有）
+    var opts = [];
+    var labelFor = function (v) {
+      if (v === 'inf') return '無限多條';
+      if (v === 0) return '沒有對稱軸';
+      return v + ' 條';
+    };
+    var vals = [correct];
+    var pool = [0, 1, 2, 3, 4, 5, 6, 'inf'];
+    U.shuffle(pool).forEach(function (v) {
+      if (vals.length < 4 && vals.indexOf(v) === -1) vals.push(v);
+    });
+    vals.forEach(function (v) {
+      opts.push({ value: String(v), label: labelFor(v) });
+    });
+    return U.shuffle(opts);
+  }
+
   /** 鏡像字母：左右倒轉 b↔d、p↔q（課本常見鏡像題）。 */
   var MIRROR_LETTERS = { b: 'd', d: 'b', p: 'q', q: 'p' };
 
@@ -120,30 +232,6 @@
           { value: 'same', label: '不變' }
         ])
     );
-  }
-
-  var AXIS_TABLE = [
-    ['正方形', 4], ['長方形', 2], ['等邊三角形', 3], ['半圓形', 1],
-    ['正五邊形', 5], ['正六邊形', 6], ['菱形', 2], ['等腰梯形', 1]
-  ];
-
-  function axisChoices(correct) {
-    // correct 為數字（條數）或 'inf'（無限）或 0（沒有）
-    var opts = [];
-    var labelFor = function (v) {
-      if (v === 'inf') return '無限多條';
-      if (v === 0) return '沒有對稱軸';
-      return v + ' 條';
-    };
-    var vals = [correct];
-    var pool = [0, 1, 2, 3, 4, 5, 6, 'inf'];
-    U.shuffle(pool).forEach(function (v) {
-      if (vals.length < 4 && vals.indexOf(v) === -1) vals.push(v);
-    });
-    vals.forEach(function (v) {
-      opts.push({ value: String(v), label: labelFor(v) });
-    });
-    return U.shuffle(opts);
   }
 
   /** 產生左半邊圖案（cols 0-1 有 3-4 格），保證：左右不對稱、上下不對稱。 */
@@ -261,100 +349,188 @@
     );
   }
 
-  // ---------- 簡易 ----------
-  function genEasy() {
-    var kind = U.randInt(1, 3);
+  // ---------- 新題型 ----------
 
-    if (kind === 1) {
-      // 數對稱軸（常見圖形）
-      var entry = U.pick(AXIS_TABLE.slice(0, 4).concat([['菱形', 2], ['等腰梯形', 1]]));
-      return mcQ(
-        GH.lead('數對稱軸：') + GH.expr('下圖的' + entry[0] + '有多少條對稱軸？'),
-        axisChoices(entry[1]),
-        String(entry[1]),
-        guide('沿對稱軸摺合，兩邊要完全重合：' + entry[0] + '可以怎樣摺？',
-          'mc', 'fold',
-          '試下想像摺紙。',
-          entry[0] + '有 ' + entry[1] + ' 條對稱軸，沿對稱軸摺合，兩邊完全重合。',
-          [
-            { value: 'fold', label: '想像摺紙' },
-            { value: 'guess', label: '憑感覺' }
-          ])
-      );
-    }
-
-    if (kind === 2) {
-      // 倒轉問：以下哪個圖形有 N 條對稱軸？（N = 1/2/3/4）
-      var n = U.pick([1, 2, 3, 4]);
-      var byN = { 1: ['半圓形', '等腰梯形'], 2: ['長方形', '菱形'], 3: ['等邊三角形'], 4: ['正方形'] };
-      var correct = U.pick(byN[n]);
-      var others = U.shuffle(['正方形', '長方形', '等邊三角形', '半圓形', '菱形', '等腰梯形'].filter(function (x) { return byN[n].indexOf(x) === -1; })).slice(0, 3);
-      var choices = [{ value: correct, label: correct }];
-      others.forEach(function (e) { choices.push({ value: e, label: e }); });
-      return mcQ(
-        GH.lead('數對稱軸：') + GH.expr('以下哪個圖形有 ' + n + ' 條對稱軸？'),
-        U.shuffle(choices),
-        correct,
-        guide('逐個圖形想一想：可以沿邊條線摺合，令兩邊完全重合？',
-          'mc', 'fold',
-          '試下想像摺紙。',
-          correct + '有 ' + n + ' 條對稱軸。',
-          [
-            { value: 'fold', label: '想像摺紙' },
-            { value: 'guess', label: '憑感覺' }
-          ])
-      );
-    }
-
-    // 鏡像（箭嘴／字母）
-    return mirrorQ();
+  /** 數對稱軸（有圖）：隨機抽一個圖形，睇圖數軸。 */
+  function directCountQ(pool) {
+    var def = U.pick(pool);
+    return mcQ(
+      GH.lead('數對稱軸：') + GH.expr('下圖有幾多條對稱軸？<br>' + shapeSVG(def.s)),
+      axisChoices(def.a),
+      String(def.a),
+      guide('沿對稱軸摺合，兩邊要完全重合。',
+        'mc', 'fold',
+        '試下想像摺紙：呢個圖形可以沿邊條線摺？',
+        axesSentence(def),
+        [
+          { value: 'fold', label: '想像摺紙' },
+          { value: 'guess', label: '憑感覺' }
+        ])
+    );
   }
 
-  // ---------- 普通 ----------
-  function genNormal() {
-    var kind = U.randInt(1, 5);
+  /** 倒轉問：以下哪個圖形有 N 條對稱軸？（正確答案隨機） */
+  function reverseQ(axesList) {
+    var n = U.pick(axesList);
+    var correct = U.pick(byAxes[String(n)]);
+    var others = U.shuffle(SHAPES.filter(function (d) { return String(d.a) !== String(n); })).slice(0, 3);
+    var choices = [{ value: correct.n, label: correct.n }];
+    others.forEach(function (d) { choices.push({ value: d.n, label: d.n }); });
+    var nText = n === 'inf' ? '無限多條' : n + ' 條';
+    return mcQ(
+      GH.lead('數對稱軸：') + GH.expr('以下哪個圖形有' + nText + '對稱軸？'),
+      U.shuffle(choices),
+      correct.n,
+      guide('逐個圖形想一想：可以沿邊條線摺合，令兩邊完全重合？',
+        'mc', 'fold',
+        '正多邊形的對稱軸數目等於邊數；字母同中文字都要逐個諗。',
+        axesSentence(correct),
+        [
+          { value: 'fold', label: '想像摺紙' },
+          { value: 'guess', label: '憑感覺' }
+        ])
+    );
+  }
 
-    if (kind === 1) {
-      // 數對稱軸（全部八種圖形）
-      var entry = U.pick(AXIS_TABLE);
-      return mcQ(
-        GH.lead('數對稱軸：') + GH.expr('下圖的' + entry[0] + '有多少條對稱軸？'),
-        axisChoices(entry[1]),
-        String(entry[1]),
-        guide('正多邊形的對稱軸數目等於邊數：' + entry[0] + '有幾多條邊？',
-          'fill', entry[1],
-          '對了！',
-          entry[0] + '有 ' + entry[1] + ' 條對稱軸。')
-      );
+  /** 判斷對錯：隨機抽圖形，講一個軸數（一半啱、一半錯），判斷對定錯。 */
+  function tfCountQ(pool) {
+    var def = U.pick(pool);
+    var claim, isTrue;
+    if (U.randInt(0, 1) === 0) {
+      claim = def.a;
+      isTrue = true;
+    } else {
+      var opts = ALL_AXES.filter(function (v) { return String(v) !== String(def.a); });
+      claim = U.pick(opts);
+      isTrue = false;
     }
+    var claimText = claim === 'inf' ? '無限多條' : claim === 0 ? '沒有' : claim + ' 條';
+    return GH.tfQ('sym',
+      GH.lead('判斷：') + GH.expr(shapeSVG(def.s) + '<br>上圖有' + claimText + '對稱軸，對定錯？'),
+      isTrue,
+      {
+        guide: guide(
+          '數一數呢個圖形可以沿幾多條線摺合，令兩邊完全重合。',
+          'mc', isTrue ? 'true' : 'false',
+          '逐條線諗下。',
+          axesSentence(def),
+          [
+            { value: 'true', label: '啱' },
+            { value: 'false', label: '唔啱' }
+          ])
+      });
+  }
 
-    if (kind === 2) {
-      // 圓形：無限多條（直接問／倒轉問）
-      if (U.randInt(0, 1) === 0) {
-        return mcQ(
-          GH.lead('數對稱軸：') + GH.expr('下圖的圓形有多少條對稱軸？'),
-          axisChoices('inf'),
-          'inf',
-          guide('圓形的任何一條直徑都可以做對稱軸：有幾多條直徑？',
-            'mc', 'inf',
-            '直徑可以轉去任何方向。',
-            '圓形的任何一條直徑都是對稱軸，所以有無限多條。',
-            [
-              { value: 'inf', label: '無限多條' },
-              { value: 'one', label: '只有一條' }
-            ])
-        );
-      }
-      var others = U.shuffle(['正方形', '長方形', '等邊三角形', '正五邊形']).slice(0, 3);
-      var choices = [{ value: '圓形', label: '圓形' }];
-      others.forEach(function (n) { choices.push({ value: n, label: n }); });
+  /** 以下哪個圖形沒有對稱軸？（正確答案隨機：平行四邊形／直角梯形／不等邊三角形） */
+  function noAxisQ() {
+    var correct = U.pick(byAxes['0']);
+    var others = U.shuffle(SHAPES.filter(function (d) { return d.a !== 0 && d.a !== 'inf'; })).slice(0, 3);
+    var choices = [{ value: correct.n, label: correct.n }];
+    others.forEach(function (d) { choices.push({ value: d.n, label: d.n }); });
+    return mcQ(
+      GH.lead('辨認對稱圖形：') + GH.expr('以下哪個圖形沒有對稱軸？'),
+      U.shuffle(choices),
+      correct.n,
+      guide('呢三種圖形怎樣摺都不能令兩邊完全重合。',
+        'mc', 'none',
+        '逐個想像摺一摺。',
+        axesSentence(correct) + '其他三個都有對稱軸。',
+        [
+          { value: 'none', label: '沒有對稱軸' },
+          { value: 'some', label: '有對稱軸' }
+        ])
+    );
+  }
+
+  /** 隨機出一個 4×4 格，檢查係咪對稱圖形（沿直線或橫線對稱）。 */
+  function isSymmetricGrid(cells) {
+    return cells.join('') === mirrorV(cells).join('') || cells.join('') === mirrorH(cells).join('');
+  }
+
+  function randomGrid(n) {
+    var cells = [];
+    for (var i = 0; i < 16; i++) cells.push(0);
+    var filled = 0;
+    while (filled < n) {
+      var idx = U.randInt(0, 15);
+      if (!cells[idx]) { cells[idx] = 1; filled++; }
+    }
+    return cells;
+  }
+
+  /** 辨認對稱圖形：四個方格圖，只有一個係對稱圖形（圖案隨機）。 */
+  function symGridQ() {
+    var axis = U.pick(['v', 'h']);
+    var left = makeLeftPattern();
+    var correct = axis === 'v' ? mirrorV(left) : mirrorH(left);
+    var grids = [correct];
+    var seen = {};
+    seen[correct.join('')] = 1;
+    var guard = 0;
+    while (grids.length < 4 && guard < 80) {
+      guard++;
+      var g = randomGrid(U.randInt(3, 5));
+      var k = g.join('');
+      if (seen[k] || isSymmetricGrid(g)) continue;
+      seen[k] = 1;
+      grids.push(g);
+    }
+    // 後備：將正確圖改一格，打破對稱
+    while (grids.length < 4) {
+      var g2 = correct.slice();
+      var idx = U.randInt(0, 15);
+      g2[idx] = g2[idx] ? 0 : 1;
+      var k2 = g2.join('');
+      if (!seen[k2] && !isSymmetricGrid(g2)) { seen[k2] = 1; grids.push(g2); }
+    }
+    var labels = ['A', 'B', 'C', 'D'];
+    var choices = grids.map(function (g, i) {
+      return { value: labels[i], labelHtml: gridSVG(g, null) };
+    });
+    var correctLabel = labels[grids.indexOf(correct)];
+    // 題目 key 用 promptHtml 計：四格圖本身喺選項入面，唔喺題目度；
+    // 加個隱形標記（正確圖嘅格仔 pattern），等唔同圖案嘅題目唔會被當成同一題。
+    var gridTag = '<!--sym:' + correct.join('') + '-->';
+    return mcQ(
+      GH.lead('辨認對稱圖形：') + GH.expr('以下哪個圖形是對稱圖形？' + gridTag),
+      U.shuffle(choices),
+      correctLabel,
+      guide('對稱圖形沿對稱軸摺合，兩邊完全重合。',
+        'mc', 'fold',
+        '逐個圖想像摺一摺：邊個摺完兩邊啱啱重合？',
+        '只有嗰個圖形沿對稱軸摺合，兩邊先至完全重合。',
+        [
+          { value: 'fold', label: '想像摺紙' },
+          { value: 'guess', label: '憑感覺' }
+        ])
+    );
+  }
+
+  /** 填充：睇圖填軸數（只出有限軸數的圖形）。 */
+  function fillCountQ(pool) {
+    var finite = pool.filter(function (d) { return d.a !== 'inf'; });
+    var def = U.pick(finite);
+    return GH.fillQ('sym',
+      GH.lead('數對稱軸：') + GH.expr(shapeSVG(def.s) + '<br>下圖有 ___ 條對稱軸。'),
+      def.a,
+      {
+        guide: guide('沿對稱軸摺合，兩邊要完全重合：呢個圖形可以怎樣摺？',
+          'fill', def.a,
+          '對了！',
+          axesSentence(def))
+      });
+  }
+
+  /** 圓形：無限多條（直接問／倒轉問）。 */
+  function circleQ() {
+    if (U.randInt(0, 1) === 0) {
       return mcQ(
-        GH.lead('數對稱軸：') + GH.expr('以下哪個圖形有無限多條對稱軸？'),
-        U.shuffle(choices),
-        '圓形',
-        guide('邊個圖形無論點轉，直徑都可以做對稱軸？',
+        GH.lead('數對稱軸：') + GH.expr('下圖的圓形有多少條對稱軸？<br>' + shapeSVG('<circle cx="48" cy="48" r="28" fill="#0e9594"/>')),
+        axisChoices('inf'),
+        'inf',
+        guide('圓形的任何一條直徑都可以做對稱軸：有幾多條直徑？',
           'mc', 'inf',
-          '想一想圓形的直徑。',
+          '直徑可以轉去任何方向。',
           '圓形的任何一條直徑都是對稱軸，所以有無限多條。',
           [
             { value: 'inf', label: '無限多條' },
@@ -362,60 +538,63 @@
           ])
       );
     }
+    var others = U.shuffle(['正方形', '長方形', '等邊三角形', '正五邊形']).slice(0, 3);
+    var choices = [{ value: '圓形', label: '圓形' }];
+    others.forEach(function (n) { choices.push({ value: n, label: n }); });
+    return mcQ(
+      GH.lead('數對稱軸：') + GH.expr('以下哪個圖形有無限多條對稱軸？'),
+      U.shuffle(choices),
+      '圓形',
+      guide('邊個圖形無論點轉，直徑都可以做對稱軸？',
+        'mc', 'inf',
+        '想一想圓形的直徑。',
+        '圓形的任何一條直徑都是對稱軸，所以有無限多條。',
+        [
+          { value: 'inf', label: '無限多條' },
+          { value: 'one', label: '只有一條' }
+        ])
+    );
+  }
 
-    if (kind === 3) {
-      // 倒轉問：以下哪個圖形有 5 / 6 條對稱軸？
-      var n = U.pick([5, 6]);
-      var correct = n === 5 ? '正五邊形' : '正六邊形';
-      var others = U.shuffle(['正方形', '長方形', '等邊三角形', '菱形', '等腰梯形', '正五邊形', '正六邊形'].filter(function (x) { return x !== correct; })).slice(0, 3);
-      var choices = [{ value: correct, label: correct }];
-      others.forEach(function (e) { choices.push({ value: e, label: e }); });
-      return mcQ(
-        GH.lead('數對稱軸：') + GH.expr('以下哪個圖形有 ' + n + ' 條對稱軸？'),
-        U.shuffle(choices),
-        correct,
-        guide('正多邊形的對稱軸數目等於邊數：邊個圖形有 ' + n + ' 條邊？',
-          'fill', n,
-          '對了！',
-          correct + '有 ' + n + ' 條邊，所以有 ' + n + ' 條對稱軸。')
-      );
-    }
-
+  // ---------- 簡易 ----------
+  function genEasy() {
+    var kind = U.randInt(1, 4);
+    if (kind === 1) return directCountQ(EASY_POOL);
+    if (kind === 2) return reverseQ([1, 2, 3, 4]);
+    if (kind === 3) return tfCountQ(EASY_POOL);
     // 鏡像（箭嘴／字母）
     return mirrorQ();
   }
 
+  // ---------- 普通 ----------
+  function genNormal() {
+    var kind = U.randInt(1, 6);
+    if (kind === 1) return directCountQ(SHAPES);
+    if (kind === 2) return reverseQ([1, 2, 3, 4, 5, 6, 8, 'inf']);
+    if (kind === 3) return noAxisQ();
+    if (kind === 4) return symGridQ();
+    if (kind === 5) return mirrorQ();
+    // 圓形：無限多條
+    return circleQ();
+  }
+
   // ---------- 挑戰 ----------
   function genHard() {
-    var kind = U.randInt(1, 3);
-
+    var kind = U.randInt(1, 4);
     if (kind === 1) {
       // 補畫對稱圖形（直線對稱軸）
       return completionQuestion('v');
     }
-
     if (kind === 2) {
       // 補畫對稱圖形（橫線對稱軸）
       return completionQuestion('h');
     }
-
-    // 沒有對稱軸的圖形
-    var others = U.shuffle(['正方形', '長方形', '等邊三角形', '正五邊形']).slice(0, 3);
-    var choices = [{ value: '平行四邊形', label: '平行四邊形' }];
-    others.forEach(function (n) { choices.push({ value: n, label: n }); });
-    return mcQ(
-      GH.lead('辨認對稱圖形：') + GH.expr('以下哪個圖形沒有對稱軸？'),
-      U.shuffle(choices),
-      '平行四邊形',
-      guide('一般的平行四邊形（非長方形、非菱形）怎樣摺都不能令兩邊完全重合。',
-        'mc', 'none',
-        '逐個想像摺一摺。',
-        '一般的平行四邊形沒有對稱軸；正方形、長方形、等邊三角形都有對稱軸。',
-        [
-          { value: 'none', label: '沒有對稱軸' },
-          { value: 'some', label: '有對稱軸' }
-        ])
-    );
+    if (kind === 3) {
+      // 辨認對稱圖形（方格圖）
+      return symGridQ();
+    }
+    // 填充：睇圖填軸數
+    return fillCountQ(SHAPES);
   }
 
   function generate(diff) {
