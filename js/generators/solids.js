@@ -11,6 +11,11 @@
 
   var U = global.U;
   var GH = global.GH;
+  var D = global.Diagrams || null;
+
+  // 題目用圖（未載入時退回純文字）；由數目倒轉認圖形嗰題唔畫圖，
+  // 畫咗就等於直接話埋答案。
+  function S(name, opts) { return D ? D.solidSvg(name, opts || {}) : ''; }
 
   var CN_NUM = ['', '', '', '三', '四', '五', '六'];
 
@@ -89,7 +94,7 @@
       ];
       var d = U.pick(descs);
       return mcQ(
-        GH.lead('辨認立體圖形：') + GH.expr('一個立體圖形' + d[1] + '，它是甚麼？'),
+        S(d[0]) + GH.lead('辨認立體圖形：') + GH.expr('一個立體圖形' + d[1] + '，它是甚麼？'),
         nameChoices(d[0], ALL_NAMES),
         d[0],
         guide('辨認立體圖形，要先睇甚麼？',
@@ -108,7 +113,7 @@
       var s = U.pick(solidPool());
       var summary = s.name + '有 ' + s.faces + ' 個面、' + s.edges + ' 條稜、' + s.vertices + ' 個頂點。';
       return numQ(
-        GH.lead('立體圖形的面：') + GH.expr(s.name + '有幾個面？'),
+        S(s.name) + GH.lead('立體圖形的面：') + GH.expr(s.name + '有幾個面？'),
         s.faces,
         guide(s.name + '的面全部數一數：有幾多個？',
           'fill', s.faces,
@@ -124,7 +129,7 @@
       ? { value: (s2.flat + 2) + 'f' + s2.curved + 'c', label: (s2.flat + 2) + ' 個平面、' + s2.curved + ' 個曲面' }
       : { value: s2.curved + 'f' + s2.flat + 'c', label: s2.curved + ' 個平面、' + s2.flat + ' 個曲面' };
     return mcQ(
-      GH.lead('平面與曲面：') + GH.expr(s2.name + '有幾個平面、幾個曲面？'),
+      S(s2.name) + GH.lead('平面與曲面：') + GH.expr(s2.name + '有幾個平面、幾個曲面？'),
       [
         { value: s2.flat + 'f' + s2.curved + 'c', label: s2.flat + ' 個平面、' + s2.curved + ' 個曲面' },
         swapChoice,
@@ -153,7 +158,7 @@
       var s = U.pick(pool);
       var summary = s.name + '有 ' + s.faces + ' 個面、' + s.edges + ' 條稜、' + s.vertices + ' 個頂點。';
       return numQ(
-        GH.lead('立體圖形的稜：') + GH.expr(s.name + '有幾條稜？'),
+        S(s.name) + GH.lead('立體圖形的稜：') + GH.expr(s.name + '有幾條稜？'),
         s.edges,
         guide(s.name + '有幾個面？先數面數。',
           'fill', s.faces,
@@ -168,7 +173,7 @@
       var s2 = U.pick(pool2);
       var summary2 = s2.name + '有 ' + s2.faces + ' 個面、' + s2.edges + ' 條稜、' + s2.vertices + ' 個頂點。';
       return numQ(
-        GH.lead('立體圖形的頂點：') + GH.expr(s2.name + '有幾個頂點？'),
+        S(s2.name) + GH.lead('立體圖形的頂點：') + GH.expr(s2.name + '有幾個頂點？'),
         s2.vertices,
         guide(s2.name + '有幾條稜？先數稜數。',
           'fill', s2.edges,
@@ -179,14 +184,14 @@
 
     // 截面（曲面立體的截面是圓形；正方體的截面邊一定是直線）
     var subs = [
-      ['把一個球切一刀，截面是甚麼形狀？', '圓形', '球任何方向的截面都是圓形。', '球的表面是曲面：切出來的截面邊是直線還是曲線？', 'curve'],
-      ['把一個圓柱橫切一刀（截面與底面平行），截面是甚麼形狀？', '圓形', '圓柱與底面平行的截面是圓形，大小和底面相同。', '圓柱的側面是曲面：橫切出來的截面邊是直線還是曲線？', 'curve'],
-      ['把一個圓錐橫切一刀（截面與底面平行），截面是甚麼形狀？', '圓形', '圓錐與底面平行的截面是圓形，愈近底面愈大。', '圓錐的側面是曲面：橫切出來的截面邊是直線還是曲線？', 'curve'],
-      ['把一個正方體切一刀，截面不可能是甚麼形狀？', '圓形', '正方體的面都是平面，切出的截面邊是直線，不可能是圓形。', '正方體的面都是平面：切出來的截面邊是直線還是曲線？', 'line']
+      ['把一個球切一刀，截面是甚麼形狀？', '圓形', '球任何方向的截面都是圓形。', '球的表面是曲面：切出來的截面邊是直線還是曲線？', 'curve', '球'],
+      ['把一個圓柱橫切一刀（截面與底面平行），截面是甚麼形狀？', '圓形', '圓柱與底面平行的截面是圓形，大小和底面相同。', '圓柱的側面是曲面：橫切出來的截面邊是直線還是曲線？', 'curve', '圓柱'],
+      ['把一個圓錐橫切一刀（截面與底面平行），截面是甚麼形狀？', '圓形', '圓錐與底面平行的截面是圓形，愈近底面愈大。', '圓錐的側面是曲面：橫切出來的截面邊是直線還是曲線？', 'curve', '圓錐'],
+      ['把一個正方體切一刀，截面不可能是甚麼形狀？', '圓形', '正方體的面都是平面，切出的截面邊是直線，不可能是圓形。', '正方體的面都是平面：切出來的截面邊是直線還是曲線？', 'line', '正方體']
     ];
     var sub = U.pick(subs);
     return mcQ(
-      GH.lead('立體圖形的截面：') + GH.expr(sub[0]),
+      S(sub[5], { cut: true }) + GH.lead('立體圖形的截面：') + GH.expr(sub[0]),
       nameChoices(sub[1], ['圓形', '正方形', '三角形', '長方形', '半圓形', '橢圓形']),
       sub[1],
       guide(sub[3],
@@ -231,7 +236,7 @@
       var solid = isPyramid ? pyramidSpec(n) : prismSpec(n);
       var otherShape = isPyramid ? '長方形' : '三角形';
       return mcQ(
-        GH.lead('立體圖形的側面：') + GH.expr(CN_NUM[n] + (isPyramid ? '角錐' : '角柱') + '的側面是甚麼形狀？'),
+        S(solid.name) + GH.lead('立體圖形的側面：') + GH.expr(CN_NUM[n] + (isPyramid ? '角錐' : '角柱') + '的側面是甚麼形狀？'),
         nameChoices(shape, ['三角形', '長方形', '圓形', '梯形', '正方形']),
         shape,
         guide(isPyramid ? '角錐的側面在頂點相遇：是甚麼形狀？' : '角柱的兩個底互相平行：側面是甚麼形狀？',
@@ -248,7 +253,7 @@
     // 圓柱側面展開 + 正方體展開圖面數
     if (U.randInt(0, 1) === 1) {
       return mcQ(
-        GH.lead('立體圖形的展開圖：') + GH.expr('圓柱的側面展開後是甚麼形狀？'),
+        (D ? D.cylinderUnrollSvg() : '') + GH.lead('立體圖形的展開圖：') + GH.expr('圓柱的側面展開後是甚麼形狀？'),
         nameChoices('長方形', ['長方形', '圓形', '三角形', '梯形']),
         '長方形',
         guide('圓柱的側面是一個曲面：展開後會變成甚麼？',
@@ -262,7 +267,7 @@
       );
     }
     return mcQ(
-      GH.lead('立體圖形的展開圖：') + GH.expr('正方體的展開圖（紙樣）由幾個正方形組成？'),
+      (D ? D.netSvg(['.#..', '####', '.#..']) : '') + GH.lead('立體圖形的展開圖：') + GH.expr('正方體的展開圖（紙樣）由幾個正方形組成？'),
       [
         { value: '6', label: '6 個' },
         { value: '4', label: '4 個' },

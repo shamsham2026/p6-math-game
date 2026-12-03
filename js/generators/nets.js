@@ -7,7 +7,7 @@
  * - 補畫：五格紙樣缺一格，在哪個位置加一個正方形才可摺成正方體（文字選項；
  *   每個底圖只有一個正確加格位置，其餘選項均指向空格且確實摺唔成）
  * - 展開圖面數：正方體 6 個正方形、長方體 6 個長方形、三角柱 5 個圖形
- * - 紙樣以 ■（有正方形）／□（空格）文字格顯示
+ * - 紙樣以 SVG 格仔圖顯示（實格黃色、空格虛線框），題目同選項都係真圖
  * - 選項值 = 紙樣編號 + 格仔簽名（同一款式轉向不同，值都唔同）
  */
 (function (global) {
@@ -15,6 +15,7 @@
 
   var U = global.U;
   var GH = global.GH;
+  var D = global.Diagrams || null;
 
   function guide(stepPromptHtml, stepType, stepAnswer, afterHintHtml, explainHtml, stepChoices) {
     var g = {
@@ -39,8 +40,9 @@
     return GH.choiceQ('nets', prompt, ans, choices, ex);
   }
 
-  /** Render a net grid ('#' = square, '.' = empty) as monospace HTML. */
+  /** Render a net grid ('#' = square, '.' = empty) as a real SVG diagram. */
   function netHtml(rows) {
+    if (D) return D.netSvg(rows);
     var w = 0;
     rows.forEach(function (r) { if (r.length > w) w = r.length; });
     var lines = rows.map(function (r) {
@@ -145,7 +147,7 @@
     var choices = [{ value: String(faces), label: faces + ' 個' }];
     distract.forEach(function (d) { choices.push({ value: String(d), label: d + ' 個' }); });
     return mcQ(
-      GH.lead('展開圖的面數：') + GH.expr(name + '的展開圖（紙樣）由幾個' + word + '組成？'),
+      (D ? D.solidSvg(name) : '') + GH.lead('展開圖的面數：') + GH.expr(name + '的展開圖（紙樣）由幾個' + word + '組成？'),
       U.shuffle(choices),
       String(faces),
       guide(name + '有幾個面？',

@@ -3,13 +3,15 @@
  * 改編自香港小學數學科遊戲平台 gBarChart（棒形圖讀數、總和、相差）、
  * gPictogram（象形圖）、gChartChoice（統計圖的選擇）
  * 加上：圓形圖（百分率 → 人數、由部分求總數）、折線圖平均數
- * - 圖表數據以小表格（.q-table）在題目中呈現
+ * - 圖表數據以真正的統計圖（棒形圖／象形圖／圓形圖／折線圖，SVG）呈現，
+ *   棒頂／點上標明數值；Diagrams 未載入時退回小表格
  */
 (function (global) {
   'use strict';
 
   var U = global.U;
   var GH = global.GH;
+  var D = global.Diagrams || null;
 
   function guide(stepPromptHtml, stepType, stepAnswer, afterHintHtml, explainHtml, stepChoices) {
     var g = {
@@ -48,7 +50,7 @@
     { labels: ['鋼琴', '小提琴', '長笛', '結他'], thing: '樂器' }
   ];
 
-  /** 把一組（類別，數值）畫成小表格 HTML。 */
+  /** 圖表數據以真正的統計圖（SVG）呈現，不再只用表格列數字。 */
   function tableHtml(labels, values, valueHead) {
     var h = '<table class="q-table"><tr><th>類別</th>';
     labels.forEach(function (l) { h += '<th>' + l + '</th>'; });
@@ -74,7 +76,7 @@
       var label = topic.labels[idx];
       var v = values[idx];
       return numQ(
-        GH.lead('讀棒形圖：') + GH.expr('棒形圖顯示全班最喜歡的' + topic.thing + '：<br>' + tableHtml(topic.labels, values) + '「' + label + '」的數量是多少？'),
+        GH.lead('讀棒形圖：') + (D ? D.barChartSvg(topic.labels, values) : tableHtml(topic.labels, values)) + GH.expr('棒形圖顯示全班最喜歡的' + topic.thing + '，「' + label + '」的數量是多少？'),
         v,
         guide('睇「' + label + '」嗰一格：數值是幾多？',
           'fill', v,
@@ -91,7 +93,7 @@
     var label2 = topic2.labels[idx2];
     var syms = counts[idx2];
     return numQ(
-      GH.lead('讀象形圖：') + GH.expr('象形圖中，一個符號代表 ' + symVal + ' 個。<br>' + tableHtml(topic2.labels, counts, '符號個數') + label2 + '有多少個？'),
+      GH.lead('讀象形圖：') + (D ? D.pictogramSvg(topic2.labels, counts, symVal) : tableHtml(topic2.labels, counts, '符號個數')) + GH.expr('象形圖顯示全班最喜歡的' + topic2.thing + '，一個符號代表 ' + symVal + ' 個。' + label2 + '有多少個？'),
       syms * symVal,
       guide(label2 + '有 ' + syms + ' 個符號，每個代表 ' + symVal + '：' + syms + ' × ' + symVal + ' = ?',
         'fill', syms * symVal,
@@ -110,7 +112,7 @@
       var values = barValues(100, 10);
       var total = values.reduce(function (s, x) { return s + x; }, 0);
       return numQ(
-        GH.lead('讀棒形圖：') + GH.expr('棒形圖顯示全班最喜歡的' + topic.thing + '：<br>' + tableHtml(topic.labels, values) + '四類合共多少？'),
+        GH.lead('讀棒形圖：') + (D ? D.barChartSvg(topic.labels, values) : tableHtml(topic.labels, values)) + GH.expr('棒形圖顯示全班最喜歡的' + topic.thing + '，四類合共多少？'),
         total,
         guide('把四類的數值相加：' + values.join(' + ') + ' = ?',
           'fill', total,
@@ -126,7 +128,7 @@
       var max = Math.max.apply(null, values2);
       var min = Math.min.apply(null, values2);
       return numQ(
-        GH.lead('讀棒形圖：') + GH.expr('棒形圖顯示全班最喜歡的' + topic2.thing + '：<br>' + tableHtml(topic2.labels, values2) + '最多的一類比最少的一類多多少？'),
+        GH.lead('讀棒形圖：') + (D ? D.barChartSvg(topic2.labels, values2) : tableHtml(topic2.labels, values2)) + GH.expr('棒形圖顯示全班最喜歡的' + topic2.thing + '，最多的一類比最少的一類多多少？'),
         max - min,
         guide('最多是幾多？最少是幾多？先找出最多和最少。',
           'fill', max,
@@ -142,7 +144,7 @@
     var label3 = topic3.labels[U.randInt(0, 3)];
     var count = total3 * p / 100;
     return numQ(
-      GH.word('圓形圖顯示全校 ' + total3 + ' 名學生最喜歡的' + topic3.thing + '，其中喜歡「' + label3 + '」的佔 ' + p + '%。喜歡「' + label3 + '」的學生有多少名？'),
+      (D ? D.pieSvg(p, label3) : '') + GH.word('圓形圖顯示全校 ' + total3 + ' 名學生最喜歡的' + topic3.thing + '，其中喜歡「' + label3 + '」的佔 ' + p + '%。喜歡「' + label3 + '」的學生有多少名？'),
       count,
       guide(total3 + ' 的 ' + p + '% 是多少？先求 ' + total3 + ' × ' + p + ' ÷ 100。',
         'fill', count,
@@ -178,7 +180,7 @@
       var choices = [{ value: trueText, label: trueText }];
       falseTexts.forEach(function (t) { choices.push({ value: t, label: t }); });
       return mcQ(
-        GH.lead('讀棒形圖：') + GH.expr('棒形圖顯示全班最喜歡的' + topic.thing + '：<br>' + tableHtml(topic.labels, vals, '人數') + '以下哪句正確？'),
+        GH.lead('讀棒形圖：') + (D ? D.barChartSvg(topic.labels, vals) : tableHtml(topic.labels, vals, '人數')) + GH.expr('棒形圖顯示全班最喜歡的' + topic.thing + '，以下哪句正確？'),
         U.shuffle(choices),
         trueText,
         guide('先睇邊個最多、邊個最少：最多嗰類有幾多人？',
@@ -196,7 +198,7 @@
       var part = total * p / 100;
       var label = topic.labels[U.randInt(0, 3)];
       return numQ(
-        GH.word('圓形圖顯示全班最喜歡的' + topic.thing + '，其中喜歡「' + label + '」的佔 ' + p + '%，共有 ' + part + ' 人。全班共有多少人？'),
+        (D ? D.pieSvg(p, label) : '') + GH.word('圓形圖顯示全班最喜歡的' + topic.thing + '，其中喜歡「' + label + '」的佔 ' + p + '%，共有 ' + part + ' 人。全班共有多少人？'),
         total,
         guide(part + ' 人佔 ' + p + '%：1% 是幾多人？先求 ' + part + ' ÷ ' + p + '。',
           'fill', part / p,
@@ -220,7 +222,7 @@
       nums.push(remaining);
       var total2 = nums.reduce(function (s, x) { return s + x; }, 0);
       return numQ(
-        GH.lead('讀折線圖：') + GH.expr('折線圖顯示小文五日內每天做的運動分鐘：<br>' + tableHtml(days, nums, '分鐘') + '小文平均每天做運動多少分鐘？'),
+        GH.lead('讀折線圖：') + (D ? D.lineChartSvg(days, nums) : tableHtml(days, nums, '分鐘')) + GH.expr('折線圖顯示小文五日內每天做的運動分鐘，小文平均每天做運動多少分鐘？'),
         avg,
         guide('先求五日總分鐘：' + nums.join(' + ') + ' = ?',
           'fill', total2,

@@ -10,6 +10,7 @@
 
   var U = global.U;
   var GH = global.GH;
+  var D = global.Diagrams || null;
 
   function guide(stepPromptHtml, stepType, stepAnswer, afterHintHtml, explainHtml, stepChoices) {
     var g = {
@@ -41,7 +42,7 @@
       var h = U.randInt(2, 6);
       var v = l * w * h;
       return numQ(
-        GH.lead('計算體積：') + GH.expr('一個長方體，長 ' + l + ' 厘米、闊 ' + w + ' 厘米、高 ' + h + ' 厘米。它的體積是多少立方厘米？'),
+        (D ? D.cuboidSvg(l, w, h) : '') + GH.lead('計算體積：') + GH.expr('一個長方體，長 ' + l + ' 厘米、闊 ' + w + ' 厘米、高 ' + h + ' 厘米。它的體積是多少立方厘米？'),
         v,
         guide('長方體體積 = 長 × 闊 × 高：' + l + ' × ' + w + ' 是幾多？',
           'fill', l * w,
@@ -56,7 +57,7 @@
       var s = U.randInt(2, 9);
       var v2 = s * s * s;
       return numQ(
-        GH.lead('計算體積：') + GH.expr('正方體每邊長 ' + s + ' 厘米，它的體積是多少立方厘米？'),
+        (D ? D.cubeSvg(s) : '') + GH.lead('計算體積：') + GH.expr('正方體每邊長 ' + s + ' 厘米，它的體積是多少立方厘米？'),
         v2,
         guide('正方體體積 = 邊長 × 邊長 × 邊長：' + s + ' × ' + s + ' 是幾多？',
           'fill', s * s,
@@ -69,7 +70,7 @@
     // 升與毫升
     var l3 = U.randInt(1, 9);
     return numQ(
-      GH.lead('容量單位換算：') + GH.expr(l3 + ' 升等於多少毫升？'),
+      (D ? D.jugSvg(l3 + ' 升', '？ 毫升') : '') + GH.lead('容量單位換算：') + GH.expr(l3 + ' 升等於多少毫升？'),
       l3 * 1000,
       guide('1 升 = 1000 毫升：' + l3 + ' × 1000 是幾多？',
         'fill', l3 * 1000,
@@ -97,7 +98,12 @@
       if (boxes.length < 4) return genNormal();
       var maxV = Math.max.apply(null, boxes.map(function (b) { return b.vol; }));
       var best = boxes.filter(function (b) { return b.vol === maxV; })[0];
-      var choices = boxes.map(function (b) { return { value: b.l + 'x' + b.w + 'x' + b.h, label: '長 ' + b.l + 'cm、闊 ' + b.w + 'cm、高 ' + b.h + 'cm' }; });
+      var choices = boxes.map(function (b) {
+        var label = '長 ' + b.l + 'cm、闊 ' + b.w + 'cm、高 ' + b.h + 'cm';
+        var c = { value: b.l + 'x' + b.w + 'x' + b.h, label: label };
+        if (D) c.labelHtml = D.choiceLabel(D.miniCuboid(b.l, b.w, b.h), label);
+        return c;
+      });
       return GH.choiceQ('capvol',
         GH.lead('比較體積：') + GH.word('以下四個長方體容器，邊個裝水最多？'),
         best.l + 'x' + best.w + 'x' + best.h, U.shuffle(choices),
@@ -108,7 +114,7 @@
       // 升與立方厘米
       var l = U.randInt(1, 20);
       return numQ(
-        GH.lead('容量與體積換算：') + GH.expr(l + ' 升 = ? 立方厘米'),
+        (D ? D.jugSvg(l + ' 升', '？ 立方厘米') : '') + GH.lead('容量與體積換算：') + GH.expr(l + ' 升 = ? 立方厘米'),
         l * 1000,
         guide('1 升 = 1000 立方厘米：' + l + ' × 1000 是幾多？',
           'fill', l * 1000,
@@ -125,7 +131,7 @@
       var h2 = U.randInt(2, 5);
       var v2 = l2 * w2 * h2;
       return numQ(
-        GH.word('一個魚缸長 ' + l2 + ' 分米、闊 ' + w2 + ' 分米、高 ' + h2 + ' 分米，最多可盛水多少升？'),
+        (D ? D.cuboidSvg(l2, w2, h2, { water: 0.8, unit: '分米' }) : '') + GH.word('一個魚缸長 ' + l2 + ' 分米、闊 ' + w2 + ' 分米、高 ' + h2 + ' 分米，最多可盛水多少升？'),
         v2,
         guide('先求體積（立方分米）：' + l2 + ' × ' + w2 + ' × ' + h2 + ' = ?',
           'fill', v2,
@@ -139,7 +145,7 @@
     var base = U.pick([100, 200, 250, 300, 400]);
     var rise = U.pick([120, 150, 180, 240]);
     return numQ(
-      GH.word('把一塊石頭放入盛了 ' + base + ' 毫升水的量杯，水位升至 ' + (base + rise) + ' 毫升。石頭的體積是多少立方厘米？'),
+      (D ? D.beakerSvg(base, base + rise) : '') + GH.word('把一塊石頭放入盛了 ' + base + ' 毫升水的量杯，水位升至 ' + (base + rise) + ' 毫升。石頭的體積是多少立方厘米？'),
       rise,
       guide('石頭體積 = 水位上升的體積：' + (base + rise) + ' − ' + base + ' = ?',
         'fill', rise,
@@ -160,7 +166,7 @@
       var h = U.randInt(2, 8);
       var v = l * w * h;
       return numQ(
-        GH.word('一個長方體的體積是 ' + v + ' 立方厘米，長 ' + l + ' 厘米、闊 ' + w + ' 厘米，它的高是多少厘米？'),
+        (D ? D.cuboidSvg(l, w, h, { unknown: 'h' }) : '') + GH.word('一個長方體的體積是 ' + v + ' 立方厘米，長 ' + l + ' 厘米、闊 ' + w + ' 厘米，它的高是多少厘米？'),
         h,
         guide('先求底面積：' + l + ' × ' + w + ' = ?',
           'fill', l * w,
@@ -175,8 +181,9 @@
       var l1 = U.randInt(2, 8), w1 = U.randInt(2, 6), h1 = U.randInt(2, 5);
       var l2 = U.randInt(2, 8), w2 = U.randInt(2, 6), h2 = U.randInt(2, 5);
       var v = l1 * w1 * h1 + l2 * w2 * h2;
+      var pair = D ? '<div style="display:flex;gap:8px;justify-content:center"><div style="flex:1;max-width:230px">' + D.cuboidSvg(l1, w1, h1) + '</div><div style="flex:1;max-width:230px">' + D.cuboidSvg(l2, w2, h2) + '</div></div>' : '';
       return numQ(
-        GH.word('一個積木由兩個長方體組成：第一個長 ' + l1 + ' 厘米、闊 ' + w1 + ' 厘米、高 ' + h1 + ' 厘米；第二個長 ' + l2 + ' 厘米、闊 ' + w2 + ' 厘米、高 ' + h2 + ' 厘米。整個積木的體積是多少立方厘米？'),
+        pair + GH.word('一個積木由兩個長方體組成：第一個長 ' + l1 + ' 厘米、闊 ' + w1 + ' 厘米、高 ' + h1 + ' 厘米；第二個長 ' + l2 + ' 厘米、闊 ' + w2 + ' 厘米、高 ' + h2 + ' 厘米。整個積木的體積是多少立方厘米？'),
         v,
         guide('先求第一個長方體的體積：' + l1 + ' × ' + w1 + ' × ' + h1 + ' = ?',
           'fill', l1 * w1 * h1,
@@ -195,7 +202,7 @@
       var v3 = l3 * w3 * h3;
       var litres = v3 / 1000;
       return numQ(
-        GH.word('一個長方體水箱長 ' + l3 + ' 厘米、闊 ' + w3 + ' 厘米、高 ' + h3 + ' 厘米，這個水箱可盛水多少升？'),
+        (D ? D.cuboidSvg(l3, w3, h3, { water: 0.9 }) : '') + GH.word('一個長方體水箱長 ' + l3 + ' 厘米、闊 ' + w3 + ' 厘米、高 ' + h3 + ' 厘米，這個水箱可盛水多少升？'),
         litres,
         guide('先求體積（立方厘米）：' + l3 + ' × ' + w3 + ' × ' + h3 + ' = ?',
           'fill', v3,
@@ -208,7 +215,7 @@
     var l4 = U.randInt(3, 9), w4 = U.randInt(2, 6), h4 = U.randInt(2, 5);
     var v4 = l4 * w4 * h4;
     return numQ(
-      GH.word('一個水箱長 ' + l4 + ' 分米、闊 ' + w4 + ' 分米、高 ' + h4 + ' 分米，這個水箱可盛水多少升？'),
+      (D ? D.cuboidSvg(l4, w4, h4, { water: 0.9, unit: '分米' }) : '') + GH.word('一個水箱長 ' + l4 + ' 分米、闊 ' + w4 + ' 分米、高 ' + h4 + ' 分米，這個水箱可盛水多少升？'),
       v4,
       guide('先求體積（立方分米）：' + l4 + ' × ' + w4 + ' × ' + h4 + ' = ?',
         'fill', v4,

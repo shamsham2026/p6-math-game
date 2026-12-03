@@ -5,6 +5,8 @@
 (function (global) {
   'use strict';
   var U = global.U;
+  var D = global.Diagrams || null;
+  function unitText(u) { return u === 'm' ? '米' : '厘米'; }
 
   function unit() {
     return U.pick(['cm', 'm']);
@@ -24,7 +26,7 @@
       topic: 'volume',
       type: 'fill',
       kind: 'cuboid',
-      promptHtml: '<p class="q-lead">長方體長 ' + l + ' ' + u + '、闊 ' + w + ' ' + u +
+      promptHtml: (D ? D.cuboidSvg(l, w, h, { unit: unitText(u) }) : '') + '<p class="q-lead">長方體長 ' + l + ' ' + u + '、闊 ' + w + ' ' + u +
         '、高 ' + h + ' ' + u + '，體積是多少 ' + u + '<sup>3</sup>？</p>' +
         '<p class="q-hint">（體積＝長×闊×高）</p>',
       answer: vol,
@@ -42,7 +44,7 @@
       topic: 'volume',
       type: 'fill',
       kind: 'cube',
-      promptHtml: '<p class="q-lead">正方體的棱長是 ' + a + ' ' + u +
+      promptHtml: (D ? D.cubeSvg(a, { unit: unitText(u) }) : '') + '<p class="q-lead">正方體的棱長是 ' + a + ' ' + u +
         '，體積是多少 ' + u + '<sup>3</sup>？</p>' +
         '<p class="q-hint">（體積＝棱長×棱長×棱長）</p>',
       answer: vol,
@@ -77,7 +79,7 @@
       topic: 'volume',
       type: 'fill',
       kind: 'cuboid-missing',
-      promptHtml: '<p class="q-lead">' + prompt + '</p>',
+      promptHtml: (D ? D.cuboidSvg(l, w, h, { unknown: which }) : '') + '<p class="q-lead">' + prompt + '</p>',
       answer: ans,
       accept: function (v) { return U.almostEqual(v, ans, 0.01); }
     });
@@ -92,7 +94,7 @@
       topic: 'volume',
       type: 'fill',
       kind: 'cube-missing',
-      promptHtml: '<p class="q-lead">正方體體積是 ' + vol + ' ' + u +
+      promptHtml: (D ? D.cubeSvg(a, { unknown: 'edge' }) : '') + '<p class="q-lead">正方體體積是 ' + vol + ' ' + u +
         '<sup>3</sup>，求棱長（' + u + '）。</p>',
       answer: a,
       accept: function (v) { return U.almostEqual(v, a, 0.01); }
@@ -109,7 +111,7 @@
         topic: 'volume',
         type: 'mc',
         kind: 'cuboid',
-        promptHtml: '<p class="q-lead">長方體長 ' + l + ' cm、闊 ' + w +
+        promptHtml: (D ? D.cuboidSvg(l, w, h) : '') + '<p class="q-lead">長方體長 ' + l + ' cm、闊 ' + w +
           ' cm、高 ' + h + ' cm，體積是？</p>',
         answer: vol,
         choices: U.mcChoices(vol, [l * w, 2 * (l * w + w * h + h * l), vol + l, l + w + h]),
@@ -122,7 +124,7 @@
       topic: 'volume',
       type: 'mc',
       kind: 'cube',
-      promptHtml: '<p class="q-lead">正方體棱長 ' + a + ' cm，體積是？</p>',
+      promptHtml: (D ? D.cubeSvg(a) : '') + '<p class="q-lead">正方體棱長 ' + a + ' cm，體積是？</p>',
       answer: cvol,
       choices: U.mcChoices(cvol, [a * a, 6 * a * a, a * 3, cvol + a]),
       accept: function (v) { return U.almostEqual(v, cvol, 0.01); }
@@ -140,7 +142,7 @@
         topic: 'volume',
         type: 'tf',
         kind: 'cuboid',
-        promptHtml: '<p class="q-lead">判斷：長 ' + l + ' cm、闊 ' + w + ' cm、高 ' + h +
+        promptHtml: (D ? D.cuboidSvg(l, w, h) : '') + '<p class="q-lead">判斷：長 ' + l + ' cm、闊 ' + w + ' cm、高 ' + h +
           ' cm 的長方體，體積是 ' + shown + ' cm<sup>3</sup>？</p>',
         answer: isTrue,
         accept: function (v) { return !!v === isTrue; }
@@ -154,7 +156,7 @@
       topic: 'volume',
       type: 'tf',
       kind: 'cube',
-      promptHtml: '<p class="q-lead">判斷：棱長 ' + a + ' cm 的正方體，體積是 ' +
+      promptHtml: (D ? D.cubeSvg(a) : '') + '<p class="q-lead">判斷：棱長 ' + a + ' cm 的正方體，體積是 ' +
         shownC + ' cm<sup>3</sup>？</p>',
       answer: ok,
       accept: function (v) { return !!v === ok; }
@@ -194,7 +196,8 @@
       topic: 'volume',
       type: 'compare',
       kind: 'compare',
-      promptHtml: '<p class="q-lead">比較體積：</p>' +
+      promptHtml: (D ? '<div style="display:flex;gap:8px;justify-content:center"><div style="flex:1;max-width:230px">' + D.miniCuboid(la || a1, wa || a1, ha || a1) + '<br>甲</div><div style="flex:1;max-width:230px">' + D.miniCuboid(lb || a2, wb || a2, hb || a2) + '<br>乙</div></div>' : '') +
+        '<p class="q-lead">比較體積：</p>' +
         '<p class="q-expr">甲：' + descA + '</p>' +
         '<p class="q-expr">乙：' + descB + '</p>' +
         '<p class="q-lead">甲 □ 乙</p>',

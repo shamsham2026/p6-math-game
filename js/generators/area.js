@@ -2,6 +2,9 @@
   'use strict';
   var U = global.U;
   var Frac = global.Frac;
+  var D = global.Diagrams || null;
+  function unitText(u) { return u === 'm' ? '米' : '厘米'; }
+  function dia(fn) { return D ? fn() : ''; }
 
   function unitPair() {
     return U.pick(['cm', 'm']);
@@ -15,7 +18,7 @@
     return U.q({
       topic: 'area',
       type: 'fill',
-      promptHtml: '<p class="q-lead">長方形長 ' + L + ' ' + u + '，闊 ' + W + ' ' + u +
+      promptHtml: dia(function () { return D.rectSvg(L, W, { unit: unitText(u) }); }) + '<p class="q-lead">長方形長 ' + L + ' ' + u + '，闊 ' + W + ' ' + u +
         '，面積是多少 ' + u + '<sup>2</sup>？</p>',
       answer: area,
       unit: u + '²',
@@ -32,7 +35,7 @@
     return U.q({
       topic: 'area',
       type: 'fill',
-      promptHtml: '<p class="q-lead">三角形底 ' + b + ' ' + u + '，高 ' + h + ' ' + u +
+      promptHtml: dia(function () { return D.triangleDim(b, h, { unit: unitText(u) }); }) + '<p class="q-lead">三角形底 ' + b + ' ' + u + '，高 ' + h + ' ' + u +
         '，面積是多少 ' + u + '<sup>2</sup>？</p><p class="q-hint">（面積＝底×高÷2）</p>',
       answer: area,
       accept: function (v) { return U.almostEqual(v, area, 0.01); }
@@ -47,7 +50,7 @@
     return U.q({
       topic: 'area',
       type: 'mc',
-      promptHtml: '<p class="q-lead">平行四邊形底 ' + b + ' ' + u + '，高 ' + h + ' ' + u +
+      promptHtml: dia(function () { return D.paraSvg(b, h); }) + '<p class="q-lead">平行四邊形底 ' + b + ' ' + u + '，高 ' + h + ' ' + u +
         '，面積是？</p>',
       answer: area,
       choices: U.mcChoices(area, [b * h / 2, (b + h) * 2, b + h, area + b]),
@@ -65,7 +68,7 @@
     return U.q({
       topic: 'area',
       type: 'fill',
-      promptHtml: '<p class="q-lead">L 形圖形：大長方形 ' + L + '×' + W + ' ' + u +
+      promptHtml: dia(function () { return D.lShapeSvg(L, W, a, b); }) + '<p class="q-lead">L 形圖形：大長方形 ' + L + '×' + W + ' ' + u +
         '，剪去一角 ' + a + '×' + b + ' ' + u + '。求面積（' + u + '<sup>2</sup>）。</p>',
       answer: area,
       accept: function (v) { return U.almostEqual(v, area, 0.01); }
@@ -81,7 +84,7 @@
     return U.q({
       topic: 'area',
       type: 'tf',
-      promptHtml: '<p class="q-lead">判斷：長 ' + L + ' cm、闊 ' + W + ' cm 的長方形面積是 ' +
+      promptHtml: dia(function () { return D.rectSvg(L, W); }) + '<p class="q-lead">判斷：長 ' + L + ' cm、闊 ' + W + ' cm 的長方形面積是 ' +
         shown + ' cm<sup>2</sup>？</p>',
       answer: isTrue,
       accept: function (v) { return !!v === isTrue; }
@@ -100,7 +103,8 @@
     return U.q({
       topic: 'area',
       type: 'compare',
-      promptHtml: '<p class="q-lead">比較面積：</p>' +
+      promptHtml: (D ? '<div style="display:flex;gap:8px;justify-content:center"><div style="flex:1;max-width:230px">' + D.rectSvg(rectL, rectW) + '</div><div style="flex:1;max-width:230px">' + D.triangleDim(b1, h1) + '</div></div>' : '') +
+        '<p class="q-lead">比較面積：</p>' +
         '<p class="q-expr">甲：長方形 ' + rectL + '×' + rectW + ' cm</p>' +
         '<p class="q-expr">乙：三角形底 ' + b1 + ' cm、高 ' + h1 + ' cm</p>' +
         '<p class="q-lead">甲 □ 乙</p>',
