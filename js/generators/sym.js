@@ -597,9 +597,69 @@
     return fillCountQ(SHAPES);
   }
 
+  // ---------- 專家 ----------
+  function genExpert() {
+    var kind = U.randInt(1, 3);
+
+    if (kind === 1) {
+      // 對稱＋面積：一半面積求全圖面積
+      var half = U.pick([12, 18, 24, 30, 36, 45, 60, 75]);
+      return GH.fillQ('sym',
+        GH.lead('對稱＋面積：') + GH.expr('下圖是一個對稱圖形沿對稱軸摺合後的一半，面積是 ' + half + ' 平方厘米。整個圖形的面積是多少平方厘米？<br>' + shapeSVG('<path d="M 22,66 A 26,26 0 0 1 74,66 Z" fill="#0e9594"/>')),
+        half * 2,
+        {
+          guide: guide('對稱圖形的兩邊面積相等：一半是 ' + half + '，全圖是幾多？',
+            'fill', half * 2,
+            '對了！全圖是兩倍。',
+            '沿對稱軸摺合，兩邊完全重合，面積相等；全圖面積 = ' + half + ' × 2 = ' + (half * 2) + ' 平方厘米。')
+        });
+    }
+
+    if (kind === 2) {
+      // 複合圖形軸數：兩個圖形拼埋一齊
+      var comp = U.pick([
+        { name: '屋仔形（正方形上面放一個等邊三角形）', axes: 1, svgs: '<rect x="22" y="22" width="52" height="52" fill="#0e9594"/>' },
+        { name: '同心圓形和正方形（圓形在正方形入面）', axes: 4, svgs: '<circle cx="48" cy="48" r="28" fill="#0e9594"/>' },
+        { name: '長方形上面放一個半圓形', axes: 1, svgs: '<path d="M 22,66 A 26,26 0 0 1 74,66 Z" fill="#0e9594"/>' },
+        { name: '同心正六邊形和圓形', axes: 6, svgs: poly(6, 30, 0) },
+        { name: '兩個相同正方形左右並排', axes: 2, svgs: '<rect x="22" y="22" width="52" height="52" fill="#0e9594"/>' }
+      ]);
+      return mcQ(
+        GH.lead('複合圖形：') + GH.expr('下圖是一個' + comp.name + '，它有幾多條對稱軸？<br>' + shapeSVG(comp.svgs)),
+        axisChoices(comp.axes),
+        String(comp.axes),
+        guide('複合圖形的對稱軸，要同時令兩個部分都重合。',
+          'mc', 'fold',
+          '試下想像摺紙：邊條線摺完，兩個圖形都啱啱重合？',
+          comp.name + '有 ' + comp.axes + ' 條對稱軸。',
+          [
+            { value: 'fold', label: '想像摺紙' },
+            { value: 'guess', label: '憑感覺' }
+          ])
+      );
+    }
+
+    // 鏡像＋軸數混合：照鏡後軸數不變
+    var def = U.pick(SHAPES.filter(function (d) { return d.a !== 'inf' && d.a > 0; }));
+    return mcQ(
+      GH.lead('鏡像＋對稱軸：') + GH.expr('下圖有 ' + def.a + ' 條對稱軸。把它放在鏡前，鏡中的影像有幾多條對稱軸？<br>' + shapeSVG(def.s)),
+      axisChoices(def.a),
+      String(def.a),
+      guide('鏡像只是左右倒轉，圖形的形狀不變：軸數會變嗎？',
+        'mc', 'same',
+        '照鏡唔會改變圖形本身。',
+        '鏡像只是左右倒轉，圖形本身不變，所以鏡中影像同樣有 ' + def.a + ' 條對稱軸。',
+        [
+          { value: 'same', label: '不變' },
+          { value: 'change', label: '會改變' }
+        ])
+    );
+  }
+
   function generate(diff) {
     if (diff === 'easy') return genEasy();
     if (diff === 'hard') return genHard();
+    if (diff === 'expert') return genExpert();
     return genNormal();
   }
 

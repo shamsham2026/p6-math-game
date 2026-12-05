@@ -16,7 +16,8 @@
     solids: { id: 'solids', name: '立體圖形', icon: '▣', gen: function (d) { return global.GenSolids.generate(d); } },
     nets: { id: 'nets', name: '紙樣', icon: '▦', gen: function (d) { return global.GenNets.generate(d); } },
     sym: { id: 'sym', name: '對稱', icon: '◇', gen: function (d) { return global.GenSym.generate(d); } },
-    mixper: { id: 'mixper', name: '周界／體積／面積混合', icon: '▭', gen: function (d) { return global.GenMixper.generate(d); } }
+    mixper: { id: 'mixper', name: '周界／體積／面積混合', icon: '▭', gen: function (d) { return global.GenMixper.generate(d); } },
+    cross: { id: 'cross', name: '跨課題綜合', icon: '⧉', gen: function (d) { return global.GenCross.generate(d); } }
   };
 
   var TOPIC_ORDER = [
@@ -24,7 +25,8 @@
     'avg', 'pct', 'ratio',
     'speed', 'circle', 'stats',
     'capvol', 'alg', 'solids',
-    'nets', 'sym', 'mixper'
+    'nets', 'sym', 'mixper',
+    'cross'
   ];
 
   function generateOne(topicId, diff) {

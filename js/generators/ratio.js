@@ -11,6 +11,7 @@
   var U = global.U;
   var GH = global.GH;
   var Frac = global.Frac;
+  var D = global.Diagrams || null;
 
   function guide(stepPromptHtml, stepType, stepAnswer, afterHintHtml, explainHtml, stepChoices) {
     var g = {
@@ -42,13 +43,38 @@
     };
   }
 
+  /** Accept only a simplified three-part ratio a:b:c. */
+  function ratio3Accept(a, b, c) {
+    return function (raw) {
+      if (raw == null) return false;
+      var parts = String(raw).trim().split(':');
+      if (parts.length !== 3) return false;
+      var vals = parts.map(function (x) { return Number(x); });
+      if (vals.some(function (v) { return !isFinite(v) || v <= 0 || Math.round(v) !== v; })) return false;
+      var g = Frac.gcd(Frac.gcd(vals[0], vals[1]), vals[2]);
+      if (g !== 1) return false;
+      return Math.abs(vals[0] * b - a * vals[1]) < 1e-9 && Math.abs(vals[1] * c - b * vals[2]) < 1e-9;
+    };
+  }
+
+  /** All (a,b) with 2 <= a < b <= 30 and gcd(a,b) > 1 (for 化簡比). */
+  function simplifyPairs() {
+    var list = [];
+    for (var a = 2; a <= 30; a++) {
+      for (var b = a + 1; b <= 30; b++) {
+        if (Frac.gcd(a, b) > 1) list.push([a, b]);
+      }
+    }
+    return list;
+  }
+
   // ---------- 簡易 ----------
   function genEasy() {
     var kind = U.randInt(1, 3);
 
     if (kind === 1) {
-      // 化簡比（填寫 a:b）
-      var pairs = [[6, 9], [8, 12], [10, 15], [12, 18], [4, 6], [9, 12], [15, 20], [14, 21], [18, 24], [20, 25]];
+      // 化簡比（填寫 a:b；程式生成 gcd>1、≤30 的全部數對）
+      var pairs = simplifyPairs();
       var p = U.pick(pairs);
       var g = Frac.gcd(p[0], p[1]);
       var sa = p[0] / g, sb = p[1] / g;
@@ -77,17 +103,25 @@
         { a: 2, b: 5, f: [2, 5], dec: '0.4' },
         { a: 3, b: 5, f: [3, 5], dec: '0.6' },
         { a: 1, b: 4, f: [1, 4], dec: '0.25' },
-        { a: 4, b: 5, f: [4, 5], dec: '0.8' }
+        { a: 4, b: 5, f: [4, 5], dec: '0.8' },
+        { a: 1, b: 8, f: [1, 8], dec: '0.125' },
+        { a: 3, b: 8, f: [3, 8], dec: '0.375' },
+        { a: 5, b: 8, f: [5, 8], dec: '0.625' },
+        { a: 7, b: 8, f: [7, 8], dec: '0.875' },
+        { a: 1, b: 20, f: [1, 20], dec: '0.05' },
+        { a: 3, b: 20, f: [3, 20], dec: '0.15' },
+        { a: 1, b: 10, f: [1, 10], dec: '0.1' },
+        { a: 3, b: 10, f: [3, 10], dec: '0.3' }
       ];
       var st = U.pick(sets);
       var askFrac = U.randInt(0, 1) === 1;
       var correct = askFrac ? st.f[0] + '/' + st.f[1] : st.dec;
       var wrongs;
       if (askFrac) {
-        wrongs = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5]]
+        wrongs = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5], [1, 8], [3, 8], [5, 8], [7, 8], [1, 20], [3, 20], [1, 10], [3, 10]]
           .filter(function (x) { return !(x[0] === st.f[0] && x[1] === st.f[1]); });
       } else {
-        wrongs = ['0.25', '0.4', '0.5', '0.6', '0.75', '0.8'].filter(function (x) { return x !== st.dec; });
+        wrongs = ['0.05', '0.1', '0.125', '0.15', '0.25', '0.3', '0.375', '0.4', '0.5', '0.6', '0.625', '0.75', '0.8', '0.875'].filter(function (x) { return x !== st.dec; });
       }
       var choices = askFrac
         ? [{ value: correct, labelHtml: Frac.html(st.f[0], st.f[1]) }]
@@ -112,7 +146,7 @@
     }
 
     // 求比中的未知項
-    var r = U.pick([[2, 3], [3, 4], [2, 5], [4, 5], [1, 3], [3, 5]]);
+    var r = U.pick([[2, 3], [3, 4], [2, 5], [4, 5], [1, 3], [3, 5], [1, 4], [2, 7], [3, 7], [4, 7], [5, 7], [1, 5]]);
     var mult = U.randInt(2, 6);
     var known = U.randInt(0, 1) === 1;
     var q, ans, show;
@@ -166,7 +200,7 @@
 
     if (kind === 1) {
       // 按比例分配（求其中一份）
-      var ratios = [[2, 3], [3, 4], [2, 5], [3, 5], [1, 4], [4, 5]];
+      var ratios = [[2, 3], [3, 4], [2, 5], [3, 5], [1, 4], [4, 5], [1, 3], [5, 6], [2, 7], [3, 7]];
       var rr = U.pick(ratios);
       var parts = rr[0] + rr[1];
       var per = U.randInt(6, 20);
@@ -176,7 +210,7 @@
       var name = GH.name();
       return GH.fillQ(
         'ratio',
-        GH.word(name + '有 ' + total + ' 元，按 ' + rr[0] + ' : ' + rr[1] + ' 分給弟弟和妹妹，' + (askFirst ? '弟弟' : '妹妹') + '可得幾多蚊？'),
+        (D ? D.barModelSvg([{ label: '弟弟 ' + rr[0] + ' 份', value: rr[0] }, { label: '妹妹 ' + rr[1] + ' 份', value: rr[1] }]) : '') + GH.word(name + '有 ' + total + ' 元，按 ' + rr[0] + ' : ' + rr[1] + ' 分給弟弟和妹妹，' + (askFirst ? '弟弟' : '妹妹') + '可得幾多蚊？'),
         ans,
         {
           guide: guide('先求一份是幾多：' + total + ' ÷ ' + parts + ' 是幾多？',
@@ -189,7 +223,7 @@
 
     if (kind === 2) {
       // 已知一份求另一份
-      var r2 = U.pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 7], [5, 6]]);
+      var r2 = U.pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 7], [5, 6], [1, 3], [2, 7], [3, 8], [1, 6]]);
       var per2 = U.randInt(4, 15);
       var knownFirst = U.randInt(0, 1) === 1;
       var knownVal = knownFirst ? r2[0] * per2 : r2[1] * per2;
@@ -208,7 +242,7 @@
     }
 
     // 男女比例應用題
-    var r3 = U.pick([[2, 3], [3, 4], [1, 2], [4, 5], [3, 5]]);
+    var r3 = U.pick([[2, 3], [3, 4], [1, 2], [4, 5], [3, 5], [1, 3], [2, 7], [5, 6]]);
     var per3 = U.randInt(4, 9);
     var boys = r3[0] * per3, girls = r3[1] * per3;
     var askBoys = U.randInt(0, 1) === 1;
@@ -231,7 +265,7 @@
 
     if (kind === 1) {
       // 三項比分配
-      var ratios = [[2, 3, 5], [1, 2, 3], [2, 3, 4], [1, 3, 5], [3, 4, 5]];
+      var ratios = [[2, 3, 5], [1, 2, 3], [2, 3, 4], [1, 3, 5], [3, 4, 5], [1, 2, 4], [2, 3, 6], [1, 4, 5], [3, 5, 7]];
       var rr = U.pick(ratios);
       var parts = rr[0] + rr[1] + rr[2];
       var per = U.randInt(5, 15);
@@ -241,7 +275,7 @@
       var ans = rr[idx] * per;
       return GH.fillQ(
         'ratio',
-        GH.word('甲、乙、丙三人按 ' + rr[0] + ' : ' + rr[1] + ' : ' + rr[2] + ' 分 ' + total + ' 元，' + names[idx] + '可得幾多蚊？'),
+        (D ? D.barModelSvg([{ label: '甲 ' + rr[0] + ' 份', value: rr[0] }, { label: '乙 ' + rr[1] + ' 份', value: rr[1] }, { label: '丙 ' + rr[2] + ' 份', value: rr[2] }]) : '') + GH.word('甲、乙、丙三人按 ' + rr[0] + ' : ' + rr[1] + ' : ' + rr[2] + ' 分 ' + total + ' 元，' + names[idx] + '可得幾多蚊？'),
         ans,
         {
           guide: guide('先求一份是幾多：' + total + ' ÷ ' + parts + ' 是幾多？',
@@ -254,7 +288,7 @@
 
     if (kind === 2) {
       // 比例尺
-      var scale = U.pick([20000, 25000, 50000, 100000]);
+      var scale = U.pick([10000, 20000, 25000, 40000, 50000, 80000, 100000, 200000]);
       var cm = U.pick([2, 3, 4, 5, 6, 8]);
       var realCm = scale * cm;
       var realKm = U.roundTo(realCm / 100000, 2);
@@ -290,9 +324,104 @@
     );
   }
 
+  // ---------- 專家 ----------
+  function genExpert() {
+    var kind = U.randInt(1, 4);
+
+    if (kind === 1) {
+      // 連比 a:b:c：由 a:b 和 b:c 求連比（先將 b 化為相同）
+      var ab = U.pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5]]);
+      var bc = U.pick([[2, 3], [3, 4], [4, 5], [2, 7], [3, 7]]);
+      var b1 = ab[1], b2 = bc[0];
+      var l = (b1 * b2) / Frac.gcd(b1, b2);
+      var A = ab[0] * l / b1, B = l, C = bc[1] * l / b2;
+      if (A > 40 || C > 40) return genExpert();
+      return GH.fillQ(
+        'ratio',
+        GH.lead('連比：') + GH.expr('甲 : 乙 = ' + ab[0] + ' : ' + ab[1] + '，乙 : 丙 = ' + bc[0] + ' : ' + bc[1] + '，求甲 : 乙 : 丙（用 a:b:c 表示）。'),
+        A + ':' + B + ':' + C,
+        {
+          inputMode: 'text',
+          placeholder: '例如 2:3:4',
+          answerHtml: GH.esc(A + ' : ' + B + ' : ' + C),
+          accept: ratio3Accept(A, B, C),
+          guide: guide('先將乙的兩份化為相同：' + b1 + ' 和 ' + b2 + ' 的最小公倍數是幾多？',
+            'fill', l,
+            '對了！乙化為 ' + l + ' 份。',
+            '乙的最小公倍數是 ' + l + '；甲 : 乙 : 丙 = ' + A + ' : ' + B + ' : ' + C + '。')
+        }
+      );
+    }
+
+    if (kind === 2) {
+      // 比例尺反向：由實際距離求圖上距離
+      var triples = [
+        [6, 200000, 3], [10, 500000, 2], [4, 100000, 4], [5, 250000, 2],
+        [8, 200000, 4], [12, 400000, 3], [15, 500000, 3], [20, 1000000, 2],
+        [2, 100000, 2], [9, 300000, 3], [16, 800000, 2], [25, 500000, 5]
+      ];
+      var tr = U.pick(triples);
+      return GH.fillQ(
+        'ratio',
+        GH.word('地圖的比例尺是 1 : ' + tr[1] + '，兩地實際相距 ' + tr[0] + ' 公里，圖上兩地相距幾多厘米？'),
+        tr[2],
+        {
+          inputMode: 'decimal',
+          guide: guide('先將公里化為厘米：' + tr[0] + ' 公里 = 幾多厘米？',
+            'fill', tr[0] * 100000,
+            '對了！再除以比例尺的分母。',
+            tr[0] + ' 公里 = ' + (tr[0] * 100000) + ' 厘米；圖上距離 = ' + (tr[0] * 100000) + ' ÷ ' + tr[1] + ' = ' + tr[2] + ' 厘米。')
+        }
+      );
+    }
+
+    if (kind === 3) {
+      // 混合分配：已知相差求總數
+      var rr = U.pick([[3, 2], [4, 3], [5, 3], [3, 1], [5, 2], [4, 1]]);
+      var per = U.pick([10, 20, 25, 40, 50]);
+      var diff = (rr[0] - rr[1]) * per;
+      var total = (rr[0] + rr[1]) * per;
+      return GH.fillQ(
+        'ratio',
+        GH.word('甲和乙的錢之比是 ' + rr[0] + ' : ' + rr[1] + '，甲比乙多 ' + diff + ' 元，兩人共有幾多蚊？'),
+        total,
+        {
+          guide: guide('甲比乙多幾多份？',
+            'fill', rr[0] - rr[1],
+            '對了！' + (rr[0] - rr[1]) + ' 份是 ' + diff + ' 元，一份是幾多？',
+            '一份是 ' + diff + ' ÷ ' + (rr[0] - rr[1]) + ' = ' + per + ' 元；兩人共有 ' + (rr[0] + rr[1]) + ' × ' + per + ' = ' + total + ' 元。')
+        }
+      );
+    }
+
+    // 跨課題：三項比分配後求百分率
+    var rr3 = U.pick([[2, 3, 5], [1, 2, 3], [2, 3, 4], [1, 3, 5], [3, 4, 5]]);
+    var parts3 = rr3[0] + rr3[1] + rr3[2];
+    var per3 = U.pick([10, 20, 25]);
+    var total3 = parts3 * per3;
+    var idx3 = U.randInt(0, 2);
+    var names3 = ['甲', '乙', '丙'];
+    var share3 = rr3[idx3] * per3;
+    var pct3 = U.roundTo(share3 / total3 * 100, 1);
+    return GH.fillQ(
+      'ratio',
+      GH.word('甲、乙、丙三人按 ' + rr3[0] + ' : ' + rr3[1] + ' : ' + rr3[2] + ' 分 ' + total3 + ' 元，' + names3[idx3] + '可得的錢佔總數的百分之幾？'),
+      pct3,
+      {
+        inputMode: 'decimal',
+        unitText: '%',
+        guide: guide('先求一份是幾多：' + total3 + ' ÷ ' + parts3 + ' 是幾多？',
+          'fill', per3,
+          '對了！' + names3[idx3] + '得 ' + share3 + ' 元，再求百分率。',
+          names3[idx3] + '得 ' + share3 + ' 元，佔總數 ' + share3 + ' ÷ ' + total3 + ' = ' + pct3 + '%。')
+      }
+    );
+  }
+
   function generate(diff) {
     if (diff === 'easy') return genEasy();
     if (diff === 'hard') return genHard();
+    if (diff === 'expert') return genExpert();
     return genNormal();
   }
 

@@ -1,5 +1,5 @@
 // Harness: load the real arena files in dependency order and stress-test
-// all 15 generators (300 questions per difficulty each).
+// all 16 generators (300 questions per difficulty each).
 // Usage: node test.js   (run from ~/workspace/p6-math-game-build)
 require('./js/fractions.js');
 require('./js/utils.js');
@@ -20,6 +20,7 @@ require('./js/generators/solids.js');
 require('./js/generators/nets.js');
 require('./js/generators/sym.js');
 require('./js/generators/mixper.js');
+require('./js/generators/cross.js');
 require('./js/generators/index.js');
 
 var TOPICS = [
@@ -30,7 +31,7 @@ var TOPICS = [
   ['stats', globalThis.GenStats], ['capvol', globalThis.GenCapVol],
   ['alg', globalThis.GenAlg], ['solids', globalThis.GenSolids],
   ['nets', globalThis.GenNets], ['sym', globalThis.GenSym],
-  ['mixper', globalThis.GenMixper]
+  ['mixper', globalThis.GenMixper], ['cross', globalThis.GenCross]
 ];
 
 var bad = [];
@@ -48,7 +49,7 @@ function decimalToFrac(value) {
   var whole = Math.floor(value + 1e-9);
   var frac = value - whole;
   if (frac < 1e-9) return { whole: whole, n: 0, d: 1 };
-  for (var d = 2; d <= 120; d++) {
+  for (var d = 2; d <= 200; d++) {
     var n = Math.round(frac * d);
     if (n > 0 && Math.abs(n / d - frac) < 1e-9) {
       var g = gcd(n, d);
@@ -63,7 +64,7 @@ TOPICS.forEach(function (entry) {
   var Gen = entry[1];
   if (!Gen) { bad.push(topicId + ' generator missing'); return; }
   report[topicId] = {};
-  ['easy', 'normal', 'hard'].forEach(function (diff) {
+  ['easy', 'normal', 'hard', 'expert'].forEach(function (diff) {
     var counts = { total: 0, fill: 0, mc: 0, tf: 0, multi: 0, word: 0, noGuide: 0 };
     var prompts = {};
     var maxDup = 0;
@@ -154,11 +155,11 @@ TOPICS.forEach(function (entry) {
 // --- registry smoke test ---
 var order = globalThis.Topics.TOPIC_ORDER;
 var regBad = [];
-if (order.length !== 15) regBad.push('TOPIC_ORDER length ' + order.length + ' (want 15)');
+if (order.length !== 16) regBad.push('TOPIC_ORDER length ' + order.length + ' (want 16)');
 TOPICS.forEach(function (entry) {
   if (order.indexOf(entry[0]) === -1) regBad.push('missing from TOPIC_ORDER: ' + entry[0]);
   if (!globalThis.Topics.TOPICS[entry[0]]) regBad.push('missing from TOPICS: ' + entry[0]);
-  ['easy', 'normal', 'hard'].forEach(function (diff) {
+  ['easy', 'normal', 'hard', 'expert'].forEach(function (diff) {
     try { globalThis.Topics.generateOne(entry[0], diff); }
     catch (e) { regBad.push('generateOne fails ' + entry[0] + '/' + diff + ': ' + e.message); }
   });
@@ -169,7 +170,7 @@ catch (e) { regBad.push('generateRound fails: ' + e.message); }
 console.log('=== per-topic results (300/difficulty) ===');
 console.log(JSON.stringify(report, null, 2));
 console.log('=== registry ===');
-console.log(regBad.length === 0 ? 'OK: 15 topics, all generateOne + generateRound work' : 'REGISTRY FAILURES: ' + JSON.stringify(regBad));
+console.log(regBad.length === 0 ? 'OK: 16 topics, all generateOne + generateRound work' : 'REGISTRY FAILURES: ' + JSON.stringify(regBad));
 console.log('=== BAD (' + bad.length + ') ===');
 if (bad.length) {
   var shown = {};

@@ -35,7 +35,8 @@
     solids: '數面、稜、頂點：角柱 n+2 面、3n 條稜；角錐 n+1 面、2n 條稜。',
     nets: '正方體展開圖有 6 個正方形；摺起時唔可以重疊、唔可以缺面。',
     sym: '沿對稱軸摺合，兩邊完全重合；數一數有幾多條對稱軸。',
-    mixper: '周界、面積、體積混合題：睇清楚問咩，先揀啱公式。'
+    mixper: '周界、面積、體積混合題：睇清楚問咩，先揀啱公式。',
+    cross: '跨課題綜合：每題橫跨兩個或以上課題，綜合運用已有知識。'
   };
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -203,7 +204,7 @@
     var targetText = (Math.round(target * 10) / 10).toString();
     $('#brief-target').textContent = targetText + ' 秒';
     $('#brief-count').textContent = String(count);
-    $('#brief-diff').textContent = ({ easy: '簡易', normal: '普通', hard: '挑戰' })[state.difficulty];
+    $('#brief-diff').textContent = ({ easy: '簡易', normal: '普通', hard: '挑戰', expert: '專家' })[state.difficulty];
     $('#brief-example').innerHTML = state.briefQ.promptHtml;
     var ans = $('#brief-answer');
     ans.hidden = true;
@@ -1151,7 +1152,7 @@
     setPlayModeLayout('solo');
     $('#end-topic').textContent = topicName(s.topic) + ' · ' +
       (s.isReviewMode ? '錯題重練' : (s.mode === 'versus' ? '雙人對賽' : '單人')) + ' · ' +
-      ({ easy: '簡易', normal: '普通', hard: '挑戰' })[s.difficulty];
+      ({ easy: '簡易', normal: '普通', hard: '挑戰', expert: '專家' })[s.difficulty];
 
     var hero = $('#end-body');
     hero.innerHTML = renderSummary(s, sum, beforePct, afterPct);

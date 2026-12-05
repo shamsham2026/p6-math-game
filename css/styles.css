@@ -214,9 +214,9 @@ body:has(#screen-play.active) {
   margin-bottom: 0.85rem;
 }
 
-/* 15 個課題：闊熒幕 5 欄 × 3 行；窄熒幕沿用 3 欄／2 欄 */
+/* 16 個課題：闊熒幕 5 欄；窄熒幕沿用 3 欄／2 欄 */
 @media (min-width: 768px) {
-  .topic-grid--15 { grid-template-columns: repeat(5, 1fr); }
+  .topic-grid--16 { grid-template-columns: repeat(5, 1fr); }
 }
 
 /* 統計圖小表格（題目內嵌圖表數據） */

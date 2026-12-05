@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="小六數學競技場" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="description" content="香港小六數學競技場——小數四則、分數四則、小數分數互化、平均數、百分數、比、速率、圓周與面積、統計圖、容量體積、簡易方程／代數、立體圖形、紙樣、對稱、周界／體積／面積混合；隨機出題、限時計分、雙人對賽。" />
+  <meta name="description" content="香港小六數學競技場——小數四則、分數四則、小數分數互化、平均數、百分數、比、速率、圓周與面積、統計圖、容量體積、簡易方程／代數、立體圖形、紙樣、對稱、周界／體積／面積混合、跨課題綜合；隨機出題、限時計分、雙人對賽。" />
   <title>小六數學競技場</title>
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/enhancements.css" />
@@ -31,8 +31,8 @@
       <div id="home-art"></div>
 
       <div class="card">
-        <h2 class="section-title">選擇課題（15 個小六課題）</h2>
-        <div class="topic-grid topic-grid--15" role="group" aria-label="課題">
+        <h2 class="section-title">選擇課題（16 個小六課題）</h2>
+        <div class="topic-grid topic-grid--16" role="group" aria-label="課題">
           <button type="button" class="topic-btn" data-topic="dec4"><span class="icon-slot" data-icon="dec4"></span><span class="name">小數四則</span></button>
           <button type="button" class="topic-btn selected" data-topic="frac4"><span class="icon-slot" data-icon="frac4"></span><span class="name">分數四則</span></button>
           <button type="button" class="topic-btn" data-topic="conv"><span class="icon-slot" data-icon="conv"></span><span class="name">小數分數互化</span></button>
@@ -48,6 +48,7 @@
           <button type="button" class="topic-btn" data-topic="nets"><span class="icon-slot" data-icon="nets"></span><span class="name">紙樣</span></button>
           <button type="button" class="topic-btn" data-topic="sym"><span class="icon-slot" data-icon="sym"></span><span class="name">對稱</span></button>
           <button type="button" class="topic-btn" data-topic="mixper"><span class="icon-slot" data-icon="mixper"></span><span class="name">周界／體積／面積混合</span></button>
+          <button type="button" class="topic-btn" data-topic="cross"><span class="icon-slot" data-icon="cross"></span><span class="name">跨課題綜合</span></button>
         </div>
 
         <div class="setup-bar">
@@ -65,6 +66,7 @@
               <button type="button" class="chip" data-diff="easy">簡易</button>
               <button type="button" class="chip selected" data-diff="normal">普通</button>
               <button type="button" class="chip" data-diff="hard">挑戰</button>
+              <button type="button" class="chip" data-diff="expert">專家</button>
             </div>
           </div>
         </div>
@@ -236,6 +238,7 @@
             <button type="button" class="chip" data-live-diff="easy">簡易</button>
             <button type="button" class="chip selected" data-live-diff="normal">普通</button>
             <button type="button" class="chip" data-live-diff="hard">挑戰</button>
+            <button type="button" class="chip" data-live-diff="expert">專家</button>
           </div>
         </div>
         <div class="live-row">
@@ -367,6 +370,7 @@
   <script src="js/generators/nets.js"></script>
   <script src="js/generators/sym.js"></script>
   <script src="js/generators/mixper.js"></script>
+  <script src="js/generators/cross.js"></script>
   <script src="js/generators/index.js"></script>
   <script src="js/game.js"></script>
   <script src="js/mqtt.min.js"></script>
@@ -374,6 +378,6 @@
   <script src="js/ntfy-bus.js"></script>
   <script src="js/cf-bus.js?v=1"></script>
   <script src="js/live.js?v=4"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>

@@ -97,7 +97,7 @@
     if (frac < 0.001) return { whole: whole, n: 0, d: 1 };
     for (var d = 2; d <= 100; d++) {
       var n = Math.round(frac * d);
-      if (n > 0 && Math.abs(frac - n / d) < 0.001) {
+      if (n > 0 && Math.abs(frac - n / d) < 1e-9) {
         var g = (typeof global.Frac !== 'undefined' && Frac.gcd) ? Frac.gcd(n, d) : 1;
         return { whole: whole, n: n / g, d: d / g };
       }

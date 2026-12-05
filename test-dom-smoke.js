@@ -1,6 +1,6 @@
 // DOM-stub smoke test: load every arena script in browser order, fire
 // DOMContentLoaded, and check the live-mode wiring (no real browser available).
-// Verifies: no load errors, topic select gets 15 options, ?room= deep link
+// Verifies: no load errors, topic select gets 16 options, ?room= deep link
 // prefills the join form, host-create shows lobby + room code.
 var fs = require('fs');
 var vm = require('vm');
@@ -83,9 +83,9 @@ check(typeof globalThis.Game === 'object', 'Game global should exist');
   try { fn(); } catch (e) { bad.push('DOMContentLoaded: ' + e.stack.split('\n')[0]); }
 });
 
-// topic select populated with 15 options
+// topic select populated with 16 options
 var topicSel = bySel('#live-topic');
-check(topicSel.children.length === 15, 'live-topic should have 15 options, got ' + topicSel.children.length);
+check(topicSel.children.length === 16, 'live-topic should have 16 options, got ' + topicSel.children.length);
 // ?room= deep link prefills the join form
 check(bySel('#live-player-room').value === 'ABC123', 'room input should be prefilled ABC123, got "' + bySel('#live-player-room').value + '"');
 check(bySel('#live-player-join').hidden === false, 'player join panel should be visible after deep link');
@@ -112,5 +112,5 @@ bySel('#btn-live-join').click();
 check(bySel('#live-player-join').hidden === false, 'player join panel should show after clicking 學生加入場次');
 
 if (bad.length) { console.log('=== DOM SMOKE BAD (' + bad.length + ') ==='); bad.forEach(function (b) { console.log('  - ' + b); }); process.exit(1); }
-console.log('=== DOM SMOKE OK === all scripts load, live wiring works (topic select 15, deep link ABC123, host create -> lobby + room code ' + code + ')');
+console.log('=== DOM SMOKE OK === all scripts load, live wiring works (topic select 16, deep link ABC123, host create -> lobby + room code ' + code + ')');
 process.exit(0);

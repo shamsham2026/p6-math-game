@@ -11,6 +11,7 @@
   var U = global.U;
   var GH = global.GH;
   var Frac = global.Frac;
+  var D = global.Diagrams || null;
 
   /** Accept a plain number OR the stacked-fraction input {whole, n, d}. */
   function fracAccept(expected) {
@@ -177,7 +178,7 @@
     var item = U.pick(items);
     return GH.fillQ(
       'frac4',
-      GH.word(name + '有 ' + total + ' ' + item + '，送咗 ' + fracHtml(part, d2) + ' 畀朋友，送咗幾多' + item + '？'),
+      (D ? D.barModelSvg([{ label: '送了 ' + part + '/' + d2, value: part }, { label: '餘下 ' + (d2 - part) + '/' + d2, value: d2 - part }]) : '') + GH.word(name + '有 ' + total + ' ' + item + '，送咗 ' + fracHtml(part, d2) + ' 畀朋友，送咗幾多' + item + '？'),
       ans2,
       {
         guide: guide('先求 ' + fracHtml(1, d2) + ' 是多少' + item + '？',
@@ -277,7 +278,13 @@
         { a: [5, 6], b: [1, 3], r: [5, 2] },
         { a: [4, 5], b: [2, 5], r: [2, 1] },
         { a: [3, 5], b: [1, 5], r: [3, 1] },
-        { a: [7, 8], b: [1, 4], r: [7, 2] }
+        { a: [7, 8], b: [1, 4], r: [7, 2] },
+        { a: [5, 8], b: [1, 4], r: [5, 2] },
+        { a: [2, 5], b: [1, 5], r: [2, 1] },
+        { a: [7, 10], b: [1, 5], r: [7, 2] },
+        { a: [3, 8], b: [1, 8], r: [3, 1] },
+        { a: [5, 12], b: [1, 6], r: [5, 2] },
+        { a: [6, 7], b: [1, 7], r: [6, 1] }
       ];
       var st = U.pick(sets);
       var ans3 = splitFrac(st.r[0], st.r[1]);
@@ -304,7 +311,7 @@
     var nm = GH.name();
     return GH.fillQ(
       'frac4',
-      GH.word('一條繩長 ' + total4 + ' 米，' + nm + '用咗 ' + fracHtml(used, d4) + '，仲剩幾多米？'),
+      (D ? D.barModelSvg([{ label: '用咗 ' + used + '/' + d4, value: used }, { label: '餘下 ' + (d4 - used) + '/' + d4, value: d4 - used }]) : '') + GH.word('一條繩長 ' + total4 + ' 米，' + nm + '用咗 ' + fracHtml(used, d4) + '，仲剩幾多米？'),
       left,
       {
         guide: guide('先求用咗幾多米：' + total4 + ' × ' + fracHtml(used, d4) + ' 是幾多？',
@@ -317,7 +324,27 @@
 
   // ---------- 挑戰 ----------
   function genHard() {
-    var kind = U.randInt(1, 4);
+    var kind = U.randInt(1, 5);
+
+    if (kind === 5) {
+      // 帶分數乘法
+      var wd = U.pick([2, 3, 4]);
+      var ww = U.randInt(1, 2);
+      var wn = U.randInt(1, wd - 1);
+      var dB5 = U.pick([2, 3, 4, 5]);
+      var nB5 = U.randInt(1, dB5 - 1);
+      var num1 = ww * wd + wn;
+      var res5 = Frac.simplify(num1 * nB5, wd * dB5);
+      var ans5 = splitFrac(res5.n, res5.d);
+      return fracFillQ(
+        GH.lead('計算下列算式：') + GH.expr(fracHtml(wn, wd, ww) + ' × ' + fracHtml(nB5, dB5) + ' = ?'),
+        ans5,
+        guide('帶分數乘法要先化為假分數：' + fracHtml(wn, wd, ww) + ' 化為假分數，分子是幾多？',
+          'fill', num1,
+          '對了！假分數是 ' + fracHtml(num1, wd) + '，再相乘。',
+          fracHtml(wn, wd, ww) + ' × ' + fracHtml(nB5, dB5) + ' = ' + fracHtml(num1, wd) + ' × ' + fracHtml(nB5, dB5) + ' = ' + Frac.html(res5.n, res5.d) + '。')
+      );
+    }
 
     if (kind === 1) {
       // 帶分數加減
@@ -353,8 +380,8 @@
 
     if (kind === 2) {
       // 分數乘法（大數，需約簡）
-      var dA = U.pick([6, 8, 9, 10, 12]);
-      var dB = U.pick([6, 8, 9, 10, 12]);
+      var dA = U.pick([6, 8, 9, 10, 11, 12]);
+      var dB = U.pick([6, 8, 9, 10, 11, 12]);
       var nA = U.randInt(2, dA - 1);
       var nB = U.randInt(2, dB - 1);
       var res = Frac.simplify(nA * nB, dA * dB);
@@ -435,9 +462,81 @@
     );
   }
 
+  // ---------- 專家 ----------
+  function genExpert() {
+    var kind = U.randInt(1, 3);
+
+    if (kind === 1) {
+      // 三步混合：(a + b) × c − d（c 取兩分母的最小公倍數，令前半成整數）
+      var d1 = U.pick([2, 3, 4, 6]);
+      var d2 = U.pick([2, 3, 4, 6]);
+      var n1 = U.randInt(1, d1 - 1);
+      var n2 = U.randInt(1, d2 - 1);
+      var lcm = (d1 * d2) / Frac.gcd(d1, d2);
+      var v = n1 * (lcm / d1) + n2 * (lcm / d2);
+      var d3 = U.pick([2, 3, 4]);
+      var n3 = U.randInt(1, d3 - 1);
+      var ans = splitFrac(v * d3 - n3, d3);
+      return fracFillQ(
+        GH.lead('計算下列算式：') + GH.expr('(' + fracHtml(n1, d1) + ' ＋ ' + fracHtml(n2, d2) + ') × ' + lcm + ' − ' + fracHtml(n3, d3) + ' = ?'),
+        ans,
+        guide('括號先算：' + fracHtml(n1, d1) + ' ＋ ' + fracHtml(n2, d2) + ' 通分母後，分子之和是幾多？',
+          'fill', v,
+          '對了！括號內是 ' + fracHtml(v, lcm) + '。',
+          '(' + fracHtml(n1, d1) + ' ＋ ' + fracHtml(n2, d2) + ') × ' + lcm + ' = ' + v + '；' + v + ' − ' + fracHtml(n3, d3) + ' = ' + Frac.html(ans.n, ans.d, { whole: ans.whole || undefined }) + '。')
+      );
+    }
+
+    if (kind === 2) {
+      // 帶分數乘除
+      var wd = U.pick([2, 3, 4, 5]);
+      var ww = U.randInt(1, 3);
+      var wn = U.randInt(1, wd - 1);
+      var dB = U.pick([2, 3, 4, 5]);
+      var nB = U.randInt(1, dB - 1);
+      var num1 = ww * wd + wn;
+      var isMul = U.randInt(0, 1) === 1;
+      var res;
+      if (isMul) res = Frac.simplify(num1 * nB, wd * dB);
+      else res = Frac.simplify(num1 * dB, wd * nB);
+      var ans2 = splitFrac(res.n, res.d);
+      return fracFillQ(
+        GH.lead('計算下列算式：') + GH.expr(fracHtml(wn, wd, ww) + ' ' + (isMul ? '×' : '÷') + ' ' + fracHtml(nB, dB) + ' = ?'),
+        ans2,
+        guide('帶分數乘除要先化為假分數：' + fracHtml(wn, wd, ww) + ' 化為假分數，分子是幾多？',
+          'fill', num1,
+          '對了！假分數是 ' + fracHtml(num1, wd) + '。',
+          fracHtml(wn, wd, ww) + ' ' + (isMul ? '×' : '÷') + ' ' + fracHtml(nB, dB) + ' = ' + Frac.html(res.n, res.d) + '。')
+      );
+    }
+
+    // 複雜兩步應用：先用去幾分之幾，再用去餘下的幾分之幾
+    var cases = [
+      [24, [1, 3], [1, 2]], [36, [1, 4], [1, 3]], [48, [1, 2], [1, 4]],
+      [60, [1, 3], [1, 4]], [36, [1, 3], [1, 2]], [24, [1, 4], [1, 3]]
+    ];
+    var cs = U.pick(cases);
+    var total = cs[0], f1 = cs[1], f2 = cs[2];
+    var rem1 = total * (f1[1] - f1[0]) / f1[1];
+    var used2 = rem1 * f2[0] / f2[1];
+    var left = rem1 - used2;
+    return GH.fillQ(
+      'frac4',
+      GH.word('一條繩長 ' + total + ' 米，小明先用去 ' + fracHtml(f1[0], f1[1]) + '，再用去餘下的 ' + fracHtml(f2[0], f2[1]) + '，仲剩幾多米？'),
+      left,
+      {
+        guide: guide('第一次用去後剩幾多米？',
+          'fill', rem1,
+          '對了！剩 ' + rem1 + ' 米。',
+          '第一次用去後剩 ' + total + ' × ' + fracHtml(f1[1] - f1[0], f1[1]) + ' = ' + rem1 + ' 米；第二次用去 ' + rem1 + ' × ' + fracHtml(f2[0], f2[1]) + ' = ' + used2 + ' 米；仲剩 ' + rem1 + ' − ' + used2 + ' = ' + left + ' 米。')
+      }
+    );
+  }
+
   function generate(diff) {
     if (diff === 'easy') return genEasy();
     if (diff === 'hard') return genHard();
+    if (diff === 'expert') return genExpert();
     return genNormal();
   }
 

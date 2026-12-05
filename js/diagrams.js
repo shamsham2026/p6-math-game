@@ -141,7 +141,11 @@
     mixper:
       '<circle cx="24" cy="24" r="20" class="ti-bg"/>' +
       '<rect x="12" y="16" width="14" height="10" class="ti-shape" fill="none"/>' +
-      '<circle cx="32" cy="30" r="6" class="ti-shape" fill="none"/>'
+      '<circle cx="32" cy="30" r="6" class="ti-shape" fill="none"/>',
+    cross:
+      '<circle cx="24" cy="24" r="20" class="ti-bg"/>' +
+      '<rect x="12" y="14" width="14" height="14" class="ti-shape" fill="none"/>' +
+      '<rect x="22" y="22" width="14" height="14" class="ti-shape" fill="none"/>'
   };
 
   function topicIcon(id) {
@@ -210,6 +214,62 @@
     return '<div class="dcalc" aria-label="' + esc(dividend + ' 除以 ' + divisor) + '">' +
       '<span class="dcalc__div">' + esc(divisor) + '</span>' +
       '<span class="dcalc__box">' + esc(dividend) + '</span></div>';
+  }
+
+  /**
+   * 數線（number line）：由 min 到 max 的橫線，marks 為 [{pos, label}]。
+   * label 為 null 時只畫一個「?」記號（不標答案位，學生要自行求出）。
+   */
+  function numberLineSvg(min, max, marks, o) {
+    o = o || {};
+    var x0 = 34, x1 = 286, y = 84;
+    var span = max - min;
+    function px(v) { return Math.round(x0 + (x1 - x0) * (v - min) / span); }
+    var body = '<line x1="' + x0 + '" y1="' + y + '" x2="' + (x1 + 6) + '" y2="' + y + '" stroke="#92400e" stroke-width="3"/>' +
+      '<polygon points="' + (x1 + 6) + ',' + y + ' ' + (x1 - 6) + ',' + (y - 5) + ' ' + (x1 - 6) + ',' + (y + 5) + '" fill="#92400e"/>';
+    (marks || []).forEach(function (m) {
+      var x = px(m.pos);
+      body += '<line x1="' + x + '" y1="' + (y - 10) + '" x2="' + x + '" y2="' + (y + 10) + '" stroke="#92400e" stroke-width="2.5"/>';
+      if (m.label == null) {
+        body += '<circle cx="' + x + '" cy="' + (y - 22) + '" r="11" fill="#e4572e"/>' +
+          '<text x="' + x + '" y="' + (y - 18) + '" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="bold">?</text>';
+      } else {
+        body += dimText(x, y + 30, String(m.label));
+      }
+    });
+    var aria = '數線由 ' + min + ' 到 ' + max;
+    return wrap(body, aria);
+  }
+
+  /**
+   * 棒形模型（bar model）：按 value 比例分段的橫條。
+   * segments 為 [{label, value}]；label 文字由出題者決定，只顯示已知資料，絕不標答案。
+   */
+  function barModelSvg(segments, o) {
+    o = o || {};
+    var unit = o.unit || '';
+    var total = 0;
+    segments.forEach(function (s) { total += s.value; });
+    var colors = ['rgba(125,211,252,0.55)', 'rgba(253,230,138,0.65)', 'rgba(167,243,208,0.6)', 'rgba(252,165,165,0.55)', 'rgba(196,181,253,0.55)'];
+    var x0 = 30, w = 260, y = 62, h = 40;
+    var x = x0;
+    var body = '';
+    var labelsBelow = '';
+    segments.forEach(function (s, i) {
+      var segW = Math.round(w * s.value / total);
+      var fill = colors[i % colors.length];
+      body += '<rect x="' + x + '" y="' + y + '" width="' + segW + '" height="' + h + '" fill="' + fill + '" stroke="#92400e" stroke-width="2.5"/>';
+      var label = s.label + (unit ? ' ' + unit : '');
+      if (segW >= 52) {
+        body += '<text x="' + (x + segW / 2) + '" y="' + (y + h / 2 + 5) + '" text-anchor="middle" font-size="14" fill="#292524">' + esc(label) + '</text>';
+      } else {
+        labelsBelow += dimText(x + segW / 2, y + h + 20, label);
+      }
+      x += segW;
+    });
+    body += labelsBelow;
+    var aria = '棒形模型：' + segments.map(function (s) { return s.label; }).join('、');
+    return wrap(body, aria);
   }
 
   function analogClock(h24, m) {
@@ -574,6 +634,15 @@
     var unit = o.unit || '厘米';
     var cx = 160, cy = o.semicircle ? 112 : 84, R = 56;
     var body = '';
+    if (o.quarter) {
+      // 四分一圓（90° 扇形）
+      body += '<path d="M ' + cx + ' ' + cy + ' L ' + cx + ' ' + (cy - R) + ' A ' + R + ' ' + R + ' 0 0 1 ' + (cx + R) + ' ' + cy + ' Z" fill="rgba(125,211,252,0.35)" stroke="#92400e" stroke-width="4"/>';
+      body += '<line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - R) + '" stroke="#ea580c" stroke-width="3"/>';
+      body += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + R) + '" y2="' + cy + '" stroke="#ea580c" stroke-width="3"/>';
+      body += '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="#ea580c"/>';
+      if (o.r != null) body += dimText(cx + R / 2, cy + 22, o.unknown === 'r' ? '半徑 ？' : '半徑 ' + o.r + ' ' + unit);
+      return wrap(body, '四分一圓形圖');
+    }
     if (o.semicircle) {
       body += '<path d="M ' + (cx - R) + ' ' + cy + ' A ' + R + ' ' + R + ' 0 0 1 ' + (cx + R) + ' ' + cy + ' Z" fill="rgba(125,211,252,0.35)" stroke="#92400e" stroke-width="4"/>';
       body += '<line x1="' + (cx - R) + '" y1="' + cy + '" x2="' + (cx + R) + '" y2="' + cy + '" stroke="#92400e" stroke-width="4"/>';
@@ -637,9 +706,9 @@
     var body = '<polygon points="70,132 250,132 140,44" fill="rgba(125,211,252,0.45)" stroke="#92400e" stroke-width="4" stroke-linejoin="round"/>' +
       '<line x1="140" y1="44" x2="140" y2="132" stroke="#78716c" stroke-width="2" stroke-dasharray="5 4"/>' +
       '<polyline points="140,120 152,120 152,132" fill="none" stroke="#b45309" stroke-width="2.4"/>' +
-      dimText(160, 152, '底 ' + b + ' ' + unit) +
-      dimText(158, 92, '高 ' + h + ' ' + unit, 'start');
-    return wrap(body, '三角形，底 ' + b + '，高 ' + h);
+      dimText(160, 152, o.unknown === 'base' ? '底 ？' : '底 ' + b + ' ' + unit) +
+      dimText(158, 92, o.unknown === 'height' ? '高 ？' : '高 ' + h + ' ' + unit, 'start');
+    return wrap(body, '三角形，底 ' + (o.unknown === 'base' ? '？' : b) + '，高 ' + (o.unknown === 'height' ? '？' : h));
   }
 
   /** 平行四邊形（底 b、高 h）：虛線畫高，附直角記號。 */
@@ -649,9 +718,24 @@
     var body = '<polygon points="90,44 210,44 250,124 130,124" fill="rgba(125,211,252,0.45)" stroke="#92400e" stroke-width="4" stroke-linejoin="round"/>' +
       '<line x1="210" y1="44" x2="210" y2="124" stroke="#78716c" stroke-width="2" stroke-dasharray="5 4"/>' +
       '<polyline points="198,124 198,112 210,112" fill="none" stroke="#b45309" stroke-width="2.4"/>' +
-      dimText(170, 146, '底 ' + b + ' ' + unit) +
-      dimText(218, 92, '高 ' + h + ' ' + unit, 'start');
-    return wrap(body, '平行四邊形，底 ' + b + '，高 ' + h);
+      dimText(170, 146, o.unknown === 'base' ? '底 ？' : '底 ' + b + ' ' + unit) +
+      dimText(218, 92, o.unknown === 'height' ? '高 ？' : '高 ' + h + ' ' + unit, 'start');
+    return wrap(body, '平行四邊形，底 ' + (o.unknown === 'base' ? '？' : b) + '，高 ' + (o.unknown === 'height' ? '？' : h));
+  }
+
+  /** 菱形（對角線 d1 橫、d2 直）：虛線畫兩條對角線。 */
+  function rhombusSvg(d1, d2, o) {
+    o = o || {};
+    var unit = o.unit || '厘米';
+    var s = Math.min(220 / Math.max(d1, 1), 96 / Math.max(d2, 1));
+    var hw = Math.round(d1 * s / 2), hh = Math.round(d2 * s / 2);
+    var cx = 160, cy = 84;
+    var body = '<polygon points="' + cx + ',' + (cy - hh) + ' ' + (cx + hw) + ',' + cy + ' ' + cx + ',' + (cy + hh) + ' ' + (cx - hw) + ',' + cy + '" fill="rgba(125,211,252,0.45)" stroke="#92400e" stroke-width="4" stroke-linejoin="round"/>' +
+      '<line x1="' + (cx - hw) + '" y1="' + cy + '" x2="' + (cx + hw) + '" y2="' + cy + '" stroke="#78716c" stroke-width="2" stroke-dasharray="5 4"/>' +
+      '<line x1="' + cx + '" y1="' + (cy - hh) + '" x2="' + cx + '" y2="' + (cy + hh) + '" stroke="#78716c" stroke-width="2" stroke-dasharray="5 4"/>' +
+      dimText(cx, cy + hh + 18, '對角線 ' + d1 + ' ' + unit) +
+      dimText(cx + hw + 8, cy, '對角線 ' + d2 + ' ' + unit, 'start');
+    return wrap(body, '菱形，對角線 ' + d1 + ' 和 ' + d2);
   }
 
   /** 梯形（上底 top、下底 bot、高 h）：虛線畫高。 */
@@ -970,6 +1054,8 @@
     timeStack: timeStack,
     verticalMul: verticalMul,
     divBracket: divBracket,
+    numberLineSvg: numberLineSvg,
+    barModelSvg: barModelSvg,
     analogClock: analogClock,
     digitalFace: digitalFace,
     balance: balance,
@@ -991,6 +1077,7 @@
     squareSvg: squareSvg,
     triangleDim: triangleDim,
     paraSvg: paraSvg,
+    rhombusSvg: rhombusSvg,
     trapSvg: trapSvg,
     cuboidSvg: cuboidSvg,
     cubeSvg: cubeSvg,

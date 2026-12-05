@@ -46,7 +46,37 @@
 
   // ---------- 簡易 ----------
   function genEasy() {
-    var kind = U.randInt(1, 4);
+    var kind = U.randInt(1, 5);
+
+    if (kind === 5) {
+      // L 形圖形的周界或面積（缺口不改變周界）
+      var L = U.pick([8, 10, 12]);
+      var W = U.pick([6, 8]);
+      var a = U.pick([3, 4]);
+      var b = U.pick([2, 3]);
+      if (U.randInt(0, 1) === 0) {
+        var per = 2 * (L + W);
+        return numQ(
+          (D ? D.lShapeSvg(L, W, a, b) : '') + GH.word('一個 L 形圖形，長 ' + L + ' 厘米、闊 ' + W + ' 厘米（右上角缺去長 ' + a + ' 厘米、闊 ' + b + ' 厘米），它的周界是多少厘米？'),
+          per,
+          guide('L 形圖形的周界，等於外圍長方形的周界：2 × (' + L + ' + ' + W + ') = ?',
+            'fill', per,
+            '對了！缺口不改變周界。',
+            '周界 = 2 × (' + L + ' + ' + W + ') = ' + per + ' 厘米。'),
+          '厘米'
+        );
+      }
+      var areaL = L * W - a * b;
+      return numQ(
+        (D ? D.lShapeSvg(L, W, a, b) : '') + GH.word('一個 L 形圖形，長 ' + L + ' 厘米、闊 ' + W + ' 厘米（右上角缺去長 ' + a + ' 厘米、闊 ' + b + ' 厘米），它的面積是多少平方厘米？'),
+        areaL,
+        guide('先求外圍長方形面積：' + L + ' × ' + W + ' = ?',
+          'fill', L * W,
+          '對了！再減去缺口面積 ' + a + ' × ' + b + '。',
+          '面積 = ' + L + ' × ' + W + ' − ' + a + ' × ' + b + ' = ' + areaL + ' 平方厘米。'),
+        '平方厘米'
+      );
+    }
 
     if (kind === 1) {
       // 長方形周界
@@ -108,7 +138,23 @@
 
   // ---------- 普通 ----------
   function genNormal() {
-    var kind = U.randInt(1, 5);
+    var kind = U.randInt(1, 6);
+
+    if (kind === 6) {
+      // 菱形面積 = 對角線相乘 ÷ 2
+      var d1 = U.pick([6, 8, 10, 12, 14]);
+      var d2 = U.pick([4, 6, 8, 10]);
+      var areaR = d1 * d2 / 2;
+      return numQ(
+        (D && D.rhombusSvg ? D.rhombusSvg(d1, d2) : '') + GH.word('一個菱形，兩條對角線分別長 ' + d1 + ' 厘米和 ' + d2 + ' 厘米，它的面積是多少平方厘米？'),
+        areaR,
+        guide('菱形面積 = 對角線相乘 ÷ 2：' + d1 + ' × ' + d2 + ' = ?',
+          'fill', d1 * d2,
+          '對了！再除以 2。',
+          '菱形面積 = ' + d1 + ' × ' + d2 + ' ÷ 2 = ' + areaR + ' 平方厘米。'),
+        '平方厘米'
+      );
+    }
 
     if (kind === 5) {
       // Pre-S1 比較題：邊個圖形的面積最大？
@@ -205,7 +251,39 @@
 
   // ---------- 挑戰 ----------
   function genHard() {
-    var kind = U.randInt(1, 4);
+    var kind = U.randInt(1, 5);
+
+    if (kind === 5) {
+      // 由面積求底／高（倒轉問）
+      if (U.randInt(0, 1) === 0) {
+        // 三角形：已知面積和高，求底
+        var hT = U.pick([2, 4, 6, 8, 10]);
+        var bT = U.pick([4, 6, 8, 10, 12, 14, 16, 18, 20]);
+        var areaT = bT * hT / 2;
+        return numQ(
+          (D ? D.triangleDim(bT, hT, { unknown: 'base' }) : '') + GH.word('一個三角形的面積是 ' + areaT + ' 平方厘米，高是 ' + hT + ' 厘米，它的底是多少厘米？'),
+          bT,
+          guide('三角形面積 = 底 × 高 ÷ 2：先求底 × 高 = ' + areaT + ' × 2 = ?',
+            'fill', areaT * 2,
+            '對了！再除以高 ' + hT + '。',
+            '底 = ' + areaT + ' × 2 ÷ ' + hT + ' = ' + bT + ' 厘米。'),
+          '厘米'
+        );
+      }
+      // 平行四邊形：已知面積和底，求高
+      var bP = U.randInt(4, 12);
+      var hP = U.randInt(3, 10);
+      var areaP = bP * hP;
+      return numQ(
+        (D ? D.paraSvg(bP, hP, { unknown: 'height' }) : '') + GH.word('一個平行四邊形的面積是 ' + areaP + ' 平方厘米，底是 ' + bP + ' 厘米，它的高是多少厘米？'),
+        hP,
+        guide('平行四邊形面積 = 底 × 高：' + areaP + ' ÷ ' + bP + ' = ?',
+          'fill', hP,
+          '對了！',
+          '高 = ' + areaP + ' ÷ ' + bP + ' = ' + hP + ' 厘米。'),
+        '厘米'
+      );
+    }
 
     if (kind === 1) {
       // 由周界求長（倒轉問）
@@ -270,9 +348,93 @@
     );
   }
 
+  // ---------- 專家 ----------
+  function genExpert() {
+    var kind = U.randInt(1, 4);
+
+    if (kind === 1) {
+      // L 形複合圖形（大數）
+      var L = U.pick([12, 15, 18, 20]);
+      var W = U.pick([10, 12, 14]);
+      var a = U.pick([4, 5, 6]);
+      var b = U.pick([3, 4, 5]);
+      var areaL = L * W - a * b;
+      return numQ(
+        (D ? D.lShapeSvg(L, W, a, b) : '') + GH.word('一個 L 形圖形，長 ' + L + ' 厘米、闊 ' + W + ' 厘米（右上角缺去長 ' + a + ' 厘米、闊 ' + b + ' 厘米），它的面積是多少平方厘米？'),
+        areaL,
+        guide('先求外圍長方形面積：' + L + ' × ' + W + ' = ?',
+          'fill', L * W,
+          '對了！再減去缺口面積 ' + a + ' × ' + b + '。',
+          '面積 = ' + L + ' × ' + W + ' − ' + a + ' × ' + b + ' = ' + areaL + ' 平方厘米。'),
+        '平方厘米'
+      );
+    }
+
+    if (kind === 2) {
+      // 長方形＋半圓
+      var r = U.pick([3, 4, 5]);
+      var len = U.pick([8, 10, 12]);
+      var wid = 2 * r;
+      var half = r2(3.14 * r * r / 2);
+      var area2 = r2(len * wid + half);
+      return decQ(
+        (D ? D.rectSvg(len, wid) : '') + GH.word('一個圖形由一個長方形（長 ' + len + ' 厘米、闊 ' + wid + ' 厘米）和一個半圓（半徑 ' + r + ' 厘米）組成，求這個圖形的面積是多少平方厘米？（π 取 3.14）'),
+        area2,
+        guide('先求長方形面積：' + len + ' × ' + wid + ' = ?',
+          'fill', len * wid,
+          '對了！再加半圓面積（圓面積的一半）。',
+          '長方形面積 = ' + len + ' × ' + wid + ' = ' + (len * wid) + ' 平方厘米；半圓面積 = 3.14 × ' + r + ' × ' + r + ' ÷ 2 = ' + half + ' 平方厘米；合共 ' + area2 + ' 平方厘米。'),
+        '平方厘米'
+      );
+    }
+
+    if (kind === 3) {
+      // 由周界求面積（倒轉問）
+      if (U.randInt(0, 1) === 0) {
+        var per = U.pick([28, 36, 44, 52, 60]);
+        var side = per / 4;
+        return numQ(
+          (D ? D.squareSvg(side) : '') + GH.word('一個正方形的周界是 ' + per + ' 厘米，它的面積是多少平方厘米？'),
+          side * side,
+          guide('先求邊長：' + per + ' ÷ 4 = ?',
+            'fill', side,
+            '對了！再求面積。',
+            '邊長 = ' + per + ' ÷ 4 = ' + side + ' 厘米；面積 = ' + side + ' × ' + side + ' = ' + (side * side) + ' 平方厘米。'),
+          '平方厘米'
+        );
+      }
+      var w3 = U.randInt(9, 16);
+      var h3 = U.randInt(3, 8);
+      var per3 = 2 * (w3 + h3);
+      return numQ(
+        (D ? D.rectSvg(w3, h3, { unknown: 'width' }) : '') + GH.word('一個長方形的周界是 ' + per3 + ' 厘米，長是 ' + w3 + ' 厘米，它的面積是多少平方厘米？'),
+        w3 * h3,
+        guide('先求長 + 闊：' + per3 + ' ÷ 2 = ?',
+          'fill', per3 / 2,
+          '對了！再減長 ' + w3 + ' 求闊。',
+          '長 + 闊 = ' + per3 + ' ÷ 2 = ' + (per3 / 2) + ' 厘米；闊 = ' + (per3 / 2) + ' − ' + w3 + ' = ' + h3 + ' 厘米；面積 = ' + w3 + ' × ' + h3 + ' = ' + (w3 * h3) + ' 平方厘米。'),
+        '平方厘米'
+      );
+    }
+
+    // 跨課題：體積＋面積（由體積和底面積求高）
+    var cases = [[240, 48, 5], [360, 60, 6], [420, 70, 6], [300, 50, 6], [480, 80, 6], [200, 40, 5]];
+    var cs = U.pick(cases);
+    return numQ(
+      GH.word('一個長方體的體積是 ' + cs[0] + ' 立方厘米，底面積是 ' + cs[1] + ' 平方厘米，它的高是多少厘米？'),
+      cs[2],
+      guide('體積 = 底面積 × 高：' + cs[0] + ' ÷ ' + cs[1] + ' = ?',
+        'fill', cs[2],
+        '對了！',
+        '高 = 體積 ÷ 底面積 = ' + cs[0] + ' ÷ ' + cs[1] + ' = ' + cs[2] + ' 厘米。'),
+      '厘米'
+    );
+  }
+
   function generate(diff) {
     if (diff === 'easy') return genEasy();
     if (diff === 'hard') return genHard();
+    if (diff === 'expert') return genExpert();
     return genNormal();
   }
 

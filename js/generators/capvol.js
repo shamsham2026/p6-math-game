@@ -31,9 +31,43 @@
     return GH.fillQ('capvol', prompt, ans, ex);
   }
 
+  function decQ(prompt, ans, g, unitText) {
+    var ex = { inputMode: 'decimal' };
+    if (g) ex.guide = g;
+    if (unitText) ex.unitText = unitText;
+    return GH.fillQ('capvol', prompt, ans, ex);
+  }
+
   // ---------- 簡易 ----------
   function genEasy() {
-    var kind = U.randInt(1, 3);
+    var kind = U.randInt(1, 4);
+
+    if (kind === 4) {
+      // 毫升 → 升（小數）／立方厘米 → 毫升
+      if (U.randInt(0, 1) === 0) {
+        var ml = U.pick([500, 750, 1250, 1500, 2500, 3500, 250, 4500]);
+        var litres = ml / 1000;
+        return decQ(
+          (D ? D.jugSvg(ml + ' 毫升', '？ 升') : '') + GH.lead('容量單位換算：') + GH.expr(ml + ' 毫升等於多少升？'),
+          litres,
+          guide('1 升 = 1000 毫升：' + ml + ' ÷ 1000 是幾多？',
+            'fill', litres,
+            '對了！',
+            ml + ' 毫升 = ' + ml + ' ÷ 1000 = ' + litres + ' 升。'),
+          '升'
+        );
+      }
+      var cc = U.pick([150, 250, 350, 450, 650, 850, 1250]);
+      return numQ(
+        (D ? D.jugSvg(cc + ' 立方厘米', '？ 毫升') : '') + GH.lead('容量與體積換算：') + GH.expr(cc + ' 立方厘米等於多少毫升？'),
+        cc,
+        guide('1 立方厘米 = 1 毫升：' + cc + ' 立方厘米即是幾多毫升？',
+          'fill', cc,
+          '對了！',
+          cc + ' 立方厘米 = ' + cc + ' 毫升。'),
+        '毫升'
+      );
+    }
 
     if (kind === 1) {
       // 長方體體積
@@ -126,9 +160,9 @@
 
     if (kind === 2) {
       // 魚缸容量（立方分米 = 升）
-      var l2 = U.randInt(2, 12);
-      var w2 = U.randInt(2, 6);
-      var h2 = U.randInt(2, 5);
+      var l2 = U.randInt(2, 15);
+      var w2 = U.randInt(2, 8);
+      var h2 = U.randInt(2, 6);
       var v2 = l2 * w2 * h2;
       return numQ(
         (D ? D.cuboidSvg(l2, w2, h2, { water: 0.8, unit: '分米' }) : '') + GH.word('一個魚缸長 ' + l2 + ' 分米、闊 ' + w2 + ' 分米、高 ' + h2 + ' 分米，最多可盛水多少升？'),
@@ -142,8 +176,8 @@
     }
 
     // 排水法求體積
-    var base = U.pick([100, 200, 250, 300, 400]);
-    var rise = U.pick([120, 150, 180, 240]);
+    var base = U.pick([100, 150, 200, 250, 300, 350, 400, 450, 500, 600]);
+    var rise = U.pick([90, 120, 150, 180, 210, 240, 270, 360, 450]);
     return numQ(
       (D ? D.beakerSvg(base, base + rise) : '') + GH.word('把一塊石頭放入盛了 ' + base + ' 毫升水的量杯，水位升至 ' + (base + rise) + ' 毫升。石頭的體積是多少立方厘米？'),
       rise,
@@ -161,6 +195,19 @@
 
     if (kind === 1) {
       // 由體積求缺失邊長（數值特意選成整除）
+      if (U.randInt(0, 1) === 0) {
+        // 正方體缺邊長（體積開立方）
+        var cubeV = U.pick([[8, 2], [27, 3], [64, 4], [125, 5], [216, 6], [343, 7], [512, 8], [729, 9], [1000, 10]]);
+        return numQ(
+          (D ? D.cubeSvg(cubeV[1]) : '') + GH.word('一個正方體的體積是 ' + cubeV[0] + ' 立方厘米，它的邊長是多少厘米？'),
+          cubeV[1],
+          guide('邊長 × 邊長 × 邊長 = ' + cubeV[0] + '：幾多乘自己三次等於 ' + cubeV[0] + '？',
+            'fill', cubeV[1],
+            '對了！',
+            cubeV[1] + ' × ' + cubeV[1] + ' × ' + cubeV[1] + ' = ' + cubeV[0] + '，所以邊長是 ' + cubeV[1] + ' 厘米。'),
+          '厘米'
+        );
+      }
       var l = U.randInt(3, 10);
       var w = U.randInt(2, 6);
       var h = U.randInt(2, 8);
@@ -177,6 +224,21 @@
     }
 
     if (kind === 2) {
+      // 兩個立體體積相加
+      if (U.randInt(0, 1) === 0) {
+        // 兩個正方體相加
+        var e1 = U.randInt(2, 7), e2 = U.randInt(2, 7);
+        var vol2 = e1 * e1 * e1 + e2 * e2 * e2;
+        return numQ(
+          GH.word('一個積木由兩個正方體組成，邊長分別是 ' + e1 + ' 厘米和 ' + e2 + ' 厘米，這個積木的體積是多少立方厘米？'),
+          vol2,
+          guide('先求第一個正方體的體積：' + e1 + ' × ' + e1 + ' × ' + e1 + ' 是幾多？',
+            'fill', e1 * e1 * e1,
+            '對了！再加第二個。',
+            '第一個：' + e1 + ' × ' + e1 + ' × ' + e1 + ' = ' + (e1 * e1 * e1) + '；第二個：' + e2 + ' × ' + e2 + ' × ' + e2 + ' = ' + (e2 * e2 * e2) + '；合共 ' + vol2 + ' 立方厘米。'),
+          '立方厘米'
+        );
+      }
       // 兩個長方體體積相加
       var l1 = U.randInt(2, 8), w1 = U.randInt(2, 6), h1 = U.randInt(2, 5);
       var l2 = U.randInt(2, 8), w2 = U.randInt(2, 6), h2 = U.randInt(2, 5);
@@ -225,9 +287,93 @@
     );
   }
 
+  // ---------- 專家 ----------
+  function genExpert() {
+    var kind = U.randInt(1, 4);
+
+    if (kind === 1) {
+      // 排水法＋缺邊長：由水位上升求石頭體積（容器底面積要先算）
+      var l = U.pick([8, 10, 12]);
+      var w = U.pick([5, 6, 8]);
+      var rise = U.pick([2, 3, 4]);
+      var vol = l * w * rise;
+      return numQ(
+        GH.word('一個長方體容器長 ' + l + ' 厘米、闊 ' + w + ' 厘米，放入一塊石頭後水位上升了 ' + rise + ' 厘米，石頭的體積是多少立方厘米？'),
+        vol,
+        guide('先求容器底面積：' + l + ' × ' + w + ' 是幾多？',
+          'fill', l * w,
+          '對了！石頭體積 = 底面積 × 水位上升高度。',
+          '底面積 = ' + l + ' × ' + w + ' = ' + (l * w) + ' 平方厘米；石頭體積 = ' + (l * w) + ' × ' + rise + ' = ' + vol + ' 立方厘米。'),
+        '立方厘米'
+      );
+    }
+
+    if (kind === 2) {
+      // 複合體積：L 形柱體（底面積 = 大長方形 − 小長方形，再乘高）
+      var L = U.pick([8, 10, 12]);
+      var W = U.pick([6, 8]);
+      var a = U.pick([3, 4, 5]);
+      var b = U.pick([2, 3, 4]);
+      var h = U.pick([3, 4, 5]);
+      if (a >= L || b >= W) { a = 3; b = 2; }
+      var baseA = L * W - a * b;
+      var vol2 = baseA * h;
+      return numQ(
+        (D ? D.lShapeSvg(L, W, a, b) : '') + GH.word('一個 L 形柱體的底是 L 形（外圍長 ' + L + ' 厘米、闊 ' + W + ' 厘米，缺口長 ' + a + ' 厘米、闊 ' + b + ' 厘米），柱體高 ' + h + ' 厘米，它的體積是多少立方厘米？'),
+        vol2,
+        guide('先求 L 形底面積：' + L + ' × ' + W + ' − ' + a + ' × ' + b + ' 是幾多？',
+          'fill', baseA,
+          '對了！再乘高。',
+          '底面積 = ' + L + ' × ' + W + ' − ' + a + ' × ' + b + ' = ' + baseA + ' 平方厘米；體積 = ' + baseA + ' × ' + h + ' = ' + vol2 + ' 立方厘米。'),
+        '立方厘米'
+      );
+    }
+
+    if (kind === 3) {
+      // 缺邊長進階：大正方體邊長／長方體缺長
+      if (U.randInt(0, 1) === 0) {
+        var cubeV = U.pick([[343, 7], [512, 8], [729, 9], [1000, 10]]);
+        return numQ(
+          (D ? D.cubeSvg(cubeV[1]) : '') + GH.word('一個正方體的體積是 ' + cubeV[0] + ' 立方厘米，它的邊長是多少厘米？'),
+          cubeV[1],
+          guide('邊長 × 邊長 × 邊長 = ' + cubeV[0] + '：幾多乘自己三次等於 ' + cubeV[0] + '？',
+            'fill', cubeV[1],
+            '對了！',
+            cubeV[1] + ' × ' + cubeV[1] + ' × ' + cubeV[1] + ' = ' + cubeV[0] + '，所以邊長是 ' + cubeV[1] + ' 厘米。'),
+          '厘米'
+        );
+      }
+      var cases = [[480, 6, 8, 10], [360, 5, 6, 12], [720, 8, 9, 10], [540, 6, 9, 10]];
+      var cs = U.pick(cases);
+      return numQ(
+        GH.word('一個長方體的體積是 ' + cs[0] + ' 立方厘米，闊 ' + cs[1] + ' 厘米、高 ' + cs[2] + ' 厘米，它的長是多少厘米？'),
+        cs[3],
+        guide('先求闊 × 高：' + cs[1] + ' × ' + cs[2] + ' 是幾多？',
+          'fill', cs[1] * cs[2],
+          '對了！體積除以這個數就是長。',
+          '長 = ' + cs[0] + ' ÷ (' + cs[1] + ' × ' + cs[2] + ') = ' + cs[0] + ' ÷ ' + (cs[1] * cs[2]) + ' = ' + cs[3] + ' 厘米。'),
+        '厘米'
+      );
+    }
+
+    // 跨課題：已知部分佔容量的分數，求總容量（容量＋分數）
+    var fracs = [[[3, 4], 180, 240], [[2, 3], 160, 240], [[3, 5], 150, 250], [[2, 5], 120, 300], [[5, 6], 200, 240]];
+    var fc = U.pick(fracs);
+    return numQ(
+      GH.word('一個水箱已注水 ' + fc[1] + ' 升，佔水箱容量的 ' + Frac.html(fc[0]) + '，這個水箱可盛水多少升？'),
+      fc[2],
+      guide('先求一份是幾多：' + fc[1] + ' ÷ ' + fc[0][0] + ' 是幾多？',
+        'fill', fc[1] / fc[0][0],
+        '對了！再乘 ' + fc[0][1] + ' 份。',
+        '一份 = ' + fc[1] + ' ÷ ' + fc[0][0] + ' = ' + (fc[1] / fc[0][0]) + ' 升；總容量 = ' + (fc[1] / fc[0][0]) + ' × ' + fc[0][1] + ' = ' + fc[2] + ' 升。'),
+      '升'
+    );
+  }
+
   function generate(diff) {
     if (diff === 'easy') return genEasy();
     if (diff === 'hard') return genHard();
+    if (diff === 'expert') return genExpert();
     return genNormal();
   }
 

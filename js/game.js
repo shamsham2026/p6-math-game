@@ -21,7 +21,8 @@
     solids: 12,
     nets: 14,
     sym: 12,
-    mixper: 14
+    mixper: 14,
+    cross: 14
   };
 
   var HINTS = {
@@ -39,12 +40,13 @@
     solids: '角柱：面 = n+2、稜 = 3n、頂點 = 2n；角錐：面 = n+1、稜 = 2n、頂點 = n+1。',
     nets: '正方體展開圖有 6 個正方形；摺起時唔可以重疊、唔可以缺面。',
     sym: '沿對稱軸摺合，兩邊完全重合；正多邊形的對稱軸數目等於邊數。',
-    mixper: '睇清楚問周界、面積定體積，再揀啱公式：周界加邊、面積乘邊、體積乘三邊。'
+    mixper: '睇清楚問周界、面積定體積，再揀啱公式：周界加邊、面積乘邊、體積乘三邊。',
+    cross: '跨課題綜合：先睇清楚題目橫跨邊兩個課題，再逐個公式拆開計。'
   };
 
   function targetSeconds(topic, difficulty) {
     var base = TARGET_SEC[topic] || 10;
-    var scale = difficulty === 'easy' ? 1.3 : (difficulty === 'hard' ? 0.75 : 1);
+    var scale = difficulty === 'easy' ? 1.3 : ((difficulty === 'hard' || difficulty === 'expert') ? 0.75 : 1);
     return Math.max(3, Math.round(base * scale * 10) / 10);
   }
 

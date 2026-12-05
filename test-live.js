@@ -23,6 +23,7 @@ require('./js/generators/solids.js');
 require('./js/generators/nets.js');
 require('./js/generators/sym.js');
 require('./js/generators/mixper.js');
+require('./js/generators/cross.js');
 require('./js/generators/index.js');
 require('./js/live.js');
 
@@ -60,9 +61,9 @@ for (var ci = 0; ci < 100; ci++) {
 }
 check(Live.joinUrl('ABC123').indexOf('?room=ABC123') !== -1, 'joinUrl should contain ?room=ABC123');
 
-// ---------- Part A3: toMC across all 15 topics x 3 difficulties ----------
-var TOPIC_IDS = ['dec4', 'frac4', 'conv', 'avg', 'pct', 'ratio', 'speed', 'circle', 'stats', 'capvol', 'alg', 'solids', 'nets', 'sym', 'mixper'];
-var DIFFS = ['easy', 'normal', 'hard'];
+// ---------- Part A3: toMC across all 16 topics x 4 difficulties ----------
+var TOPIC_IDS = ['dec4', 'frac4', 'conv', 'avg', 'pct', 'ratio', 'speed', 'circle', 'stats', 'capvol', 'alg', 'solids', 'nets', 'sym', 'mixper', 'cross'];
+var DIFFS = ['easy', 'normal', 'hard', 'expert'];
 var mcReport = {};
 TOPIC_IDS.forEach(function (tid) {
   DIFFS.forEach(function (diff) {

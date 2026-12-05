@@ -85,9 +85,9 @@
       );
     }
 
-    // 象形圖讀數（一個符號代表 1 或 2）
+    // 象形圖讀數（一個符號代表 1、2、5 或 10）
     var topic2 = U.pick(CHART_TOPICS);
-    var symVal = U.pick([1, 2]);
+    var symVal = U.pick([1, 2, 5, 10]);
     var counts = topic2.labels.map(function () { return U.randInt(1, 9); });
     var idx2 = U.randInt(0, 3);
     var label2 = topic2.labels[idx2];
@@ -139,8 +139,8 @@
 
     // 圓形圖：百分率 → 人數
     var topic3 = U.pick(CHART_TOPICS);
-    var total3 = U.pick([100, 200, 400]);
-    var p = U.pick([10, 20, 25, 30, 40, 50, 60, 75]);
+    var total3 = U.pick([100, 200, 300, 400, 500, 600]);
+    var p = U.pick([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 75, 80, 90]);
     var label3 = topic3.labels[U.randInt(0, 3)];
     var count = total3 * p / 100;
     return numQ(
@@ -153,9 +153,44 @@
     );
   }
 
+  /** Build a 5-day series with exact integer mean `avg` (for line charts). */
+  function lineSeries(avg) {
+    var nums = [];
+    var remaining = avg * 5;
+    for (var i = 0; i < 4; i++) {
+      var v = U.randInt(Math.max(1, avg - 6), avg + 6);
+      v = Math.max(1, Math.min(remaining - (4 - i), v));
+      nums.push(v);
+      remaining -= v;
+    }
+    nums.push(remaining);
+    return nums;
+  }
+
   // ---------- 挑戰 ----------
   function genHard() {
-    var kind = U.randInt(1, 4);
+    var kind = U.randInt(1, 5);
+
+    if (kind === 5) {
+      // 折線圖兩組比較：兩組五日平均相差幾多
+      var days = ['星期一', '星期二', '星期三', '星期四', '星期五'];
+      var avgA = U.randInt(15, 40);
+      var avgB = U.randInt(10, 35);
+      if (avgA === avgB) avgB = avgA + 5;
+      var numsA = lineSeries(avgA);
+      var numsB = lineSeries(avgB);
+      var hi = Math.max(avgA, avgB), lo = Math.min(avgA, avgB);
+      var hiName = avgA > avgB ? '甲組' : '乙組';
+      var loName = avgA > avgB ? '乙組' : '甲組';
+      return numQ(
+        GH.lead('讀折線圖：') + '<div style="display:flex;gap:8px;justify-content:center"><div style="flex:1;max-width:330px">' + (D ? D.lineChartSvg(days, numsA) : tableHtml(days, numsA, '分鐘')) + '<p style="text-align:center">甲組</p></div><div style="flex:1;max-width:330px">' + (D ? D.lineChartSvg(days, numsB) : tableHtml(days, numsB, '分鐘')) + '<p style="text-align:center">乙組</p></div></div>' + GH.expr('兩組同學五日內每天做的運動分鐘如圖。平均來說，' + hiName + '比' + loName + '每天多做運動幾多分鐘？'),
+        hi - lo,
+        guide('先求甲組平均：甲組五日總分鐘除以 5。',
+          'fill', avgA,
+          '對了！甲組平均 ' + avgA + ' 分鐘，乙組平均 ' + avgB + ' 分鐘。',
+          '甲組平均 ' + avgA + ' 分鐘，乙組平均 ' + avgB + ' 分鐘；相差 ' + hi + ' − ' + lo + ' = ' + (hi - lo) + ' 分鐘。')
+      );
+    }
 
     if (kind === 4) {
       // Pre-S1 數據判斷：根據棒形圖，以下哪句正確？
@@ -257,9 +292,70 @@
     );
   }
 
+  // ---------- 專家 ----------
+  function genExpert() {
+    var kind = U.randInt(1, 3);
+
+    if (kind === 1) {
+      // 雙棒形圖比較：甲班與乙班同一類別相差幾多
+      var topic = U.pick(CHART_TOPICS);
+      var valsA = barValues(50, 5);
+      var valsB = barValues(50, 5);
+      var idx = U.randInt(0, 3);
+      if (valsA[idx] === valsB[idx]) valsB[idx] = Math.max(5, valsB[idx] - 5);
+      var label = topic.labels[idx];
+      var diff = Math.abs(valsA[idx] - valsB[idx]);
+      var more = valsA[idx] > valsB[idx] ? '甲班' : '乙班';
+      var less = valsA[idx] > valsB[idx] ? '乙班' : '甲班';
+      return numQ(
+        GH.lead('讀棒形圖：') + '<div style="display:flex;gap:8px;justify-content:center"><div style="flex:1;max-width:330px">' + (D ? D.barChartSvg(topic.labels, valsA) : tableHtml(topic.labels, valsA)) + '<p style="text-align:center">甲班</p></div><div style="flex:1;max-width:330px">' + (D ? D.barChartSvg(topic.labels, valsB) : tableHtml(topic.labels, valsB)) + '<p style="text-align:center">乙班</p></div></div>' + GH.expr('兩班最喜歡的' + topic.thing + '如圖。喜歡「' + label + '」的，' + more + '比' + less + '多幾多人？'),
+        diff,
+        guide('先睇甲班「' + label + '」有幾多人？',
+          'fill', valsA[idx],
+          '對了！乙班「' + label + '」有 ' + valsB[idx] + ' 人。',
+          '甲班「' + label + '」有 ' + valsA[idx] + ' 人，乙班有 ' + valsB[idx] + ' 人；相差 ' + Math.max(valsA[idx], valsB[idx]) + ' − ' + Math.min(valsA[idx], valsB[idx]) + ' = ' + diff + ' 人。')
+      );
+    }
+
+    if (kind === 2) {
+      // 圓形圖兩部分求和
+      var topic2 = U.pick(CHART_TOPICS);
+      var total2 = U.pick([200, 300, 400, 500]);
+      var p1 = U.pick([10, 20, 25, 30]);
+      var p2 = U.pick([15, 25, 35, 40]);
+      var l1 = topic2.labels[0], l2 = topic2.labels[1];
+      var sum = total2 * (p1 + p2) / 100;
+      return numQ(
+        (D ? '<div style="display:flex;gap:8px;justify-content:center"><div style="flex:1;max-width:330px">' + D.pieSvg(p1, l1) + '</div><div style="flex:1;max-width:330px">' + D.pieSvg(p2, l2) + '</div></div>' : '') + GH.word('圓形圖顯示全校 ' + total2 + ' 名學生最喜歡的' + topic2.thing + '，其中喜歡「' + l1 + '」的佔 ' + p1 + '%，喜歡「' + l2 + '」的佔 ' + p2 + '%。喜歡「' + l1 + '」或「' + l2 + '」的學生共有多少名？'),
+        sum,
+        guide('先求喜歡「' + l1 + '」的有幾多人：' + total2 + ' × ' + p1 + '% = ?',
+          'fill', total2 * p1 / 100,
+          '對了！再加喜歡「' + l2 + '」的 ' + (total2 * p2 / 100) + ' 人。',
+          '喜歡「' + l1 + '」的有 ' + (total2 * p1 / 100) + ' 人，喜歡「' + l2 + '」的有 ' + (total2 * p2 / 100) + ' 人；合共 ' + sum + ' 人。')
+      );
+    }
+
+    // 折線圖增減率：星期一到星期五的增減百分率
+    var days = ['星期一', '星期五'];
+    var start = U.pick([10, 20, 25, 40, 50]);
+    var pct = U.pick([10, 20, 25, 50, 100]);
+    var up = U.randInt(0, 1) === 1;
+    var end = up ? start * (100 + pct) / 100 : start * (100 - pct) / 100;
+    if (end !== Math.floor(end)) { start = 20; pct = 50; end = up ? 30 : 10; }
+    return numQ(
+      GH.lead('讀折線圖：') + (D ? D.lineChartSvg(days, [start, end]) : tableHtml(days, [start, end], '分鐘')) + GH.expr('折線圖顯示小文星期一和星期五每天做的運動分鐘。由星期一到星期五，運動時間' + (up ? '增加' : '減少') + '了百分之幾？'),
+      pct,
+      guide('先求變化了幾多分鐘：' + Math.max(start, end) + ' − ' + Math.min(start, end) + ' = ?',
+        'fill', Math.abs(end - start),
+        '對了！再除以星期一的 ' + start + ' 分鐘。',
+        '變化了 ' + Math.abs(end - start) + ' 分鐘；增減率 = ' + Math.abs(end - start) + ' ÷ ' + start + ' = ' + pct + '%。')
+    );
+  }
+
   function generate(diff) {
     if (diff === 'easy') return genEasy();
     if (diff === 'hard') return genHard();
+    if (diff === 'expert') return genExpert();
     return genNormal();
   }
 

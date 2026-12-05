@@ -40,6 +40,12 @@
     return GH.choiceQ('nets', prompt, ans, choices, ex);
   }
 
+  function numQ(prompt, ans, g) {
+    var ex = {};
+    if (g) ex.guide = g;
+    return GH.fillQ('nets', prompt, ans, ex);
+  }
+
   /** Render a net grid ('#' = square, '.' = empty) as a real SVG diagram. */
   function netHtml(rows) {
     if (D) return D.netSvg(rows);
@@ -110,22 +116,35 @@
     return { choices: U.shuffle(list), answer: netValue(correct) };
   }
 
-  // 11 種正方體展開圖中的代表（V1-V5 有效）
+  // 11 種正方體展開圖（V1–V11，全部經摺疊檢查器 brute-force 驗證）。
+  // 注意：舊版 V3（'#.#.'/'###.'/'..#.'）同 V5（'###.' / '.###'）經檢查證實摺唔成
+  // 正方體（會有面重疊），已更正為正確的 2-3-1 型同 3-3 型。
   var VALID_NETS = [
     { id: 'V1', rows: ['.#..', '####', '.#..'], note: '十字形（1-4-1）' },
     { id: 'V2', rows: ['#...', '####', '..#.'], note: '1-4-1 型' },
-    { id: 'V3', rows: ['#.#.', '###.', '..#.'], note: '2-3-1 型' },
+    { id: 'V3', rows: ['##..', '.###', '.#..'], note: '2-3-1 型' },
     { id: 'V4', rows: ['##..', '.##.', '..##'], note: '樓梯形（2-2-2）' },
-    { id: 'V5', rows: ['###.', '.###'], note: '3-3 型' }
+    { id: 'V5', rows: ['###..', '..###'], note: '3-3 型' },
+    { id: 'V6', rows: ['.#..', '####', '..#.'], note: '1-4-1 型' },
+    { id: 'V7', rows: ['##.', '.##', '.#.', '.#.'], note: '1-4-1 型' },
+    { id: 'V8', rows: ['##.', '.#.', '.#.', '.##'], note: '1-4-1 型' },
+    { id: 'V9', rows: ['###', '.#.', '.#.', '.#.'], note: '1-4-1 型' },
+    { id: 'V10', rows: ['##..', '.###', '..#.'], note: '2-3-1 型' },
+    { id: 'V11', rows: ['##..', '.###', '...#'], note: '2-3-1 型' }
   ];
 
-  // 常見的無效紙樣（I1-I5 不能摺成正方體）
+  // 常見的無效紙樣（I1–I10 不能摺成正方體，全部經摺疊檢查器驗證）
   var INVALID_NETS = [
     { id: 'I1', rows: ['######'], note: '六格一直線' },
     { id: 'I2', rows: ['###', '###'], note: '2×3 長方形' },
     { id: 'I3', rows: ['#...', '##..', '###.'], note: '1-2-3 樓梯' },
     { id: 'I4', rows: ['#...', '##..', '##..', '.#..'], note: '四行 1-2-2-1' },
-    { id: 'I5', rows: ['##..', '##..', '.##.'], note: '兩行對齊的 2-2-2' }
+    { id: 'I5', rows: ['##..', '##..', '.##.'], note: '兩行對齊的 2-2-2' },
+    { id: 'I6', rows: ['#####', '#....'], note: '五格一直線加一格' },
+    { id: 'I7', rows: ['####', '##..'], note: '2-4 型' },
+    { id: 'I8', rows: ['#.#.', '####'], note: '四格一行加兩格同側' },
+    { id: 'I9', rows: ['#####', '.#...'], note: '五格一行中間加一格' },
+    { id: 'I10', rows: ['####', '#..#'], note: '四格一行兩端加格' }
   ];
 
   // 展開圖面數：[立體名稱, 面數, 面嘅叫法]
@@ -166,14 +185,80 @@
     );
   }
 
-  // 補畫底圖（每個只有一個正確加格位置，其餘選項均指向空格且確實摺唔成）
-  // baseA：原版底圖的正確格在右邊但標籤寫「左邊」，兼有一個選項指向已有格；
-  // 現改用鏡像底圖，標籤與格位完全對應。
-  var BASE_A = ['...#', '..##', '..##'];
-  var BASE_D = ['.##.', '##..', '#...'];
-  var BASE_E2 = ['##..', '##..', '#...'];
-  var BASE_E3 = ['..##', '..##', '...#'];
-  var BASE_B = ['###.', '.##.', '....'];
+  // 補畫底圖（每個底圖在 4 個選項之中只有一個正確加格位置，
+  // 其餘 3 個選項指向空格且確實摺唔成；全部經摺疊檢查器 brute-force 驗證。
+  // 舊版 5 個底圖的「正確」答案經檢查證實全部摺唔成，已全部更換。
+  // 注意：連通的五格底圖一定有多於一個可完成位置，所以正確性只在 4 個選項內唯一。）
+  var BASES = {
+    E2: { rows: ['.#.', '##.', '.#.', '.#.'], correct: 'second-right', stepQ: '加完之後，第二行會有幾多格？', stepAns: 3, explain: '第二行右邊加一格後，紙樣變成十字形（1-4-1），可以摺成正方體。加在其他位置，摺起時會有面重疊或缺面，摺唔成。',
+      options: [
+        { value: 'second-right', label: '第二行右邊加一格' },
+        { value: 'top-left', label: '最上一行左邊加一格' },
+        { value: 'third-left', label: '第三行左邊加一格' },
+        { value: 'fourth-left', label: '第四行左邊加一格' }
+      ] },
+    E3: { rows: ['##.', '.#.', '.#.', '.#.'], correct: 'second-right', stepQ: '加完之後，第二行會有幾多格？', stepAns: 3, explain: '第二行右邊加一格後，紙樣變成 1-4-1 型，可以摺成正方體。加在其他位置，摺起時會有面重疊或缺面，摺唔成。',
+      options: [
+        { value: 'second-right', label: '第二行右邊加一格' },
+        { value: 'second-left', label: '第二行左邊加一格' },
+        { value: 'third-left', label: '第三行左邊加一格' },
+        { value: 'fourth-left', label: '第四行左邊加一格' }
+      ] },
+    E4: { rows: ['.#.', '###', '.#.', '...'], correct: 'fourth-mid', stepQ: '加完之後，第四行會有幾多格？', stepAns: 1, explain: '第四行中間加一格後，紙樣變成十字形（1-4-1），可以摺成正方體。加在其他位置，摺起時會有面重疊或缺面，摺唔成。',
+      options: [
+        { value: 'fourth-mid', label: '第四行中間加一格' },
+        { value: 'top-left', label: '最上一行左邊加一格' },
+        { value: 'top-right', label: '最上一行右邊加一格' },
+        { value: 'third-left', label: '第三行左邊加一格' }
+      ] },
+    A: { rows: ['....', '.###', '##..'], correct: 'top-mid', stepQ: '加完之後，最上一行會有幾多格？', stepAns: 1, explain: '最上一行中間加一格後，紙樣變成 2-3-1 型，可以摺成正方體。加在其他位置，摺起時會有面重疊或缺面，摺唔成。',
+      options: [
+        { value: 'top-mid', label: '最上一行中間加一格' },
+        { value: 'top-left', label: '最上一行左邊加一格' },
+        { value: 'second-left', label: '第二行左邊加一格' },
+        { value: 'third-right', label: '第三行右邊加一格' }
+      ] },
+    D: { rows: ['...', '.##', '##.', '.#.'], correct: 'top-mid', stepQ: '加完之後，最上一行會有幾多格？', stepAns: 1, explain: '最上一行中間加一格後，紙樣變成 1-4-1 型，可以摺成正方體。加在其他位置，摺起時會有面重疊或缺面，摺唔成。',
+      options: [
+        { value: 'top-mid', label: '最上一行中間加一格' },
+        { value: 'second-left', label: '第二行左邊加一格' },
+        { value: 'third-right', label: '第三行右邊加一格' },
+        { value: 'fourth-left', label: '第四行左邊加一格' }
+      ] },
+    N2: { rows: ['...', '.##', '.#.', '##.'], correct: 'top-mid', stepQ: '加完之後，最上一行會有幾多格？', stepAns: 1, explain: '最上一行中間加一格後，紙樣變成 1-4-1 型，可以摺成正方體。加在其他位置，摺起時會有面重疊或缺面，摺唔成。',
+      options: [
+        { value: 'top-mid', label: '最上一行中間加一格' },
+        { value: 'second-left', label: '第二行左邊加一格' },
+        { value: 'third-left', label: '第三行左邊加一格' },
+        { value: 'third-right', label: '第三行右邊加一格' }
+      ] },
+    B: { rows: ['...', '.##', '##.', '#..'], correct: 'top-mid', stepQ: '加完之後，最上一行會有幾多格？', stepAns: 1, explain: '最上一行中間加一格後，紙樣變成 2-3-1 型，可以摺成正方體。加在其他位置，摺起時會有面重疊或缺面，摺唔成。',
+      options: [
+        { value: 'top-mid', label: '最上一行中間加一格' },
+        { value: 'second-left', label: '第二行左邊加一格' },
+        { value: 'third-right', label: '第三行右邊加一格' },
+        { value: 'fourth-right', label: '第四行右邊加一格' }
+      ] },
+    H2: { rows: ['...', '###', '.#.', '.#.'], correct: 'top-mid', stepQ: '加完之後，最上一行會有幾多格？', stepAns: 1, explain: '最上一行中間加一格後，紙樣變成十字形（1-4-1），可以摺成正方體。加在其他位置，摺起時會有面重疊或缺面，摺唔成。',
+      options: [
+        { value: 'top-mid', label: '最上一行中間加一格' },
+        { value: 'third-left', label: '第三行左邊加一格' },
+        { value: 'fourth-left', label: '第四行左邊加一格' },
+        { value: 'fourth-right', label: '第四行右邊加一格' }
+      ] },
+    H3: { rows: ['.##', '.#.', '.#.', '.#.'], correct: 'second-left', stepQ: '加完之後，第二行會有幾多格？', stepAns: 3, explain: '第二行左邊加一格後，紙樣變成 1-4-1 型，可以摺成正方體。加在其他位置，摺起時會有面重疊或缺面，摺唔成。',
+      options: [
+        { value: 'second-left', label: '第二行左邊加一格' },
+        { value: 'second-right', label: '第二行右邊加一格' },
+        { value: 'third-right', label: '第三行右邊加一格' },
+        { value: 'fourth-right', label: '第四行右邊加一格' }
+      ] }
+  };
+
+  function baseQ(key) {
+    var b = BASES[key];
+    return completionQ(b.rows, b.options, b.correct, b.stepQ, b.stepAns, b.explain);
+  }
 
   // ---------- 簡易 ----------
   function genEasy() {
@@ -204,29 +289,8 @@
       );
     }
 
-    // 補畫紙樣入門：E2 / E3（左右鏡像，正確格分別在中間行右邊／左邊）
-    if (U.randInt(0, 1) === 0) {
-      return completionQ(BASE_E2,
-        [
-          { value: 'mid-right', label: '中間行右邊加一格' },
-          { value: 'top-right', label: '最上一行右邊加一格' },
-          { value: 'bot-mid', label: '最下一行中間加一格' },
-          { value: 'bot-right', label: '最下一行右邊加一格' }
-        ],
-        'mid-right',
-        '加完之後，中間一行會有幾多格？', 3,
-        '中間行右邊加一格後，紙樣變成 2-3-1 型，可以摺成正方體。最上一行加格會變成 1-2-3 樓梯；最下一行加格會變成 2×3 方塊或散開一格，摺唔成。');
-    }
-    return completionQ(BASE_E3,
-      [
-        { value: 'mid-left', label: '中間行左邊加一格' },
-        { value: 'top-left', label: '最上一行左邊加一格' },
-        { value: 'bot-mid', label: '最下一行中間加一格' },
-        { value: 'bot-left', label: '最下一行左邊加一格' }
-      ],
-      'mid-left',
-      '加完之後，中間一行會有幾多格？', 3,
-      '中間行左邊加一格後，紙樣變成 2-3-1 型，可以摺成正方體。最上一行加格會變成 1-2-3 樓梯；最下一行加格會變成 2×3 方塊或散開一格，摺唔成。');
+    // 補畫紙樣入門：E2 / E3 / E4（三款底圖輪流出）
+    return baseQ(U.pick(['E2', 'E3', 'E4']));
   }
 
   // ---------- 普通 ----------
@@ -255,7 +319,7 @@
 
     if (kind === 2) {
       // 辨認有效的展開圖（較難的款式，隨機轉向）
-      var good = U.pick([VALID_NETS[2], VALID_NETS[3], VALID_NETS[4]]);
+      var good = U.pick([VALID_NETS[2], VALID_NETS[3], VALID_NETS[4], VALID_NETS[9], VALID_NETS[10]]);
       var bads = U.shuffle(INVALID_NETS).slice(0, 3);
       var nc2 = netChoices(good, bads);
       return mcQ(
@@ -273,29 +337,8 @@
       );
     }
 
-    // 補畫紙樣：A（鏡像底圖）/ D
-    if (U.randInt(0, 1) === 0) {
-      return completionQ(BASE_A,
-        [
-          { value: 'mid-left', label: '中間行左邊加一格' },
-          { value: 'top-left', label: '最上一行左邊加一格' },
-          { value: 'bot-left', label: '最下一行左邊加一格' },
-          { value: 'top-mid', label: '最上一行中間加一格' }
-        ],
-        'mid-left',
-        '加完之後，中間一行會有幾多格？', 3,
-        '中間行左邊加一格後，紙樣變成 2-3-1 型，可以摺成正方體。最上一行加格會變成 1-2-3 樓梯或散開；最下一行加格會變成 1-2-3 樓梯；最上一行中間加格會變成 2×3 方塊，摺唔成。');
-    }
-    return completionQ(BASE_D,
-      [
-        { value: 'mid-right', label: '中間行右邊加一格' },
-        { value: 'top-left', label: '最上一行左邊加一格' },
-        { value: 'top-right', label: '最上一行右邊加一格' },
-        { value: 'bot-mid', label: '最下一行中間加一格' }
-      ],
-      'mid-right',
-      '加完之後，中間一行會有幾多格？', 3,
-      '中間行右邊加一格後，紙樣變成 2-3-1 型，可以摺成正方體。最上一行加格會變成 1-2-3 樓梯；最下一行加格會令兩行對齊，摺唔成。');
+    // 補畫紙樣：A / D / N2（三款底圖輪流出）
+    return baseQ(U.pick(['A', 'D', 'N2']));
   }
 
   // ---------- 挑戰 ----------
@@ -303,17 +346,8 @@
     var kind = U.randInt(1, 4);
 
     if (kind === 1) {
-      // 補畫紙樣 B：3-3 未完成（上行 3 格，下行 2 格）
-      return completionQ(BASE_B,
-        [
-          { value: 'bot-right', label: '下行右邊加一格' },
-          { value: 'top-right', label: '上行右邊加一格' },
-          { value: 'bot-left', label: '下行左邊加一格' },
-          { value: 'row3-mid', label: '第三行中間加一格' }
-        ],
-        'bot-right',
-        '加完之後，上下兩行要錯開：下行會有幾多格？', 3,
-        '下行右邊加一格後，紙樣變成 3-3 型，可以摺成正方體。下行左邊加格會變成 2×3 方塊；上行加格會變成 4-2 型；第三行加格會變成 1-2-3 樓梯，摺唔成。');
+      // 補畫紙樣：B / H2 / H3（三款底圖輪流出）
+      return baseQ(U.pick(['B', 'H2', 'H3']));
     }
 
     if (kind === 2) {
@@ -323,7 +357,7 @@
 
     if (kind === 3) {
       // 摺起會有面重疊的紙樣（隨機轉向）
-      var overlap = U.pick([INVALID_NETS[0], INVALID_NETS[1]]);
+      var overlap = U.pick(INVALID_NETS);
       var goods = U.shuffle(VALID_NETS).slice(0, 3);
       var nc3 = netChoices(overlap, goods);
       return mcQ(
@@ -341,9 +375,9 @@
       );
     }
 
-    // 辨認有效最難：正確款式隨機轉向，干擾項用最易混淆的無效紙樣（I3/I4/I5）
+    // 辨認有效最難：正確款式隨機轉向，干擾項用最易混淆的無效紙樣
     var good = U.pick(VALID_NETS);
-    var bads = U.shuffle([INVALID_NETS[2], INVALID_NETS[3], INVALID_NETS[4]]);
+    var bads = U.shuffle(INVALID_NETS).slice(0, 3);
     var nc4 = netChoices(good, bads);
     return mcQ(
       GH.lead('辨認紙樣：') + GH.expr('以下哪個是正方體的展開圖（紙樣）？'),
@@ -360,9 +394,143 @@
     );
   }
 
+  // ---------- 專家 ----------
+  // 專家級補畫反問：24 個經摺疊檢查核實的變體。
+  // 每個變體：base（5 格）＋ 4 個候選格位＋唯一正確答案。
+  // 'fail' 模式：正確答案係唯一加格後仍然摺唔成嘅位置；'ok' 模式：正確答案係唯一加格後摺得成嘅位置。
+  // 核實工具：/tmp/nets-reverse-verify.js（全部 24 個變體通過）。
+  var REVERSE = [
+    { base: ['.#.', '##.', '.#.', '.#.'], mode: 'fail', cells: [[0, 0], [0, 2], [1, 2], [2, 2]], answer: [0, 0] },
+    { base: ['.#.', '##.', '.#.', '.#.'], mode: 'fail', cells: [[2, 0], [0, 2], [2, 2], [3, 2]], answer: [2, 0] },
+    { base: ['.#.', '##.', '.#.', '.#.'], mode: 'fail', cells: [[3, 0], [1, 2], [2, 2], [3, 2]], answer: [3, 0] },
+    { base: ['##.', '.#.', '.#.', '.#.'], mode: 'fail', cells: [[1, 0], [0, 2], [1, 2], [2, 2]], answer: [1, 0] },
+    { base: ['##.', '.#.', '.#.', '.#.'], mode: 'fail', cells: [[2, 0], [0, 2], [2, 2], [3, 2]], answer: [2, 0] },
+    { base: ['##.', '.#.', '.#.', '.#.'], mode: 'fail', cells: [[3, 0], [1, 2], [2, 2], [3, 2]], answer: [3, 0] },
+    { base: ['.#.', '###', '.#.', '...'], mode: 'ok', cells: [[3, 1], [0, 0], [0, 2], [3, 0]], answer: [3, 1] },
+    { base: ['.#.', '###', '.#.', '...'], mode: 'ok', cells: [[3, 1], [0, 0], [3, 0], [3, 2]], answer: [3, 1] },
+    { base: ['....', '.###', '##..'], mode: 'fail', cells: [[0, 0], [0, 1], [0, 2], [0, 3]], answer: [0, 0] },
+    { base: ['....', '.###', '##..'], mode: 'fail', cells: [[2, 2], [0, 1], [0, 2], [0, 3]], answer: [2, 2] },
+    { base: ['....', '.###', '##..'], mode: 'fail', cells: [[2, 3], [0, 1], [0, 2], [0, 3]], answer: [2, 3] },
+    { base: ['...', '.##', '##.', '.#.'], mode: 'ok', cells: [[0, 1], [0, 0], [1, 0], [3, 0]], answer: [0, 1] },
+    { base: ['...', '.##', '##.', '.#.'], mode: 'ok', cells: [[0, 2], [0, 0], [2, 2], [3, 2]], answer: [0, 2] },
+    { base: ['...', '.##', '.#.', '##.'], mode: 'ok', cells: [[0, 1], [0, 0], [1, 0], [2, 0]], answer: [0, 1] },
+    { base: ['...', '.##', '.#.', '##.'], mode: 'ok', cells: [[0, 2], [0, 0], [2, 0], [2, 2]], answer: [0, 2] },
+    { base: ['...', '.##', '##.', '#..'], mode: 'ok', cells: [[0, 1], [0, 0], [1, 0], [3, 1]], answer: [0, 1] },
+    { base: ['...', '.##', '##.', '#..'], mode: 'ok', cells: [[0, 2], [0, 0], [2, 2], [3, 2]], answer: [0, 2] },
+    { base: ['...', '###', '.#.', '.#.'], mode: 'fail', cells: [[2, 0], [0, 0], [0, 1], [0, 2]], answer: [2, 0] },
+    { base: ['...', '###', '.#.', '.#.'], mode: 'fail', cells: [[2, 2], [0, 0], [0, 1], [0, 2]], answer: [2, 2] },
+    { base: ['...', '###', '.#.', '.#.'], mode: 'fail', cells: [[3, 0], [0, 0], [0, 1], [0, 2]], answer: [3, 0] },
+    { base: ['...', '###', '.#.', '.#.'], mode: 'fail', cells: [[3, 2], [0, 0], [0, 1], [0, 2]], answer: [3, 2] },
+    { base: ['.##', '.#.', '.#.', '.#.'], mode: 'fail', cells: [[1, 2], [0, 0], [1, 0], [2, 0]], answer: [1, 2] },
+    { base: ['.##', '.#.', '.#.', '.#.'], mode: 'fail', cells: [[2, 2], [0, 0], [2, 0], [3, 0]], answer: [2, 2] },
+    { base: ['.##', '.#.', '.#.', '.#.'], mode: 'fail', cells: [[3, 2], [1, 0], [2, 0], [3, 0]], answer: [3, 2] }
+  ];
+
+  function posLabel(r, c, cols) {
+    var colNames = cols === 4 ? ['最左邊', '第二格', '第三格', '最右邊'] : ['左邊', '中間', '右邊'];
+    return '第' + (r + 1) + '行' + colNames[c] + '加一格';
+  }
+
+  function genExpert() {
+    var kind = U.randInt(1, 3);
+
+    if (kind === 1) {
+      // 展開圖的面形數目（三角柱／角錐／角柱／圓柱／圓錐）
+      var items = [
+        ['三角柱', '三角形', 2, '三角柱的展開圖有 2 個三角形底和 3 個長方形側面。'],
+        ['三角錐', '三角形', 4, '三角錐的展開圖有 4 個三角形（1 個底和 3 個側面）。'],
+        ['四角錐', '三角形', 4, '四角錐的展開圖有 1 個四邊形底和 4 個三角形側面。'],
+        ['五角錐', '三角形', 5, '五角錐的展開圖有 1 個五邊形底和 5 個三角形側面。'],
+        ['五角柱', '長方形', 5, '五角柱的展開圖有 2 個五邊形底和 5 個長方形側面。'],
+        ['六角柱', '長方形', 6, '六角柱的展開圖有 2 個六邊形底和 6 個長方形側面。'],
+        ['六角錐', '三角形', 6, '六角錐的展開圖有 1 個六邊形底和 6 個三角形側面。'],
+        ['圓柱', '圓形', 2, '圓柱的展開圖有 2 個圓形底和 1 個長方形側面。'],
+        ['圓錐', '圓形', 1, '圓錐的展開圖有 1 個圓形底和 1 個扇形側面。'],
+        ['四角柱', '長方形', 4, '四角柱的展開圖有 2 個四邊形底和 4 個長方形側面。']
+      ];
+      var it = U.pick(items);
+      return numQ(
+        (D ? D.solidSvg(it[0]) : '') + GH.lead('展開圖的面：') + GH.expr('一個' + it[0] + '的展開圖（紙樣）有幾個' + it[1] + '？'),
+        it[2],
+        guide(it[0] + '有幾個' + it[1] + '面？先數底面，再數側面。',
+          'fill', it[2],
+          '對了！',
+          it[3])
+      );
+    }
+
+    if (kind === 2) {
+      // 補畫反問：邊個位置加格後仍然摺唔成（fail）／先至摺得成（ok）
+      var v = U.pick(REVERSE);
+      var cols = 0;
+      v.base.forEach(function (row) { if (row.length > cols) cols = row.length; });
+      var options = v.cells.map(function (cell) {
+        return { value: cell[0] + '-' + cell[1], label: posLabel(cell[0], cell[1], cols) };
+      });
+      var ansVal = v.answer[0] + '-' + v.answer[1];
+      var ansLabel = posLabel(v.answer[0], v.answer[1], cols);
+      var qText = v.mode === 'fail'
+        ? '下面是一個未完成的正方體紙樣（5 格），在以下哪個位置加一個正方形，紙樣仍然摺唔成正方體？'
+        : '下面是一個未完成的正方體紙樣（5 格），在以下哪個位置加一個正方形，紙樣先至摺得成正方體？';
+      var stepPrompt = v.mode === 'fail'
+        ? '其餘三個位置加格後都可以摺成正方體：邊個位置加格後仍然摺唔成？'
+        : '其餘三個位置加格後都摺唔成：邊個位置加格後先至摺得成？';
+      var explain = v.mode === 'fail'
+        ? ansLabel + '加格後，紙樣仍然摺唔成正方體。其餘三個位置加格後都可以摺成正方體。'
+        : ansLabel + '加格後，紙樣先至摺得成正方體。其餘三個位置加格後都摺唔成。';
+      return mcQ(
+        GH.lead('補畫紙樣（反問）：') + GH.expr(qText + '<br>' + netHtml(v.base)),
+        options,
+        ansVal,
+        guide(stepPrompt,
+          'mc', ansVal,
+          '想像摺起：六格要剛好成為六個面。',
+          explain,
+          options)
+      );
+    }
+
+    // 正方體展開圖相對的面（3 對）／長方體相對的面形狀相同
+    if (U.randInt(0, 1) === 0) {
+      var nets3 = [
+        ['.#..', '####', '.#..'],
+        ['##..', '.###', '.#..'],
+        ['.#..', '####', '..#.'],
+        ['###', '.#.', '.#.', '.#.']
+      ];
+      return numQ(
+        (D ? D.netSvg(U.pick(nets3)) : '') + GH.lead('展開圖相對的面：') + GH.expr('一個正方體的展開圖（紙樣）有幾多對相對的面？'),
+        3,
+        guide('正方體有 6 個面：每對相對的面有幾多個面？',
+          'fill', 6,
+          '對了！6 個面即是 3 對。',
+          '正方體有 6 個面，兩兩相對，共有 3 對相對的面。')
+      );
+    }
+    return mcQ(
+      GH.lead('展開圖相對的面：') + GH.expr('一個長方體的展開圖中，相對的兩個面形狀怎樣？'),
+      [
+        { value: 'same', label: '完全相同' },
+        { value: 'diff', label: '完全不同' },
+        { value: 'size', label: '一個大、一個小' },
+        { value: 'square', label: '一定是正方形' }
+      ],
+      'same',
+      guide('長方體相對的面，大小和形狀有咩關係？',
+        'mc', 'same',
+        '想一想：長方體相對的面可唔可以唔一樣大？',
+        '長方體相對的兩個面完全相同（大小和形狀都一樣），所以展開圖中有 3 對相同的面。',
+        [
+          { value: 'same', label: '完全相同' },
+          { value: 'diff', label: '完全不同' }
+        ])
+    );
+  }
+
   function generate(diff) {
     if (diff === 'easy') return genEasy();
     if (diff === 'hard') return genHard();
+    if (diff === 'expert') return genExpert();
     return genNormal();
   }
 

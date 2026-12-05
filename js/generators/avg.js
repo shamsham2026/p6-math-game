@@ -8,6 +8,7 @@
 
   var U = global.U;
   var GH = global.GH;
+  var D = global.Diagrams || null;
 
   function r1(x) { return U.roundTo(x, 1); }
 
@@ -61,7 +62,7 @@
       var nums = numsWithMean(3, avg, 3);
       var total = nums.reduce(function (s, x) { return s + x; }, 0);
       return numQ(
-        GH.lead('求平均數：') + GH.expr(nums.join('、') + ' 的平均數是多少？'),
+        (D ? D.barChartSvg(['第1個', '第2個', '第3個'], nums) : '') + GH.lead('求平均數：') + GH.expr(nums.join('、') + ' 的平均數是多少？'),
         avg,
         guide('先求總和：' + nums.join(' + ') + ' = ?',
           'fill', total,
@@ -107,13 +108,13 @@
     }
 
     if (kind === 1) {
-      // 求平均數（4-5 個數）
-      var n = U.pick([4, 5]);
+      // 求平均數（4-6 個數）
+      var n = U.pick([4, 5, 6]);
       var avg = U.randInt(10, 40);
       var nums = numsWithMean(n, avg, 6);
       var total = nums.reduce(function (s, x) { return s + x; }, 0);
       return numQ(
-        GH.lead('求平均數：') + GH.expr(nums.join('、') + ' 的平均數是多少？'),
+        (D ? D.barChartSvg(['第1個', '第2個', '第3個'], nums) : '') + GH.lead('求平均數：') + GH.expr(nums.join('、') + ' 的平均數是多少？'),
         avg,
         guide('先求總和：' + nums.join(' + ') + ' = ?',
           'fill', total,
@@ -156,14 +157,54 @@
 
   // ---------- 挑戰 ----------
   function genHard() {
-    var kind = U.randInt(1, 3);
+    var kind = U.randInt(1, 4);
+
+    if (kind === 4) {
+      // 增減兩數後的平均數
+      if (U.randInt(0, 1) === 0) {
+        // 加入兩個數
+        var nA = U.pick([3, 4]);
+        var avgA = U.randInt(10, 30);
+        var baseA = avgA * nA;
+        var modA = nA + 2;
+        var addA1 = U.randInt(5, 50);
+        var addA2 = ((modA - ((baseA + addA1) % modA)) % modA) + U.randInt(1, 4) * modA;
+        var totalA = baseA + addA1 + addA2;
+        var avgAfterA = totalA / modA;
+        return numQ(
+          GH.word(nA + ' 個數的平均數是 ' + avgA + '，再加入 ' + addA1 + ' 和 ' + addA2 + ' 兩個數，新的平均數是多少？'),
+          avgAfterA,
+          guide('先求原來的總和：' + avgA + ' × ' + nA + ' = ?',
+            'fill', baseA,
+            '對了！加上兩個數再除以 ' + modA + '。',
+            '新總和 = ' + baseA + ' + ' + addA1 + ' + ' + addA2 + ' = ' + totalA + '；新平均數 = ' + totalA + ' ÷ ' + modA + ' = ' + avgAfterA + '。')
+        );
+      }
+      // 取走兩個數
+      var nB = U.pick([5, 6]);
+      var avgB = U.randInt(10, 30);
+      var baseB = avgB * nB;
+      var modB = nB - 2;
+      var remB1 = U.randInt(5, 25);
+      var remB2 = ((baseB - remB1) % modB) + U.randInt(1, 3) * modB;
+      var totalB = baseB - remB1 - remB2;
+      var avgAfterB = totalB / modB;
+      return numQ(
+        GH.word(nB + ' 個數的平均數是 ' + avgB + '，取走其中 ' + remB1 + ' 和 ' + remB2 + ' 兩個數，餘下數的平均數是多少？'),
+        avgAfterB,
+        guide('先求原來的總和：' + avgB + ' × ' + nB + ' = ?',
+          'fill', baseB,
+          '對了！減去兩個數再除以 ' + modB + '。',
+          '餘下總和 = ' + baseB + ' − ' + remB1 + ' − ' + remB2 + ' = ' + totalB + '；餘下平均數 = ' + totalB + ' ÷ ' + modB + ' = ' + avgAfterB + '。')
+      );
+    }
 
     if (kind === 1) {
       // 兩組合併平均數
-      var n1 = U.randInt(2, 5);
-      var a1 = U.randInt(10, 30);
-      var n2 = U.randInt(2, 5);
-      var a2 = U.randInt(10, 30);
+      var n1 = U.randInt(2, 8);
+      var a1 = U.randInt(10, 40);
+      var n2 = U.randInt(2, 8);
+      var a2 = U.randInt(10, 40);
       var total = a1 * n1 + a2 * n2;
       var n = n1 + n2;
       if (total % n !== 0) { a2 = a1; total = a1 * n; }
@@ -212,9 +253,66 @@
     );
   }
 
+  // ---------- 專家 ----------
+  function genExpert() {
+    var kind = U.randInt(1, 3);
+
+    if (kind === 1) {
+      // 加權平均（三組，答案可為一位小數）
+      var g1 = { n: U.randInt(2, 5), a: U.randInt(60, 95) };
+      var g2 = { n: U.randInt(2, 5), a: U.randInt(60, 95) };
+      var g3 = { n: U.randInt(2, 5), a: U.randInt(60, 95) };
+      var tot = g1.n * g1.a + g2.n * g2.a + g3.n * g3.a;
+      var cnt = g1.n + g2.n + g3.n;
+      var avgW = r1(tot / cnt);
+      return decQ(
+        GH.word('甲組 ' + g1.n + ' 人的平均分是 ' + g1.a + ' 分，乙組 ' + g2.n + ' 人的平均分是 ' + g2.a + ' 分，丙組 ' + g3.n + ' 人的平均分是 ' + g3.a + ' 分，三組合共 ' + cnt + ' 人的平均分是多少？（答案取至一位小數）'),
+        avgW,
+        guide('先求三組總分：' + g1.a + ' × ' + g1.n + ' + ' + g2.a + ' × ' + g2.n + ' + ' + g3.a + ' × ' + g3.n + ' = ?',
+          'fill', tot,
+          '對了！再除以總人數 ' + cnt + '。',
+          '總分 = ' + (g1.n * g1.a) + ' + ' + (g2.n * g2.a) + ' + ' + (g3.n * g3.a) + ' = ' + tot + '；平均分 = ' + tot + ' ÷ ' + cnt + ' ≈ ' + avgW + ' 分。')
+      );
+    }
+
+    if (kind === 2) {
+      // 缺失兩數：已知其中三數，求其餘兩數之和
+      var n2 = 5;
+      var avg2 = U.randInt(10, 30);
+      var all2 = numsWithMean(n2, avg2, 5);
+      var known2 = all2.slice(0, 3);
+      var missingSum = all2[3] + all2[4];
+      var total2 = avg2 * n2;
+      return numQ(
+        GH.word(n2 + ' 個數的平均數是 ' + avg2 + '，其中三個數是 ' + known2.join('、') + '，其餘兩個數之和是多少？'),
+        missingSum,
+        guide('五個數的總和是 ' + avg2 + ' × 5 = ?',
+          'fill', total2,
+          '對了！總和減去已知的三個數。',
+          '總和 = ' + avg2 + ' × 5 = ' + total2 + '；其餘兩數之和 = ' + total2 + ' − (' + known2.join(' + ') + ') = ' + missingSum + '。')
+      );
+    }
+
+    // 增減後平均數倒推：加入一數後平均數改變，求加入的數
+    var n3 = U.pick([3, 4, 5]);
+    var avg3 = U.randInt(10, 30);
+    var up3 = U.pick([2, 3, 4, 5]);
+    var newAvg3 = avg3 + up3;
+    var added3 = newAvg3 * (n3 + 1) - avg3 * n3;
+    return numQ(
+      GH.word(n3 + ' 個數的平均數是 ' + avg3 + '，加入一個數後，平均數變為 ' + newAvg3 + '，加入的數是多少？'),
+      added3,
+      guide('先求新總和：' + newAvg3 + ' × ' + (n3 + 1) + ' = ?',
+        'fill', newAvg3 * (n3 + 1),
+        '對了！新總和減去原來總和。',
+        '新總和 = ' + newAvg3 + ' × ' + (n3 + 1) + ' = ' + (newAvg3 * (n3 + 1)) + '；加入的數 = ' + (newAvg3 * (n3 + 1)) + ' − ' + (avg3 * n3) + ' = ' + added3 + '。')
+    );
+  }
+
   function generate(diff) {
     if (diff === 'easy') return genEasy();
     if (diff === 'hard') return genHard();
+    if (diff === 'expert') return genExpert();
     return genNormal();
   }
 
