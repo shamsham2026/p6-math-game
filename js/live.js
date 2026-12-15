@@ -574,7 +574,7 @@
     fracParts: fracParts,
     NTFY_BASE: 'https://ntfy.sh',
     createNtfyBus: (typeof global.createNtfyBus === 'function' ? global.createNtfyBus : null),
-    CF_BASE: 'https://arena-relay.junesham.workers.dev',
+    CF_BASE: 'https://arena-relay.mysham.workers.dev',
     createCfBus: (typeof global.createCfBus === 'function' ? global.createCfBus : null),
     createBus: createBus,
     createDefaultBus: createDefaultBus,
