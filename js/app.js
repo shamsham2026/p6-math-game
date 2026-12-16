@@ -1303,6 +1303,15 @@
     var hero = $('#end-body');
     hero.innerHTML = renderSummary(s, sum, beforePct, afterPct);
 
+    var followBtn = $('#btn-followup');
+    if (followBtn) {
+      var ana = (typeof Analysis !== 'undefined' && s.mode !== 'versus') ? Analysis.analyse(s.topic, s.events || [], sum.reviews || []) : null;
+      if (ana && ana.weak.length) {
+        followBtn.hidden = false;
+        followBtn.textContent = '跟進練習 (' + ana.followCount + ' 題新題)';
+        state.followCount = ana.followCount;
+      } else followBtn.hidden = true;
+    }
     var retryBtn = $('#btn-retry-mistakes');
     if (retryBtn) {
       if (state.lastMissedQuestions.length > 0) {
@@ -1391,6 +1400,7 @@
       html += '<div class="end-hero"><div class="big-score">' + sum.players[0].score + '</div><p>得分</p></div>';
       html += statCards(sum.players[0]) + speedVerdict(sum.players[0], Game.targetSeconds(s.topic, s.difficulty));
     }
+    if (typeof Analysis !== 'undefined' && s.mode !== 'versus') html += Analysis.renderCard(s.topic, s.events || [], sum.reviews || []);
     html += '<h2 class="section-title">再睇一眼</h2>' + reviewList(sum.reviews, s.mode === 'versus' ? [sum.players[0].name, sum.players[1].name] : null);
     return html;
   }
@@ -1450,6 +1460,22 @@
       SFX.click();
       openBrief();
     });
+    var followBtn = $('#btn-followup');
+    if (followBtn) {
+      followBtn.addEventListener('click', function () {
+        SFX.click();
+        var n = state.followCount || 4;
+        var diffs = ['easy', 'normal', 'hard', 'expert'];
+        var cur = Math.max(0, diffs.indexOf(state.difficulty));
+        var lower = diffs[Math.max(0, cur - 1)];
+        var qs = [];
+        try {
+          qs = Topics.generateRound(state.topic, Math.min(2, n), lower)
+            .concat(Topics.generateRound(state.topic, Math.max(0, n - 2), state.difficulty));
+        } catch (e) { qs = []; }
+        if (qs.length) startGame(qs);
+      });
+    }
     var retryBtn = $('#btn-retry-mistakes');
     if (retryBtn) {
       retryBtn.addEventListener('click', function () {

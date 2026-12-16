@@ -206,6 +206,7 @@
       fast: pace === 'fast',
       ms: ms,
       pairs: tablePairs(q),
+      question: q,
       playerIndex: session.players.indexOf(player)
     });
     if (ok) {
