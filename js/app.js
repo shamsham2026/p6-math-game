@@ -1308,8 +1308,9 @@
       var ana = (typeof Analysis !== 'undefined' && s.mode !== 'versus') ? Analysis.analyse(s.topic, s.events || [], sum.reviews || []) : null;
       if (ana && ana.weak.length) {
         followBtn.hidden = false;
-        followBtn.textContent = '跟進練習 (' + ana.followCount + ' 題新題)';
+        followBtn.textContent = '跟進練習：' + ana.weakConcept.name + ' (' + ana.followCount + ' 題新題)';
         state.followCount = ana.followCount;
+        state.followConcept = ana.weakConcept.id;
       } else followBtn.hidden = true;
     }
     var retryBtn = $('#btn-retry-mistakes');
@@ -1470,8 +1471,9 @@
         var lower = diffs[Math.max(0, cur - 1)];
         var qs = [];
         try {
-          qs = Topics.generateRound(state.topic, Math.min(2, n), lower)
-            .concat(Topics.generateRound(state.topic, Math.max(0, n - 2), state.difficulty));
+          // 只練分析卡弱觀念嘅新題，唔重用剛答錯嘅原題
+          qs = Analysis.generateFollowUp(state.topic, state.followConcept, n,
+            [lower, state.difficulty], state.lastMissedQuestions || []);
         } catch (e) { qs = []; }
         if (qs.length) startGame(qs);
       });

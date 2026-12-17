@@ -1,5 +1,6 @@
 /* 玩完分析＋跟進（試點：小數四則／分數四則／百分數）
-   觀念由題目＋引導文字關鍵字推斷；只存本機，唔上載、唔收姓名。 */
+   每題由出題器標記觀念（q.concept）；跟進題只抽分析卡弱觀念嘅新題，唔重用錯題。
+   只存本機，唔上載、唔收姓名。 */
 (function (global) {
   'use strict';
   var CONCEPTS = {
@@ -15,7 +16,9 @@
       { id: 'frac-common', name: '通分母加減', tip: '異分母先通分母先加減。', kw: ['通分', '公分母'] },
       { id: 'frac-simplify', name: '約簡最簡分數', tip: '分子分母同除最大公因數。', kw: ['最簡', '約簡', '最大公因數'] },
       { id: 'frac-muldiv', name: '分數乘除', tip: '乘法分子乘分子；除法乘倒數。', kw: ['倒數', '×', '÷'] },
-      { id: 'frac-part', name: '分數求量（應用題）', tip: '先求一份係幾多，再乘份數。', kw: ['送咗', '餘下', '佔'] }
+      { id: 'frac-part', name: '分數求量（應用題）', tip: '先求一份係幾多，再乘份數。', kw: ['送咗', '餘下', '佔'] },
+      { id: 'frac-compare', name: '分數大小比較', tip: '化成同分母或小數再比較。', kw: ['邊個分數最大'] },
+      { id: 'frac-conv', name: '分數小數百分數互化', tip: '分母化成100即百分數，分子除分母即小數。', kw: ['等於百分之幾', '等於邊個小數'] }
     ],
     pct: [
       { id: 'pct-conv', name: '百分數小數分數互化', tip: '百分數即分母100，化小數除100。', kw: ['等於邊個', '百分之幾', '分母係 100'] },
@@ -28,6 +31,11 @@
   function strip(html) { return String(html || '').replace(/<[^>]+>/g, ' '); }
   function conceptOf(q) {
     if (!q || !CONCEPTS[q.topic]) return null;
+    if (q.concept) {
+      for (var i = 0; i < CONCEPTS[q.topic].length; i++) {
+        if (CONCEPTS[q.topic][i].id === q.concept) return CONCEPTS[q.topic][i];
+      }
+    }
     var text = strip(q.promptHtml) + ' ' + strip(q.guide && q.guide.explainHtml) + ' ' + strip(q.guide && q.guide.stepPromptHtml);
     var best = null, bestScore = 0;
     CONCEPTS[q.topic].forEach(function (c) {
@@ -63,7 +71,34 @@
       .sort(function (a, b) { return b.total - a.total; });
     var wrongTotal = weak.reduce(function (n, s) { return n + s.wrong; }, 0);
     return { weak: weak, strong: strong, wrongTotal: wrongTotal,
+      weakConcept: weak.length ? weak[0].concept : null,
       followCount: Math.min(8, Math.max(4, wrongTotal * 2)) };
+  }
+  // 跟進題：只抽弱觀念嘅新題（4-8題），唔重用錯題、唔混其他觀念。
+  function generateFollowUp(topic, conceptId, count, diffs, excludeQuestions) {
+    count = Math.min(8, Math.max(4, count || 4));
+    diffs = (diffs && diffs.length) ? diffs : ['normal'];
+    var seen = {};
+    (excludeQuestions || []).forEach(function (q) {
+      if (q && global.Topics) seen[global.Topics.questionKey(q)] = true;
+    });
+    var list = [], guard = 0;
+    // 先用相鄰難度；某觀念只喺其他難度出現時，擴到全部難度，保證夠題又唔混觀念
+    var allDiffs = diffs.concat(['easy', 'normal', 'hard', 'expert']
+      .filter(function (d) { return diffs.indexOf(d) < 0; }));
+    while (list.length < count && guard < 8000) {
+      guard++;
+      var pool = guard <= 2000 ? diffs : allDiffs;
+      var diff = pool[guard % pool.length];
+      var q;
+      try { q = global.Topics.generateOne(topic, diff); } catch (e) { continue; }
+      if (!q || q.concept !== conceptId) continue;
+      var k = global.Topics.questionKey(q);
+      if (seen[k]) continue;
+      seen[k] = true;
+      list.push(q);
+    }
+    return list;
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function renderCard(topic, events, reviews) {
@@ -88,5 +123,5 @@
     html += '</div>';
     return html;
   }
-  global.Analysis = { CONCEPTS: CONCEPTS, conceptOf: conceptOf, analyse: analyse, renderCard: renderCard };
-})(window);
+  global.Analysis = { CONCEPTS: CONCEPTS, conceptOf: conceptOf, analyse: analyse, renderCard: renderCard, generateFollowUp: generateFollowUp };
+})(typeof window !== 'undefined' ? window : globalThis);

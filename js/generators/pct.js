@@ -7,6 +7,7 @@
  */
 (function (global) {
   'use strict';
+  function tag(q, c) { q.concept = c; return q; } // 觀念標記（跟進題篩選用）
 
   var U = global.U;
   var GH = global.GH;
@@ -58,7 +59,7 @@
         : ['5%', '10%', '15%', '20%', '25%', '30%', '35%', '40%', '45%', '50%', '55%', '60%', '65%', '70%', '75%', '80%', '85%', '90%'].filter(function (x) { return x !== c.pct; });
       var choices = [{ value: correct, label: correct }];
       U.shuffle(pool).slice(0, 3).forEach(function (w) { choices.push({ value: w, label: w }); });
-      return GH.choiceQ(
+      return tag(GH.choiceQ(
         'pct',
         GH.lead(askDec ? c.pct + ' 等於邊個小數？' : c.dec + ' 等於百分之幾？'),
         correct,
@@ -73,7 +74,7 @@
               { value: 'ten', label: '10' }
             ])
         }
-      );
+      ), 'pct-conv');
     }
 
     if (kind === 2) {
@@ -94,7 +95,7 @@
       U.shuffle(wrongs).slice(0, 3).forEach(function (w) {
         choices2.push({ value: w[0] + '/' + w[1], labelHtml: Frac.html(w[0], w[1]) });
       });
-      return GH.choiceQ(
+      return tag(GH.choiceQ(
         'pct',
         GH.lead(c2.pct + ' 等於邊個分數？'),
         correct2,
@@ -110,21 +111,21 @@
               { value: 'ten', label: '分母係 10' }
             ])
         }
-      );
+      ), 'pct-conv');
     }
 
     // 求一個數的百分之幾（簡單：25% / 50% / 75% / 10% / 20%）
     var base = U.pick([40, 50, 60, 80, 90, 100, 120, 150, 180, 200, 240, 300]);
     var p = U.pick([10, 15, 20, 25, 30, 40, 50, 60, 75, 80]);
     var ans = base * p / 100;
-    return pctQ(
+    return tag(pctQ(
       (D ? D.barModelSvg([{ label: p + '%', value: p }, { label: (100 - p) + '%', value: 100 - p }]) : '') + GH.lead('計算：' + p + '% 的 ' + base + ' 是幾多？'),
       ans,
       guide('先求 10% 是幾多：' + base + ' 的 10% 是幾多？',
         'fill', base / 10,
         '對了！再乘 ' + (p / 10) + '。',
         p + '% 的 ' + base + ' = ' + base + ' × ' + p + '% = ' + ans + '。')
-    );
+    ), 'pct-of');
   }
 
   // ---------- 普通 ----------
@@ -137,14 +138,14 @@
       var p = U.pick([5, 10, 12, 15, 18, 20, 24, 25, 30, 35, 40, 45, 50, 60, 70, 75, 80, 90, 95]);
       var ans = r1(base * p / 100);
       if (ans !== Math.floor(ans) && String(ans).split('.')[1].length > 1) { p = 25; ans = base / 4; }
-      return pctQ(
+      return tag(pctQ(
         GH.lead('計算：' + p + '% 的 ' + base + ' 是幾多？'),
         ans,
         guide('先將百分數化為小數：' + p + '% = 幾多？',
           'fill', r1(p / 100),
           '對了！再乘 ' + base + '。',
           p + '% 的 ' + base + ' = ' + base + ' × ' + p / 100 + ' = ' + ans + '。')
-      );
+      ), 'pct-of');
     }
 
     if (kind === 2) {
@@ -153,7 +154,7 @@
       var disc = U.pick([9, 8, 7, 6, 5]);
       var sale = price * disc / 10;
       var name = GH.name();
-      return pctQ(
+      return tag(pctQ(
         (D ? D.barModelSvg([{ label: '實付 ' + (disc * 10) + '%', value: disc }, { label: '減了 ' + (100 - disc * 10) + '%', value: 10 - disc }]) : '') + GH.word('一件衫原價 ' + price + ' 元，' + name + '以' + disc + '折買入，實付幾多蚊？'),
         sale,
         {
@@ -162,7 +163,7 @@
             '對了！' + disc + '折 = ' + (disc * 10) + '%。',
             disc + '折 = ' + (disc * 10) + '%，' + price + ' × ' + (disc * 10) + '% = ' + sale + ' 元。')
         }
-      );
+      ), 'pct-discount');
     }
 
     // 求百分率：部分佔全部的百分之幾
@@ -174,7 +175,7 @@
       if (total % 4 === 0) { part = total / 4; pctAns = 25; }
       else { part = total / 2; pctAns = 50; }
     }
-    return pctQ(
+    return tag(pctQ(
       (D ? D.barModelSvg([{ label: '戴眼鏡 ' + part + ' 人', value: part }, { label: '其餘 ' + (total - part) + ' 人', value: total - part }]) : '') + GH.word('班上有 ' + total + ' 人，其中 ' + part + ' 人戴眼鏡，戴眼鏡的人佔全班百分之幾？'),
       pctAns,
       {
@@ -184,7 +185,7 @@
           '對了！再化為百分數。',
           part + ' ÷ ' + total + ' = ' + r1(part / total) + ' = ' + pctAns + '%。')
       }
-    );
+    ), 'pct-rate');
   }
 
   // ---------- 挑戰 ----------
@@ -206,10 +207,10 @@
       var minP = Math.min.apply(null, offers.map(function (o) { return o.price; }));
       var best = offers.filter(function (o) { return o.price === minP; })[0];
       var choices = offers.map(function (o) { return { value: o.shop + ':' + o.disc, label: o.shop + '：' + o.disc + '折，' + o.price + ' 元' }; });
-      return GH.choiceQ('pct',
+      return tag(GH.choiceQ('pct',
         GH.lead('比較折扣：') + GH.word(item[0] + '原價 ' + item[1] + ' 元，以下哪間店買最平？'),
         best.shop + ':' + best.disc, U.shuffle(choices),
-        { guide: guide('折扣愈低，實付愈平：' + best.disc + '折即係原價的百分之幾？', 'fill', best.disc * 10, '對了！', best.shop + best.disc + '折最平，實付 ' + item[1] + ' × ' + (best.disc * 10) + '% = ' + minP + ' 元。') });
+        { guide: guide('折扣愈低，實付愈平：' + best.disc + '折即係原價的百分之幾？', 'fill', best.disc * 10, '對了！', best.shop + best.disc + '折最平，實付 ' + item[1] + ' × ' + (best.disc * 10) + '% = ' + minP + ' 元。') }), 'pct-discount');
     }
 
     if (kind === 1) {
@@ -218,7 +219,7 @@
       var rate = U.pick([1, 2, 3, 4, 5, 6, 8]);
       var years = U.pick([1, 2, 3, 4, 5, 6]);
       var interest = principal * rate / 100 * years;
-      return pctQ(
+      return tag(pctQ(
         GH.word('小明將 ' + principal + ' 元存入銀行，年利率 ' + rate + '%，' + years + ' 年後可得利息幾多蚊？'),
         interest,
         {
@@ -227,7 +228,7 @@
             '對了！再乘 ' + years + ' 年。',
             '一年利息 ' + principal + ' × ' + rate + '% = ' + (principal * rate / 100) + ' 元，' + years + ' 年共 ' + (principal * rate / 100) + ' × ' + years + ' = ' + interest + ' 元。')
         }
-      );
+      ), 'pct-change');
     }
 
     if (kind === 2) {
@@ -235,7 +236,7 @@
       var disc2 = U.pick([9, 8.5, 8, 7.5, 7, 6, 5]);
       var orig = U.pick([150, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 1000]);
       var sale2 = orig * disc2 / 10;
-      return pctQ(
+      return tag(pctQ(
         GH.word('一對鞋以' + disc2 + '折出售，售價 ' + sale2 + ' 元，原價是幾多蚊？'),
         orig,
         {
@@ -244,7 +245,7 @@
             '對了！售價 = 原價 × ' + (disc2 * 10) + '%。',
             '原價 = ' + sale2 + ' ÷ ' + (disc2 * 10) + '% = ' + sale2 + ' ÷ ' + (disc2 / 10) + ' = ' + orig + ' 元。')
         }
-      );
+      ), 'pct-discount');
     }
 
     // 增減百分率
@@ -253,7 +254,7 @@
     var up = U.randInt(0, 1) === 1;
     var now = up ? old * (100 + change) / 100 : old * (100 - change) / 100;
     if (now !== Math.floor(now)) { change = 20; now = up ? old * 1.2 : old * 0.8; }
-    return pctQ(
+    return tag(pctQ(
       GH.word('一間店上月有 ' + old + ' 名顧客，今月' + (up ? '增加' : '減少') + '至 ' + now + ' 名，顧客人數' + (up ? '增加' : '減少') + '了百分之幾？'),
       change,
       {
@@ -263,7 +264,7 @@
           '對了！再除以原來的 ' + old + ' 人。',
           '變化 ' + Math.abs(now - old) + ' 人，' + Math.abs(now - old) + ' ÷ ' + old + ' = ' + (change / 100) + ' = ' + change + '%。')
       }
-    );
+    ), 'pct-change');
   }
 
   // ---------- 專家 ----------
@@ -278,7 +279,7 @@
       if (d2 === d1) d2 = d1 === 9 ? 8 : 9;
       var sale = price * d1 / 10 * d2 / 10;
       var name = GH.name();
-      return pctQ(
+      return tag(pctQ(
         GH.word('一件衫原價 ' + price + ' 元，' + name + '先以' + d1 + '折買入，再享' + d2 + '折優惠，實付幾多蚊？'),
         sale,
         {
@@ -287,7 +288,7 @@
             '對了！再乘 ' + (d2 * 10) + '%。',
             '第一次：' + price + ' × ' + (d1 * 10) + '% = ' + (price * d1 / 10) + ' 元；第二次：' + (price * d1 / 10) + ' × ' + (d2 * 10) + '% = ' + sale + ' 元。')
         }
-      );
+      ), 'pct-discount');
     }
 
     if (kind === 2) {
@@ -297,7 +298,7 @@
       var down = U.pick([10, 20]);
       var marked = r1(cost * (100 + up) / 100);
       var final = r1(marked * (100 - down) / 100);
-      return pctQ(
+      return tag(pctQ(
         GH.word('一件貨成本 ' + cost + ' 元，店主先加價 ' + up + '%，再減價 ' + down + '% 出售，最後售價是幾多蚊？'),
         final,
         {
@@ -306,7 +307,7 @@
             '對了！再減 ' + down + '%。',
             '加價後：' + cost + ' × ' + (100 + up) + '% = ' + marked + ' 元；減價後：' + marked + ' × ' + (100 - down) + '% = ' + final + ' 元。')
         }
-      );
+      ), 'pct-change');
     }
 
     if (kind === 3) {
@@ -314,7 +315,7 @@
       var cost3 = U.pick([100, 200, 250, 400, 500, 800]);
       var prof = U.pick([10, 20, 25, 50]);
       var sell = cost3 * (100 + prof) / 100;
-      return pctQ(
+      return tag(pctQ(
         GH.word('一件貨成本 ' + cost3 + ' 元，售價 ' + sell + ' 元，利潤佔成本的百分之幾？'),
         prof,
         {
@@ -324,7 +325,7 @@
             '對了！再除以成本 ' + cost3 + '。',
             '利潤 = ' + sell + ' − ' + cost3 + ' = ' + (sell - cost3) + ' 元；利潤率 = ' + (sell - cost3) + ' ÷ ' + cost3 + ' = ' + (prof / 100) + ' = ' + prof + '%。')
         }
-      );
+      ), 'pct-rate');
     }
 
     // 跨課題：按比例分配後求百分率
@@ -336,7 +337,7 @@
     var askFirst = U.randInt(0, 1) === 1;
     var share = askFirst ? rr[0] * per : rr[1] * per;
     var pctAns = r1(share / total * 100);
-    return pctQ(
+    return tag(pctQ(
       GH.word('甲和乙按 ' + rr[0] + ' : ' + rr[1] + ' 分 ' + total + ' 元，' + (askFirst ? '甲' : '乙') + '可得的錢佔總數的百分之幾？'),
       pctAns,
       {
@@ -346,7 +347,7 @@
           '對了！' + (askFirst ? '甲' : '乙') + '得 ' + share + ' 元，再求百分率。',
           (askFirst ? '甲' : '乙') + '得 ' + share + ' 元，佔總數 ' + share + ' ÷ ' + total + ' = ' + pctAns + '%。')
       }
-    );
+    ), 'pct-rate');
   }
 
   function generate(diff) {

@@ -7,6 +7,7 @@
  */
 (function (global) {
   'use strict';
+  function tag(q, c) { q.concept = c; return q; } // 觀念標記（跟進題篩選用）
 
   var U = global.U;
   var GH = global.GH;
@@ -97,7 +98,7 @@
         var big = a + b, small = a;
         resN = big - small; op = '－';
         explain = '同分母相減，分母不變，分子相減：' + big + ' － ' + small + ' = ' + resN;
-        return fracFillQ(
+        return tag(fracFillQ(
           GH.lead('計算下列算式：') + GH.expr(fracHtml(big, d) + ' − ' + fracHtml(small, d) + ' = ?'),
           splitFrac(resN, resD),
           guide('同分母的分數相減，分母要變嗎？',
@@ -108,10 +109,10 @@
               { value: 'same', label: '分母不變，只計分子' },
               { value: 'diff', label: '分母都要相減' }
             ])
-        );
+        ), 'frac-same');
       }
       var ans = splitFrac(resN, resD);
-      return fracFillQ(
+      return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr(fracHtml(a, d) + ' ＋ ' + fracHtml(b, d) + ' = ?'),
         ans,
         guide('同分母的分數相加，第一步要算咩？',
@@ -122,7 +123,7 @@
             { value: 'num', label: '分子相加，分母不變' },
             { value: 'both', label: '分子分母都相加' }
           ])
-      );
+      ), 'frac-same');
     }
 
     if (kind === 2) {
@@ -148,7 +149,7 @@
         var key2 = extra.n + '/' + extra.d;
         if (!seen[key2]) { seen[key2] = true; opts.push({ value: key2, labelHtml: Frac.html(extra.n, extra.d) }); }
       }
-      return GH.choiceQ(
+      return tag(GH.choiceQ(
         'frac4',
         GH.lead('下列哪一個是最簡分數，與 ' + fracHtml(p[0], p[1]) + ' 相等？'),
         s.n + '/' + s.d,
@@ -164,7 +165,7 @@
               { value: 'any', label: '任何數都可以' }
             ])
         }
-      );
+      ), 'frac-simplify');
     }
 
     // 分數求量（應用題）
@@ -176,7 +177,7 @@
     var name = GH.name();
     var items = ['粒糖', '個蘋果', '本書', '枝鉛筆', '張貼紙'];
     var item = U.pick(items);
-    return GH.fillQ(
+    return tag(GH.fillQ(
       'frac4',
       (D ? D.barModelSvg([{ label: '送了 ' + part + '/' + d2, value: part }, { label: '餘下 ' + (d2 - part) + '/' + d2, value: d2 - part }]) : '') + GH.word(name + '有 ' + total + ' ' + item + '，送咗 ' + fracHtml(part, d2) + ' 畀朋友，送咗幾多' + item + '？'),
       ans2,
@@ -186,7 +187,7 @@
           '對了！' + fracHtml(1, d2) + ' 是 ' + per + ' ' + item + '。',
           total + ' ÷ ' + d2 + ' = ' + per + '，再算 ' + per + ' × ' + part + ' = ' + ans2 + '。')
       }
-    );
+    ), 'frac-part');
   }
 
   // ---------- 普通 ----------
@@ -211,10 +212,10 @@
       var maxV = Math.max.apply(null, fracs.map(function (f) { return f.val; }));
       var best = fracs.filter(function (f) { return f.val === maxV; })[0];
       var choices = fracs.map(function (f) { return { value: f.n + '/' + f.d, labelHtml: Frac.html(f.n, f.d) }; });
-      return GH.choiceQ('frac4',
+      return tag(GH.choiceQ('frac4',
         GH.lead('比較大小：') + GH.expr('以下哪個分數最大？'),
         best.n + '/' + best.d, U.shuffle(choices),
-        { guide: guide('將分數化成同分母（或化小數）再比較：最大嗰個大約係幾多？', 'fill', Math.round(maxV * 100) / 100, '對了！', '最大的是 ' + Frac.html(best.n, best.d) + '。'), answerHtml: Frac.html(best.n, best.d) });
+        { guide: guide('將分數化成同分母（或化小數）再比較：最大嗰個大約係幾多？', 'fill', Math.round(maxV * 100) / 100, '對了！', '最大的是 ' + Frac.html(best.n, best.d) + '。'), answerHtml: Frac.html(best.n, best.d) }), 'frac-compare');
     }
 
     if (kind === 1) {
@@ -238,7 +239,7 @@
       var ans = splitFrac(resN, lcm);
       var explain = '先通分母：' + fracHtml(f1.n, f1.d) + ' = ' + fracHtml(v1, lcm) + '，' +
         fracHtml(f2.n, f2.d) + ' = ' + fracHtml(v2, lcm) + '，再計分子。';
-      return fracFillQ(
+      return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr(fracHtml(f1.n, f1.d) + ' ' + (op === '＋' ? '＋' : '－') + ' ' + fracHtml(f2.n, f2.d) + ' = ?'),
         ans,
         guide('異分母相加減，第一步要做咩？',
@@ -249,7 +250,7 @@
             { value: 'common', label: '先通分母' },
             { value: 'direct', label: '直接計分子分母' }
           ])
-      );
+      ), 'frac-common');
     }
 
     if (kind === 2) {
@@ -260,14 +261,14 @@
       var nB = U.randInt(1, dB - 1);
       var res = Frac.simplify(nA * nB, dA * dB);
       var ans2 = splitFrac(res.n, res.d);
-      return fracFillQ(
+      return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr(fracHtml(nA, dA) + ' × ' + fracHtml(nB, dB) + ' = ?'),
         ans2,
         guide('分數乘分數，分子乘分子，分母乘分母：分子是幾多？',
           'fill', nA * nB,
           '對了！分子是 ' + (nA * nB) + '，分母是 ' + (dA * dB) + '。',
           fracHtml(nA, dA) + ' × ' + fracHtml(nB, dB) + ' = ' + fracHtml(nA * nB, dA * dB) + '，約簡後是 ' + Frac.html(res.n, res.d) + '。')
-      );
+      ), 'frac-muldiv');
     }
 
     if (kind === 3) {
@@ -288,7 +289,7 @@
       ];
       var st = U.pick(sets);
       var ans3 = splitFrac(st.r[0], st.r[1]);
-      return fracFillQ(
+      return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr(fracHtml(st.a[0], st.a[1]) + ' ÷ ' + fracHtml(st.b[0], st.b[1]) + ' = ?'),
         ans3,
         guide('分數除法要將除數倒轉再相乘：' + fracHtml(st.b[0], st.b[1]) + ' 倒轉後是幾多？',
@@ -299,7 +300,7 @@
             { value: 'inv', label: fracHtml(st.b[1], st.b[0]) },
             { value: 'same', label: fracHtml(st.b[0], st.b[1]) }
           ])
-      );
+      ), 'frac-muldiv');
     }
 
     // 應用題：餘下的分數
@@ -309,7 +310,7 @@
     var used = U.randInt(1, d4 - 1);
     var left = total4 * (d4 - used) / d4;
     var nm = GH.name();
-    return GH.fillQ(
+    return tag(GH.fillQ(
       'frac4',
       (D ? D.barModelSvg([{ label: '用咗 ' + used + '/' + d4, value: used }, { label: '餘下 ' + (d4 - used) + '/' + d4, value: d4 - used }]) : '') + GH.word('一條繩長 ' + total4 + ' 米，' + nm + '用咗 ' + fracHtml(used, d4) + '，仲剩幾多米？'),
       left,
@@ -319,7 +320,7 @@
           '對了！用咗 ' + (total4 * used / d4) + ' 米。',
           '用咗 ' + total4 + ' × ' + fracHtml(used, d4) + ' = ' + (total4 * used / d4) + ' 米，' + total4 + ' − ' + (total4 * used / d4) + ' = ' + left + ' 米。')
       }
-    );
+    ), 'frac-part');
   }
 
   // ---------- 挑戰 ----------
@@ -336,14 +337,14 @@
       var num1 = ww * wd + wn;
       var res5 = Frac.simplify(num1 * nB5, wd * dB5);
       var ans5 = splitFrac(res5.n, res5.d);
-      return fracFillQ(
+      return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr(fracHtml(wn, wd, ww) + ' × ' + fracHtml(nB5, dB5) + ' = ?'),
         ans5,
         guide('帶分數乘法要先化為假分數：' + fracHtml(wn, wd, ww) + ' 化為假分數，分子是幾多？',
           'fill', num1,
           '對了！假分數是 ' + fracHtml(num1, wd) + '，再相乘。',
           fracHtml(wn, wd, ww) + ' × ' + fracHtml(nB5, dB5) + ' = ' + fracHtml(num1, wd) + ' × ' + fracHtml(nB5, dB5) + ' = ' + Frac.html(res5.n, res5.d) + '。')
-      );
+      ), 'frac-muldiv');
     }
 
     if (kind === 1) {
@@ -364,7 +365,7 @@
         resN = v1 - v2; op = '－';
       }
       var ans = splitFrac(resN, lcm);
-      return fracFillQ(
+      return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr(fracHtml(n1, d1, w1) + ' ' + (op === '＋' ? '＋' : '－') + ' ' + fracHtml(n2, d2, w2) + ' = ?'),
         ans,
         guide('帶分數相加減，第一步要做咩？',
@@ -375,7 +376,7 @@
             { value: 'common', label: '化為假分數再通分母' },
             { value: 'direct', label: '整數同分數分開計' }
           ])
-      );
+      ), 'frac-common');
     }
 
     if (kind === 2) {
@@ -386,14 +387,14 @@
       var nB = U.randInt(2, dB - 1);
       var res = Frac.simplify(nA * nB, dA * dB);
       var ans2 = splitFrac(res.n, res.d);
-      return fracFillQ(
+      return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr(fracHtml(nA, dA) + ' × ' + fracHtml(nB, dB) + ' = ?'),
         ans2,
         guide('分子乘分子是幾多？',
           'fill', nA * nB,
           '對了！分子是 ' + (nA * nB) + '，分母是 ' + (dA * dB) + '。',
           fracHtml(nA, dA) + ' × ' + fracHtml(nB, dB) + ' = ' + fracHtml(nA * nB, dA * dB) + '，約簡後是 ' + Frac.html(res.n, res.d) + '。')
-      );
+      ), 'frac-muldiv');
     }
 
     if (kind === 3) {
@@ -411,7 +412,7 @@
       var second = U.randInt(1, dB3 - 1);
       var read2 = rest * second / dB3;
       var totalRead = read1 + read2;
-      return GH.fillQ(
+      return tag(GH.fillQ(
         'frac4',
         GH.word('一本書有 ' + pages + ' 頁，小明第一日睇咗 ' + fracHtml(first, dA3) + '，第二日再睇剩低嘅 ' + fracHtml(second, dB3) + '，兩日合共睇咗幾多頁？'),
         totalRead,
@@ -421,7 +422,7 @@
             '對了！第一日睇咗 ' + read1 + ' 頁。',
             '第一日：' + pages + ' × ' + fracHtml(first, dA3) + ' = ' + read1 + ' 頁；剩低 ' + rest + ' 頁，第二日：' + rest + ' × ' + fracHtml(second, dB3) + ' = ' + read2 + ' 頁；合共 ' + read1 + ' ＋ ' + read2 + ' = ' + totalRead + ' 頁。')
         }
-      );
+      ), 'frac-part');
     }
 
     // 分數、小數、百分數互換（選擇題）
@@ -444,7 +445,7 @@
     var wrongs = U.shuffle(wrongPool).slice(0, 3);
     var choices = [{ value: correct, label: correct }];
     wrongs.forEach(function (w) { choices.push({ value: w, label: w }); });
-    return GH.choiceQ(
+    return tag(GH.choiceQ(
       'frac4',
       GH.lead(fracHtml(c.f[0], c.f[1]) + ' 等於' + (askPct ? '百分之幾' : '邊個小數') + '？'),
       correct,
@@ -459,7 +460,7 @@
             { value: 'ten', label: '10' }
           ])
       }
-    );
+    ), 'frac-conv');
   }
 
   // ---------- 專家 ----------
@@ -477,14 +478,14 @@
       var d3 = U.pick([2, 3, 4]);
       var n3 = U.randInt(1, d3 - 1);
       var ans = splitFrac(v * d3 - n3, d3);
-      return fracFillQ(
+      return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr('(' + fracHtml(n1, d1) + ' ＋ ' + fracHtml(n2, d2) + ') × ' + lcm + ' − ' + fracHtml(n3, d3) + ' = ?'),
         ans,
         guide('括號先算：' + fracHtml(n1, d1) + ' ＋ ' + fracHtml(n2, d2) + ' 通分母後，分子之和是幾多？',
           'fill', v,
           '對了！括號內是 ' + fracHtml(v, lcm) + '。',
           '(' + fracHtml(n1, d1) + ' ＋ ' + fracHtml(n2, d2) + ') × ' + lcm + ' = ' + v + '；' + v + ' − ' + fracHtml(n3, d3) + ' = ' + Frac.html(ans.n, ans.d, { whole: ans.whole || undefined }) + '。')
-      );
+      ), 'frac-common');
     }
 
     if (kind === 2) {
@@ -500,14 +501,14 @@
       if (isMul) res = Frac.simplify(num1 * nB, wd * dB);
       else res = Frac.simplify(num1 * dB, wd * nB);
       var ans2 = splitFrac(res.n, res.d);
-      return fracFillQ(
+      return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr(fracHtml(wn, wd, ww) + ' ' + (isMul ? '×' : '÷') + ' ' + fracHtml(nB, dB) + ' = ?'),
         ans2,
         guide('帶分數乘除要先化為假分數：' + fracHtml(wn, wd, ww) + ' 化為假分數，分子是幾多？',
           'fill', num1,
           '對了！假分數是 ' + fracHtml(num1, wd) + '。',
           fracHtml(wn, wd, ww) + ' ' + (isMul ? '×' : '÷') + ' ' + fracHtml(nB, dB) + ' = ' + Frac.html(res.n, res.d) + '。')
-      );
+      ), 'frac-muldiv');
     }
 
     // 複雜兩步應用：先用去幾分之幾，再用去餘下的幾分之幾
@@ -520,7 +521,7 @@
     var rem1 = total * (f1[1] - f1[0]) / f1[1];
     var used2 = rem1 * f2[0] / f2[1];
     var left = rem1 - used2;
-    return GH.fillQ(
+    return tag(GH.fillQ(
       'frac4',
       GH.word('一條繩長 ' + total + ' 米，小明先用去 ' + fracHtml(f1[0], f1[1]) + '，再用去餘下的 ' + fracHtml(f2[0], f2[1]) + '，仲剩幾多米？'),
       left,
@@ -530,7 +531,7 @@
           '對了！剩 ' + rem1 + ' 米。',
           '第一次用去後剩 ' + total + ' × ' + fracHtml(f1[1] - f1[0], f1[1]) + ' = ' + rem1 + ' 米；第二次用去 ' + rem1 + ' × ' + fracHtml(f2[0], f2[1]) + ' = ' + used2 + ' 米；仲剩 ' + rem1 + ' − ' + used2 + ' = ' + left + ' 米。')
       }
-    );
+    ), 'frac-part');
   }
 
   function generate(diff) {
