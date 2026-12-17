@@ -1,0 +1,45 @@
+/* 溫習日兩隊對戰：課室投影、一部機兩隊搶答 */
+.team-setup-note{font-weight:700;color:#92400e}
+.team-names{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:.75rem 0}
+.team-name-field{display:grid;gap:.35rem;font-weight:800}
+.team-name-field input{width:100%;box-sizing:border-box;padding:.8rem;border:3px solid #f59e0b;border-radius:14px;font-size:1.1rem;font-weight:800}
+.team-name-field.red input{border-color:#ef4444;background:#fef2f2}
+.team-name-field.blue input{border-color:#2563eb;background:#eff6ff}
+.team-board{display:grid;grid-template-columns:1fr auto 1fr;gap:.75rem;align-items:stretch;margin-bottom:.75rem}
+.team-score{border-radius:20px;padding:.8rem;text-align:center;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.team-score.red{background:linear-gradient(135deg,#ef4444,#f97316)}
+.team-score.blue{background:linear-gradient(135deg,#2563eb,#06b6d4)}
+.team-score .tname{font-size:1.25rem;font-weight:900;overflow-wrap:anywhere}
+.team-score .tscore{font-size:2.6rem;line-height:1;font-weight:1000}
+.team-score .tstreak{font-weight:800;min-height:1.4em}
+.team-vs{display:grid;place-items:center;font-size:1.6rem;font-weight:1000;color:#92400e}
+.team-meta{display:flex;justify-content:space-between;gap:1rem;font-weight:900;font-size:1.1rem;margin:.5rem 0}
+.team-timer{height:22px;background:#e5e7eb;border-radius:999px;overflow:hidden;border:2px solid #111827}
+.team-timer-fill{height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#facc15,#f97316);transition:width .2s linear}
+.team-timer.urgent .team-timer-fill{background:#ef4444}
+.team-question{font-size:clamp(1.35rem,4vw,2.2rem);font-weight:800;text-align:center;padding:1rem .5rem;overflow-wrap:anywhere}
+.team-answers{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.team-side{border-radius:20px;padding:.8rem}
+.team-side.red{background:#fee2e2;border:3px solid #ef4444}
+.team-side.blue{background:#dbeafe;border:3px solid #2563eb}
+.team-side h3{text-align:center;margin:.1rem 0 .7rem;font-size:1.3rem}
+.team-side.locked{opacity:.45;filter:grayscale(.5)}
+.team-choices{display:grid;gap:.6rem}
+.team-choice{min-height:58px;border:3px solid #111827;border-radius:16px;background:#fff;font-size:1.25rem;font-weight:900;cursor:pointer;padding:.6rem;overflow-wrap:anywhere}
+.team-choice:active{transform:scale(.98)}
+.team-choice.correct{background:#22c55e;color:#fff}
+.team-choice.wrong{background:#ef4444;color:#fff}
+.team-choice:disabled{cursor:default}
+.team-feedback{text-align:center;font-size:1.35rem;font-weight:1000;min-height:1.6em;margin:.8rem 0}
+.team-reveal{background:#fef9c3;border:3px dashed #eab308;border-radius:18px;padding:1rem;text-align:center;font-size:1.4rem;font-weight:900}
+.team-actions{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+.team-end{text-align:center;position:relative;overflow:hidden;padding:1rem}
+.team-trophy{font-size:5rem;animation:team-bounce .7s ease-in-out infinite alternate}
+@keyframes team-bounce{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-14px) rotate(3deg)}}
+.team-winner{font-size:clamp(2rem,7vw,3.6rem);font-weight:1000;color:#b45309}
+.team-final{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+.confetti{position:absolute;top:-16px;width:10px;height:16px;opacity:.95;animation:confetti-fall linear forwards;pointer-events:none}
+@keyframes confetti-fall{to{transform:translateY(560px) rotate(720deg);opacity:.2}}
+.team-review{text-align:left;margin-top:1rem}
+.team-review li{margin:.45rem 0}
+@media(max-width:700px){.team-answers{grid-template-columns:1fr}.team-names{grid-template-columns:1fr}.team-score .tscore{font-size:2rem}.team-board{gap:.4rem}}

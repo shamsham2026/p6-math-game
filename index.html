@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/enhancements.css" />
   <link rel="stylesheet" href="css/battle3d.css?v=1" />
+  <link rel="stylesheet" href="css/team.css?v=1" />
 </head>
 <body class="ipad-ready">
   <div class="app">
@@ -59,6 +60,7 @@
               <button type="button" class="chip selected" data-mode="solo">單人練習</button>
               <button type="button" class="chip" data-mode="versus">雙人對賽</button>
               <button type="button" class="chip" data-mode="ai">🤖 對戰 AI</button>
+              <button type="button" class="chip" data-mode="team">🔴🔵 溫習兩隊對戰</button>
             </div>
           </div>
 
@@ -86,6 +88,21 @@
             <button type="button" class="chip" data-btime="180">3 分鐘</button>
           </div>
           <p class="b3d-time-note">限時內同一題搶答：答啱先得分，連擊有加分；時間到就結算。</p>
+        </div>
+
+        <div class="card" id="team-setup" hidden>
+          <h2 class="section-title">🔴🔵 溫習日兩隊對戰</h2>
+          <p class="team-setup-note">一部機投影，兩隊商量搶答；答錯鎖隊，揭答案先下一題，完場有慶祝！</p>
+          <div class="team-names">
+            <label class="team-name-field red">🔴 紅隊名<input id="team-name-red" value="紅隊" maxlength="12" /></label>
+            <label class="team-name-field blue">🔵 藍隊名<input id="team-name-blue" value="藍隊" maxlength="12" /></label>
+          </div>
+          <p class="b3d-pick-label">每題計時（共 10 題）</p>
+          <div class="chip-group" role="group" aria-label="每題計時">
+            <button type="button" class="chip" data-team-seconds="20">20 秒</button>
+            <button type="button" class="chip selected" data-team-seconds="30">30 秒</button>
+            <button type="button" class="chip" data-team-seconds="45">45 秒</button>
+          </div>
         </div>
 
         <div class="row actions">
@@ -239,6 +256,47 @@
           <button type="button" class="btn btn-good" id="btn-retry-mistakes" hidden>只練錯題</button>
           <button type="button" class="btn btn-ghost" id="btn-home">返回主頁</button>
         </div>
+      </div>
+    </section>
+
+    <section id="screen-team" class="screen" aria-label="溫習兩隊對戰">
+      <header class="header">
+        <div class="logo"><div class="logo-badge" aria-hidden="true">戰</div>
+          <div><h1 style="font-size:1.1rem">溫習日兩隊對戰</h1><p id="team-topic">兩隊搶答</p></div>
+        </div>
+        <button type="button" class="icon-btn" id="btn-team-quit">退出</button>
+      </header>
+      <div class="card" id="team-play">
+        <div class="team-board">
+          <div class="team-score red"><div class="tname" id="team-score-name-0">🔴 紅隊</div><div class="tscore" id="team-score-0">0</div><div class="tstreak" id="team-streak-0"></div></div>
+          <div class="team-vs">VS</div>
+          <div class="team-score blue"><div class="tname" id="team-score-name-1">🔵 藍隊</div><div class="tscore" id="team-score-1">0</div><div class="tstreak" id="team-streak-1"></div></div>
+        </div>
+        <div class="team-meta"><span id="team-qnum">第 1 / 10 題</span><span>⏱️ <span id="team-time">30 秒</span></span></div>
+        <div class="team-timer" id="team-timer"><div class="team-timer-fill" id="team-timer-fill"></div></div>
+        <div class="team-question" id="team-question"></div>
+        <div class="team-answers">
+          <div class="team-side red" id="team-side-0"><h3 id="team-side-name-0">紅隊搶答區</h3><div class="team-choices" id="team-choices-0"></div></div>
+          <div class="team-side blue" id="team-side-1"><h3 id="team-side-name-1">藍隊搶答區</h3><div class="team-choices" id="team-choices-1"></div></div>
+        </div>
+        <div class="team-feedback" id="team-feedback" role="status" aria-live="polite"></div>
+        <div class="team-reveal" id="team-reveal-box" hidden></div>
+        <div class="team-actions">
+          <button type="button" class="btn btn-ghost" id="btn-team-reveal">👀 揭答案</button>
+          <button type="button" class="btn btn-primary" id="btn-team-next" hidden>下一題 ▶</button>
+        </div>
+      </div>
+      <div class="card team-end" id="team-end" hidden>
+        <div class="team-trophy">🏆</div>
+        <div class="team-winner" id="team-winner">完場！</div>
+        <p>🎉 兩隊都完成溫習，畀啲掌聲！👏👏👏</p>
+        <div class="team-final" id="team-final"></div>
+        <div class="team-actions">
+          <button type="button" class="btn btn-primary" id="btn-team-rematch">再戰一場</button>
+          <button type="button" class="btn btn-ghost" id="btn-team-home">返回主頁</button>
+        </div>
+        <h2 class="section-title team-review">答案回顧</h2>
+        <ol class="team-review" id="team-review"></ol>
       </div>
     </section>
 
@@ -407,5 +465,6 @@
   <script src="js/battle3d.js?v=1"></script>
   <script src="js/live.js?v=4"></script>
   <script src="js/app.js?v=5"></script>
+  <script src="js/team.js?v=1"></script>
 </body>
 </html>
