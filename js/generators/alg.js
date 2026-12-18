@@ -208,7 +208,7 @@
     var kind = U.randInt(1, 4);
 
     if (kind === 4) {
-      // Pre-S1 驗算題：邊個方程的解係 x = x0？
+      // Pre-S1 驗算題：哪一個方程的解是 x = x0？
       var x0 = U.pick([3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
       function eqWithSolution(sol) {
         var a = U.pick([2, 3, 4]), b = U.randInt(2, 9);
@@ -234,10 +234,10 @@
         GH.lead('驗算：') + GH.expr('以下哪個方程的解是 x = ' + x0 + '？'),
         U.shuffle(choices),
         correct.text,
-        guide('將 x = ' + x0 + ' 代入試下：正確嗰個方程，左邊係幾多？',
+        guide('將 x = ' + x0 + ' 代入試一試：正確那一個方程，左邊是多少？',
           'fill', correct.c,
           '對了！',
-          correct.text + '：將 x = ' + x0 + ' 代入，左邊 = ' + correct.a + ' × ' + x0 + ' ＋ ' + correct.b + ' = ' + correct.c + '，等於右邊，所以解係 x = ' + x0 + '。')
+          correct.text + '：將 x = ' + x0 + ' 代入，左邊 = ' + correct.a + ' × ' + x0 + ' ＋ ' + correct.b + ' = ' + correct.c + '，等於右邊，所以解是 x = ' + x0 + '。')
       );
     }
 
@@ -339,7 +339,7 @@
     var app = U.pick(['remain', 'double', 'perim', 'total']);
     if (app === 'remain') {
       return mcQ(
-        GH.word('一本書有 p 頁，小明已睇 x 頁，仲剩幾多頁？（用代數式表示）'),
+        GH.word('一本書有 p 頁，小明已看 x 頁，還剩多少頁？（用代數式表示）'),
         [
           { value: 'p-x', label: 'p − x 頁' },
           { value: 'x-p', label: 'x − p 頁' },
@@ -347,13 +347,13 @@
           { value: 'px', label: 'px 頁' }
         ],
         'p-x',
-        guide('剩低 = 總數 − 已睇：p − x 係邊個？', 'mc', 'p-x', '對了！', '剩低的頁數 = 總頁數 − 已睇頁數 = p − x 頁。',
+        guide('剩低 = 總數 − 已看：p − x 是哪一個？', 'mc', 'p-x', '對了！', '剩低的頁數 = 總頁數 − 已看頁數 = p − x 頁。',
           [{ value: 'p-x', label: 'p − x' }, { value: 'x-p', label: 'x − p' }])
       );
     }
     if (app === 'double') {
       return mcQ(
-        GH.word('甲有 x 元，乙的錢是甲的 2 倍再加 5 元，乙有幾多蚊？（用代數式表示）'),
+        GH.word('甲有 x 元，乙的錢是甲的 2 倍再加 5 元，乙有多少元？（用代數式表示）'),
         [
           { value: '2x+5', label: '2x + 5 元' },
           { value: '2x-5', label: '2x − 5 元' },
@@ -361,7 +361,7 @@
           { value: '5x+2', label: '5x + 2 元' }
         ],
         '2x+5',
-        guide('「2 倍再加 5」即是先乘 2 再加 5：邊個代數式？', 'mc', '2x+5', '對了！', '乙的錢 = 2 × x + 5 = 2x + 5 元。',
+        guide('「2 倍再加 5」即是先乘 2 再加 5：哪一個代數式？', 'mc', '2x+5', '對了！', '乙的錢 = 2 × x + 5 = 2x + 5 元。',
           [{ value: '2x+5', label: '2x + 5' }, { value: '2x-5', label: '2x − 5' }])
       );
     }
@@ -375,7 +375,7 @@
           { value: '2ab', label: '2ab 厘米' }
         ],
         '2a+2b',
-        guide('長方形周界 = (長 + 闊) × 2：邊個代數式？', 'mc', '2a+2b', '對了！', '周界 = 2 × (a + b) = 2a + 2b 厘米。',
+        guide('長方形周界 = (長 + 闊) × 2：哪一個代數式？', 'mc', '2a+2b', '對了！', '周界 = 2 × (a + b) = 2a + 2b 厘米。',
           [{ value: '2a+2b', label: '2a + 2b' }, { value: 'a+b', label: 'a + b' }])
       );
     }

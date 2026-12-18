@@ -13,8 +13,8 @@
   var GH = global.GH;
   var D = global.Diagrams || null;
 
-  // 題目用圖（未載入時退回純文字）；由數目倒轉認圖形嗰題唔畫圖，
-  // 畫咗就等於直接話埋答案。
+  // 題目用圖（未載入時退回純文字）；由數目倒轉認圖形那題不畫圖，
+  // 畫了就等於直接話埋答案。
   function S(name, opts) { return D ? D.solidSvg(name, opts || {}) : ''; }
 
   var CN_NUM = ['', '', '', '三', '四', '五', '六'];
@@ -102,12 +102,12 @@
         S(d[0]) + GH.lead('辨認立體圖形：') + GH.expr('一個立體圖形' + d[1] + '，它是甚麼？'),
         nameChoices(d[0], ALL_NAMES),
         d[0],
-        guide('辨認立體圖形，要先睇甚麼？',
+        guide('辨認立體圖形，要先看甚麼？',
           'mc', 'face',
           '想一想面的形狀。',
           d[2],
           [
-            { value: 'face', label: '睇面的形狀' },
+            { value: 'face', label: '看面的形狀' },
             { value: 'count', label: '只數面數' }
           ])
       );
@@ -120,7 +120,7 @@
       return numQ(
         S(s.name) + GH.lead('立體圖形的面：') + GH.expr(s.name + '有幾個面？'),
         s.faces,
-        guide(s.name + '的面全部數一數：有幾多個？',
+        guide(s.name + '的面全部數一數：有多少個？',
           'fill', s.faces,
           '對了！',
           summary)
@@ -269,7 +269,7 @@
       return numQ(
         S(solidName) + GH.lead('由稜數倒推：') + GH.expr('一個' + (isPyr ? '角錐' : '角柱') + '有 ' + edges + ' 條稜，它的底是幾邊形？（填數字）'),
         n,
-        guide(isPyr ? '角錐的稜數 = 底邊數 × 2：' + edges + ' ÷ 2 是幾多？' : '角柱的稜數 = 底邊數 × 3：' + edges + ' ÷ 3 是幾多？',
+        guide(isPyr ? '角錐的稜數 = 底邊數 × 2：' + edges + ' ÷ 2 是多少？' : '角柱的稜數 = 底邊數 × 3：' + edges + ' ÷ 3 是多少？',
           'fill', n,
           '對了！',
           (isPyr ? '角錐的稜數 = 底邊數 × 2，所以底邊數 = ' + edges + ' ÷ 2 = ' + n + '，是' + solidName + '。' : '角柱的稜數 = 底邊數 × 3，所以底邊數 = ' + edges + ' ÷ 3 = ' + n + '，是' + solidName + '。'))
@@ -288,7 +288,7 @@
         GH.lead('由數目認立體圖形：') + GH.expr('一個立體圖形有 ' + s.faces + ' 個面、' + s.edges + ' 條稜、' + s.vertices + ' 個頂點，它是甚麼？'),
         nameChoices(s.name, [s.name].concat(others)),
         s.name,
-        guide('角柱的面數 = 底邊數 + 2，角錐的面數 = 底邊數 + 1：這個圖形的底有幾多條邊？',
+        guide('角柱的面數 = 底邊數 + 2，角錐的面數 = 底邊數 + 1：這個圖形的底有多少條邊？',
           'fill', s.n,
           '對了！再對一對稜數。',
           summary)
@@ -354,7 +354,7 @@
     var kind = U.randInt(1, 3);
 
     if (kind === 1) {
-      // 面、稜、頂點三數聯立倒推（不畫圖，畫咗就洩漏答案）
+      // 面、稜、頂點三數聯立倒推（不畫圖，畫了就洩漏答案）
       var pool = solidPool().filter(function (x) { return x.polyhedron; });
       var s = U.pick(pool);
       var summary = s.name + '有 ' + s.faces + ' 個面、' + s.edges + ' 條稜、' + s.vertices + ' 個頂點。';
@@ -365,7 +365,7 @@
         GH.lead('由三個數目認立體圖形：') + GH.expr('一個立體圖形有 ' + s.faces + ' 個面、' + s.edges + ' 條稜、' + s.vertices + ' 個頂點，它是甚麼？'),
         nameChoices(s.name, [s.name].concat(others)),
         s.name,
-        guide('先由面數推底邊數：角柱面數 = 底邊數 + 2，角錐面數 = 底邊數 + 1。這個圖形的底有幾多條邊？',
+        guide('先由面數推底邊數：角柱面數 = 底邊數 + 2，角錐面數 = 底邊數 + 1。這個圖形的底有多少條邊？',
           'fill', s.n,
           '對了！再對一對稜數同頂點數。',
           summary)
@@ -378,7 +378,7 @@
       if (U.randInt(0, 1) === 0) {
         var len = U.roundTo(2 * 3.14 * r, 2);
         var ex = { inputMode: 'decimal' };
-        ex.guide = guide('側面展開的長方形，長即是底圓的圓周：2 × 3.14 × ' + r + ' 是幾多？',
+        ex.guide = guide('側面展開的長方形，長即是底圓的圓周：2 × 3.14 × ' + r + ' 是多少？',
           'fill', len,
           '對了！',
           '長方形的長 = 底圓周 = 2 × 3.14 × ' + r + ' = ' + len + ' 厘米。');
@@ -388,7 +388,7 @@
       }
       var area = U.roundTo(3.14 * r * r, 2);
       var ex2 = { inputMode: 'decimal' };
-      ex2.guide = guide('底面積 = π × 半徑 × 半徑：3.14 × ' + r + ' × ' + r + ' 是幾多？',
+      ex2.guide = guide('底面積 = π × 半徑 × 半徑：3.14 × ' + r + ' × ' + r + ' 是多少？',
         'fill', area,
         '對了！',
         '底面積 = 3.14 × ' + r + ' × ' + r + ' = ' + area + ' 平方厘米。');
@@ -404,7 +404,7 @@
       return numQ(
         GH.lead('由頂點數倒推：') + GH.expr('一個角錐有 ' + (n2 + 1) + ' 個頂點，它的底是幾邊形？（填數字）'),
         n2,
-        guide('角錐的頂點數 = 底邊數 + 1（底的頂點加頂點）：' + (n2 + 1) + ' − 1 是幾多？',
+        guide('角錐的頂點數 = 底邊數 + 1（底的頂點加頂點）：' + (n2 + 1) + ' − 1 是多少？',
           'fill', n2,
           '對了！',
           '角錐的頂點數 = 底邊數 + 1，所以底邊數 = ' + (n2 + 1) + ' − 1 = ' + n2 + '，底是 ' + n2 + ' 邊形。')
@@ -413,7 +413,7 @@
     return numQ(
       GH.lead('由面數倒推：') + GH.expr('一個角柱有 ' + (n2 + 2) + ' 個面，它的底是幾邊形？（填數字）'),
       n2,
-      guide('角柱的面數 = 底邊數 + 2（兩個底加側面）：' + (n2 + 2) + ' − 2 是幾多？',
+      guide('角柱的面數 = 底邊數 + 2（兩個底加側面）：' + (n2 + 2) + ' − 2 是多少？',
         'fill', n2,
         '對了！',
         '角柱的面數 = 底邊數 + 2，所以底邊數 = ' + (n2 + 2) + ' − 2 = ' + n2 + '，底是 ' + n2 + ' 邊形。')

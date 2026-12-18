@@ -157,7 +157,7 @@
     }
 
     if (kind === 5) {
-      // Pre-S1 比較題：邊個圖形的面積最大？
+      // Pre-S1 比較題：哪一個圖形的面積最大？
       var shapes = [];
       var tries = 0;
       while (shapes.length < 4 && tries < 80) {
@@ -182,7 +182,7 @@
       return GH.choiceQ('mixper',
         GH.lead('比較面積：') + GH.expr('以下哪個圖形的面積最大？（π 取 3.14）'),
         best.label, U.shuffle(choices),
-        { guide: guide('逐個計面積：最大嗰個面積係幾多平方厘米？', 'fill', maxA, '對了！', '最大的是 ' + best.label + '，面積係 ' + maxA + ' 平方厘米。') });
+        { guide: guide('逐個計面積：最大那一個面積是多少平方厘米？', 'fill', maxA, '對了！', '最大的是 ' + best.label + '，面積是 ' + maxA + ' 平方厘米。') });
     }
 
     if (kind === 1) {

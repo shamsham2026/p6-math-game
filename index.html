@@ -77,9 +77,9 @@
 
         <div class="card" id="battle-setup" hidden>
           <h2 class="section-title">🥊 3D 對戰設定</h2>
-          <p class="b3d-pick-label"><span class="b3d-who">你</span> · 揀個 3D 角色</p>
+          <p class="b3d-pick-label"><span class="b3d-who">你</span> · 選一個 3D 角色</p>
           <div class="b3d-pick-grid" id="char-pick-a" role="group" aria-label="你的角色"></div>
-          <p class="b3d-pick-label"><span class="b3d-who" id="char-pick-b-label">對手</span> · 揀個 3D 角色</p>
+          <p class="b3d-pick-label"><span class="b3d-who" id="char-pick-b-label">對手</span> · 選一個 3D 角色</p>
           <div class="b3d-pick-grid" id="char-pick-b" role="group" aria-label="對手角色"></div>
           <p class="b3d-pick-label">對戰時間</p>
           <div class="chip-group" role="group" aria-label="對戰時間">
@@ -113,11 +113,11 @@
       </div>
 
       <div class="card" style="margin-top:1rem">
-        <h2 class="section-title">🏆 對戰排行榜</h2>
-        <p class="b3d-board-meta" id="battle-board-sub">呢個課題嘅最高分對戰</p>
+        <h2 class="section-title">🏆 對戰排走榜</h2>
+        <p class="b3d-board-meta" id="battle-board-sub">這一個課題的最高分對戰</p>
         <ol class="b3d-board" id="battle-board"></ol>
         <p class="b3d-king" id="battle-king"></p>
-        <button type="button" class="btn btn-ghost" id="btn-clear-battle-board" style="margin-top:.75rem;font-size:.85rem">清除排行榜</button>
+        <button type="button" class="btn btn-ghost" id="btn-clear-battle-board" style="margin-top:.75rem;font-size:.85rem">清除排走榜</button>
       </div>
 
       <div class="card" style="margin-top:1rem">
@@ -138,7 +138,7 @@
           <div class="logo-badge" aria-hidden="true">六</div>
           <div>
             <h1 style="font-size:1.1rem" id="brief-title">準備</h1>
-            <p id="brief-blurb">睇清楚目標，再開始。</p>
+            <p id="brief-blurb">看清楚目標，再開始。</p>
           </div>
         </div>
         <button type="button" class="icon-btn" id="btn-brief-back">返回</button>
@@ -152,7 +152,7 @@
         </div>
         <h2 class="section-title">例題</h2>
         <div id="brief-example" class="brief-example"></div>
-        <button type="button" class="btn btn-ghost" id="btn-brief-reveal">睇答案</button>
+        <button type="button" class="btn btn-ghost" id="btn-brief-reveal">看答案</button>
         <p class="brief-answer" id="brief-answer" hidden></p>
         <div class="row actions">
           <button type="button" class="btn btn-primary" id="btn-brief-go">開始！</button>
@@ -167,7 +167,7 @@
             <div class="logo-badge" aria-hidden="true">六</div>
             <div>
               <h1 style="font-size:1.1rem">作答中</h1>
-              <p>專心諗，細心計！</p>
+              <p>專心想，小心計！</p>
             </div>
           </div>
           <button type="button" class="icon-btn" id="btn-quit">退出</button>
@@ -289,7 +289,7 @@
       <div class="card team-end" id="team-end" hidden>
         <div class="team-trophy">🏆</div>
         <div class="team-winner" id="team-winner">完場！</div>
-        <p>🎉 兩隊都完成溫習，畀啲掌聲！👏👏👏</p>
+        <p>🎉 兩隊都完成溫習，給些掌聲！👏👏👏</p>
         <div class="team-final" id="team-final"></div>
         <div class="team-actions">
           <button type="button" class="btn btn-primary" id="btn-team-rematch">再戰一場</button>
@@ -385,7 +385,7 @@
           <div class="logo-badge" aria-hidden="true">六</div>
           <div>
             <h1 style="font-size:1.1rem">學生加入 · 即時搶答</h1>
-            <p>掃碼入場，搶答攞分</p>
+            <p>掃碼入場，搶答拿分</p>
           </div>
         </div>
         <button type="button" class="icon-btn" id="btn-live-player-back">✕ 離開</button>
@@ -431,40 +431,40 @@
     </section>
   </div>
 
-  <script src="js/utils.js"></script>
-  <script src="js/fractions.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/diagrams.js"></script>
-  <script src="js/adventure.js"></script>
-  <script src="js/scratchpad.js"></script>
-  <script src="js/generators/helpers.js"></script>
-  <script src="js/generators/dec4.js?v=2"></script>
-  <script src="js/generators/frac4.js?v=2"></script>
-  <script src="js/generators/conv.js"></script>
-  <script src="js/generators/avg.js"></script>
-  <script src="js/generators/pct.js?v=2"></script>
-  <script src="js/generators/ratio.js"></script>
-  <script src="js/generators/speed.js"></script>
-  <script src="js/generators/circle.js"></script>
-  <script src="js/generators/stats.js"></script>
-  <script src="js/generators/capvol.js"></script>
-  <script src="js/generators/alg.js"></script>
-  <script src="js/generators/solids.js"></script>
-  <script src="js/generators/nets.js"></script>
-  <script src="js/generators/sym.js"></script>
-  <script src="js/generators/mixper.js"></script>
-  <script src="js/generators/cross.js"></script>
-  <script src="js/generators/index.js"></script>
-  <script src="js/game.js"></script>
-  <script src="js/analysis.js?v=2"></script>
-  <script src="js/mqtt.min.js"></script>
-  <script src="js/qrcode.js"></script>
-  <script src="js/ntfy-bus.js"></script>
-  <script src="js/cf-bus.js?v=1"></script>
-  <script src="js/battle3d.js?v=1"></script>
-  <script src="js/live.js?v=4"></script>
-  <script src="js/app.js?v=6"></script>
-  <script src="js/team.js?v=1"></script>
+  <script src="js/utils.js?v=7"></script>
+  <script src="js/fractions.js?v=7"></script>
+  <script src="js/audio.js?v=7"></script>
+  <script src="js/storage.js?v=7"></script>
+  <script src="js/diagrams.js?v=7"></script>
+  <script src="js/adventure.js?v=7"></script>
+  <script src="js/scratchpad.js?v=7"></script>
+  <script src="js/generators/helpers.js?v=7"></script>
+  <script src="js/generators/dec4.js?v=7"></script>
+  <script src="js/generators/frac4.js?v=7"></script>
+  <script src="js/generators/conv.js?v=7"></script>
+  <script src="js/generators/avg.js?v=7"></script>
+  <script src="js/generators/pct.js?v=7"></script>
+  <script src="js/generators/ratio.js?v=7"></script>
+  <script src="js/generators/speed.js?v=7"></script>
+  <script src="js/generators/circle.js?v=7"></script>
+  <script src="js/generators/stats.js?v=7"></script>
+  <script src="js/generators/capvol.js?v=7"></script>
+  <script src="js/generators/alg.js?v=7"></script>
+  <script src="js/generators/solids.js?v=7"></script>
+  <script src="js/generators/nets.js?v=7"></script>
+  <script src="js/generators/sym.js?v=7"></script>
+  <script src="js/generators/mixper.js?v=7"></script>
+  <script src="js/generators/cross.js?v=7"></script>
+  <script src="js/generators/index.js?v=7"></script>
+  <script src="js/game.js?v=7"></script>
+  <script src="js/analysis.js?v=7"></script>
+  <script src="js/mqtt.min.js?v=7"></script>
+  <script src="js/qrcode.js?v=7"></script>
+  <script src="js/ntfy-bus.js?v=7"></script>
+  <script src="js/cf-bus.js?v=7"></script>
+  <script src="js/battle3d.js?v=7"></script>
+  <script src="js/live.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
+  <script src="js/team.js?v=7"></script>
 </body>
 </html>

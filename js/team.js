@@ -1,5 +1,5 @@
 /* 溫習日兩隊對戰：一部機投影，紅藍兩隊同題搶答。
-   計時、答錯鎖隊、揭答案、完場慶祝；只用隊名，唔收學生資料。 */
+   計時、答錯鎖隊、揭答案、完場慶祝；只用隊名，不收學生資料。 */
 (function () {
   'use strict';
   var TOTAL = 10;
@@ -48,7 +48,7 @@
     var diff = selected('data-diff', 'normal');
     var seconds = parseInt(selected('data-team-seconds', '30'), 10) || 30;
     var questions = makeQuestions(topic, diff);
-    if (questions.length < 5) { alert('呢個課題暫時出唔夠對戰題，請換課題再試。'); return; }
+    if (questions.length < 5) { alert('這一個課題暫時出不夠對戰題，請換課題再試。'); return; }
     state = {
       topic: topic, diff: diff, seconds: seconds, questions: questions, idx: 0,
       names: [($('team-name-red').value || '紅隊').trim() || '紅隊',
@@ -90,7 +90,7 @@
     $('team-topic').textContent = Topics.TOPICS[state.topic].name + ' · 溫習對戰';
     $('team-qnum').textContent = '第 ' + (state.idx + 1) + ' / ' + state.questions.length + ' 題';
     $('team-question').innerHTML = q.promptHtml;
-    $('team-feedback').textContent = '兩隊商量好，撳自己嗰邊答案搶答！';
+    $('team-feedback').textContent = '兩隊商量好，按自己那邊答案搶答！';
     $('team-reveal-box').hidden = true;
     $('btn-team-next').hidden = true;
     $('btn-team-reveal').hidden = false;
@@ -137,9 +137,9 @@
       state.locked[side] = true;
       state.streaks[side] = 0;
       if (typeof SFX !== 'undefined') SFX.wrong && SFX.wrong();
-      $('team-feedback').textContent = '❌ ' + state.names[side] + ' 答錯，今題鎖定；' + state.names[1 - side] + ' 仲有機會！';
+      $('team-feedback').textContent = '❌ ' + state.names[side] + ' 答錯，今題鎖定；' + state.names[1 - side] + ' 還有機會！';
       renderScores();
-      if (state.locked[0] && state.locked[1]) reveal(-1, '兩隊都答錯，揭答案啦！');
+      if (state.locked[0] && state.locked[1]) reveal(-1, '兩隊都答錯，揭答案！');
     }
   }
   function reveal(winner, message) {
@@ -174,7 +174,7 @@
     var end = $('team-end');
     end.hidden = false;
     var a = state.scores[0], b = state.scores[1];
-    var title = a === b ? '🤝 打和！兩隊都好勁' :
+    var title = a === b ? '🤝 打和！兩隊都好厲害' :
       ('🏆 ' + state.names[a > b ? 0 : 1] + ' 勝出！');
     $('team-winner').textContent = title;
     $('team-final').innerHTML = [0, 1].map(function (i) {

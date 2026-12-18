@@ -1,11 +1,11 @@
 /**
  * 小六數學競技場 — ntfy 傳輸（純 HTTPS，學校網絡都用到）。
  * 每場一個 ntfy 主題 'p6-arena-<room>'；邏輯主題（p6arena/<room>/host、
- * p6arena/<room>/player/<id>）放喺訊息 JSON 入面（{ to, msg }）。
- * 訂閱：EventSource（/sse）為主；開唔到就改用輪詢（/json?poll=1，每 2 秒）。
+ * p6arena/<room>/player/<id>）放在訊息 JSON 入面（{ to, msg }）。
+ * 訂閱：EventSource（/sse）為主；開不到就改用輪詢（/json?poll=1，每 2 秒）。
  * 介面同 MQTT bus 一樣：{ publish, subscribe, onMessage, end }。
  * 基礎 URL：Live.NTFY_BASE（預設 https://ntfy.sh），測試可以改去本地假伺服器。
- * 依賴：fetch（發佈＋輪詢）、EventSource（有就用，冇就輪詢）。
+ * 依賴：fetch（發佈＋輪詢）、EventSource（有就用，沒有就輪詢）。
  */
 (function (global) {
   'use strict';
@@ -35,7 +35,7 @@
     var base = ntfyBase();
     var ntfyTopic = 'p6-arena-' + room;
     var createdAt = Math.floor(Date.now() / 1000);
-    // 扣 2 秒：避開同一秒／客戶端時鐘偏差，唔會漏咗 welcome；唔係 since=all。
+    // 扣 2 秒：避開同一秒／客戶端時鐘偏差，不會漏了 welcome；不是 since=all。
     var startSince = createdAt - 2;
     var subs = [];
     var handler = null;
@@ -61,7 +61,7 @@
       if (!ntfyMsg || typeof ntfyMsg !== 'object') return;
       var id = ntfyMsg.id;
       if (id != null) {
-        if (seen[id]) return; // 同一訊息唔好派兩次
+        if (seen[id]) return; // 同一訊息不要派兩次
         seen[id] = true;
         seenCount++;
         if (seenCount > MAX_SEEN) { seen = {}; seenCount = 0; }
@@ -128,11 +128,11 @@
       };
       es.onerror = function () {
         if (!esOpened && !ended) {
-          // 未開過就出錯：SSE 行唔通，轉輪詢
+          // 未開過就出錯：SSE 走不通，轉輪詢
           stopSse();
           startPolling();
         }
-        // 開過之後出錯：EventSource 會自己重連，唔使理
+        // 開過之後出錯：EventSource 會自己重連，不用理
       };
       sseTimer = setTimeout(function () {
         sseTimer = null;
@@ -143,11 +143,11 @@
       }, SSE_OPEN_TIMEOUT_MS);
     }
 
-    // 10 秒內乜都連唔到，先至報錯
+    // 10 秒內甚麼都連不到，先至報錯
     watchdogTimer = setTimeout(function () {
       watchdogTimer = null;
       if (!connected && !ended && opts.onError) {
-        try { opts.onError(new Error('連唔到 ntfy，請檢查網絡再試')); } catch (e) {}
+        try { opts.onError(new Error('連不到 ntfy，請檢查網絡再試')); } catch (e) {}
       }
     }, CONNECT_WATCHDOG_MS);
 

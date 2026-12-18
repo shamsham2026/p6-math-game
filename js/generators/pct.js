@@ -61,13 +61,13 @@
       U.shuffle(pool).slice(0, 3).forEach(function (w) { choices.push({ value: w, label: w }); });
       return tag(GH.choiceQ(
         'pct',
-        GH.lead(askDec ? c.pct + ' 等於邊個小數？' : c.dec + ' 等於百分之幾？'),
+        GH.lead(askDec ? c.pct + ' 等於哪一個小數？' : c.dec + ' 等於百分之幾？'),
         correct,
         choices,
         {
-          guide: guide(askDec ? '百分數化小數：百分之幾即係除以幾多？' : '小數化百分數：要乘以幾多？',
+          guide: guide(askDec ? '百分數化小數：百分之幾即是除以多少？' : '小數化百分數：要乘以多少？',
             'mc', 'hundred',
-            '對了！百分數即係分母係 100。',
+            '對了！百分數即是分母是 100。',
             c.pct + ' = ' + c.dec + '。',
             [
               { value: 'hundred', label: '100' },
@@ -97,18 +97,18 @@
       });
       return tag(GH.choiceQ(
         'pct',
-        GH.lead(c2.pct + ' 等於邊個分數？'),
+        GH.lead(c2.pct + ' 等於哪一個分數？'),
         correct2,
         choices2,
         {
           answerHtml: Frac.html(c2.f[0], c2.f[1]),
-          guide: guide('百分數即係分母係 100 的分數：' + c2.pct + ' 即係幾多分之幾多？',
+          guide: guide('百分數即是分母是 100 的分數：' + c2.pct + ' 即是多少分之多少？',
             'mc', 'hundred',
             '對了！再約簡。',
             c2.pct + ' = ' + Frac.html(Math.round(c2.f[0] * 100 / c2.f[1]), 100) + '，約簡後是 ' + Frac.html(c2.f[0], c2.f[1]) + '。',
             [
-              { value: 'hundred', label: '分母係 100' },
-              { value: 'ten', label: '分母係 10' }
+              { value: 'hundred', label: '分母是 100' },
+              { value: 'ten', label: '分母是 10' }
             ])
         }
       ), 'pct-conv');
@@ -119,9 +119,9 @@
     var p = U.pick([10, 15, 20, 25, 30, 40, 50, 60, 75, 80]);
     var ans = base * p / 100;
     return tag(pctQ(
-      (D ? D.barModelSvg([{ label: p + '%', value: p }, { label: (100 - p) + '%', value: 100 - p }]) : '') + GH.lead('計算：' + p + '% 的 ' + base + ' 是幾多？'),
+      (D ? D.barModelSvg([{ label: p + '%', value: p }, { label: (100 - p) + '%', value: 100 - p }]) : '') + GH.lead('計算：' + p + '% 的 ' + base + ' 是多少？'),
       ans,
-      guide('先求 10% 是幾多：' + base + ' 的 10% 是幾多？',
+      guide('先求 10% 是多少：' + base + ' 的 10% 是多少？',
         'fill', base / 10,
         '對了！再乘 ' + (p / 10) + '。',
         p + '% 的 ' + base + ' = ' + base + ' × ' + p + '% = ' + ans + '。')
@@ -139,9 +139,9 @@
       var ans = r1(base * p / 100);
       if (ans !== Math.floor(ans) && String(ans).split('.')[1].length > 1) { p = 25; ans = base / 4; }
       return tag(pctQ(
-        GH.lead('計算：' + p + '% 的 ' + base + ' 是幾多？'),
+        GH.lead('計算：' + p + '% 的 ' + base + ' 是多少？'),
         ans,
-        guide('先將百分數化為小數：' + p + '% = 幾多？',
+        guide('先將百分數化為小數：' + p + '% = 多少？',
           'fill', r1(p / 100),
           '對了！再乘 ' + base + '。',
           p + '% 的 ' + base + ' = ' + base + ' × ' + p / 100 + ' = ' + ans + '。')
@@ -155,10 +155,10 @@
       var sale = price * disc / 10;
       var name = GH.name();
       return tag(pctQ(
-        (D ? D.barModelSvg([{ label: '實付 ' + (disc * 10) + '%', value: disc }, { label: '減了 ' + (100 - disc * 10) + '%', value: 10 - disc }]) : '') + GH.word('一件衫原價 ' + price + ' 元，' + name + '以' + disc + '折買入，實付幾多蚊？'),
+        (D ? D.barModelSvg([{ label: '實付 ' + (disc * 10) + '%', value: disc }, { label: '減了 ' + (100 - disc * 10) + '%', value: 10 - disc }]) : '') + GH.word('一件衫原價 ' + price + ' 元，' + name + '以' + disc + '折買入，實付多少元？'),
         sale,
         {
-          guide: guide(disc + '折即係原價的百分之幾？',
+          guide: guide(disc + '折即是原價的百分之幾？',
             'fill', disc * 10,
             '對了！' + disc + '折 = ' + (disc * 10) + '%。',
             disc + '折 = ' + (disc * 10) + '%，' + price + ' × ' + (disc * 10) + '% = ' + sale + ' 元。')
@@ -180,7 +180,7 @@
       pctAns,
       {
         unitText: '%',
-        guide: guide('先求分數：' + part + ' ÷ ' + total + ' 是幾多？',
+        guide: guide('先求分數：' + part + ' ÷ ' + total + ' 是多少？',
           'fill', r1(part / total),
           '對了！再化為百分數。',
           part + ' ÷ ' + total + ' = ' + r1(part / total) + ' = ' + pctAns + '%。')
@@ -210,7 +210,7 @@
       return tag(GH.choiceQ('pct',
         GH.lead('比較折扣：') + GH.word(item[0] + '原價 ' + item[1] + ' 元，以下哪間店買最平？'),
         best.shop + ':' + best.disc, U.shuffle(choices),
-        { guide: guide('折扣愈低，實付愈平：' + best.disc + '折即係原價的百分之幾？', 'fill', best.disc * 10, '對了！', best.shop + best.disc + '折最平，實付 ' + item[1] + ' × ' + (best.disc * 10) + '% = ' + minP + ' 元。') }), 'pct-discount');
+        { guide: guide('折扣愈低，實付愈平：' + best.disc + '折即是原價的百分之幾？', 'fill', best.disc * 10, '對了！', best.shop + best.disc + '折最平，實付 ' + item[1] + ' × ' + (best.disc * 10) + '% = ' + minP + ' 元。') }), 'pct-discount');
     }
 
     if (kind === 1) {
@@ -220,10 +220,10 @@
       var years = U.pick([1, 2, 3, 4, 5, 6]);
       var interest = principal * rate / 100 * years;
       return tag(pctQ(
-        GH.word('小明將 ' + principal + ' 元存入銀行，年利率 ' + rate + '%，' + years + ' 年後可得利息幾多蚊？'),
+        GH.word('小明將 ' + principal + ' 元存入銀走，年利率 ' + rate + '%，' + years + ' 年後可得利息多少元？'),
         interest,
         {
-          guide: guide('先求一年利息：' + principal + ' × ' + rate + '% 是幾多？',
+          guide: guide('先求一年利息：' + principal + ' × ' + rate + '% 是多少？',
             'fill', principal * rate / 100,
             '對了！再乘 ' + years + ' 年。',
             '一年利息 ' + principal + ' × ' + rate + '% = ' + (principal * rate / 100) + ' 元，' + years + ' 年共 ' + (principal * rate / 100) + ' × ' + years + ' = ' + interest + ' 元。')
@@ -237,10 +237,10 @@
       var orig = U.pick([150, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 1000]);
       var sale2 = orig * disc2 / 10;
       return tag(pctQ(
-        GH.word('一對鞋以' + disc2 + '折出售，售價 ' + sale2 + ' 元，原價是幾多蚊？'),
+        GH.word('一對鞋以' + disc2 + '折出售，售價 ' + sale2 + ' 元，原價是多少元？'),
         orig,
         {
-          guide: guide(disc2 + '折即係原價的百分之幾？',
+          guide: guide(disc2 + '折即是原價的百分之幾？',
             'fill', disc2 * 10,
             '對了！售價 = 原價 × ' + (disc2 * 10) + '%。',
             '原價 = ' + sale2 + ' ÷ ' + (disc2 * 10) + '% = ' + sale2 + ' ÷ ' + (disc2 / 10) + ' = ' + orig + ' 元。')
@@ -259,7 +259,7 @@
       change,
       {
         unitText: '%',
-        guide: guide('先求人數變化：' + now + ' − ' + old + ' 是幾多？',
+        guide: guide('先求人數變化：' + now + ' − ' + old + ' 是多少？',
           'fill', Math.abs(now - old),
           '對了！再除以原來的 ' + old + ' 人。',
           '變化 ' + Math.abs(now - old) + ' 人，' + Math.abs(now - old) + ' ÷ ' + old + ' = ' + (change / 100) + ' = ' + change + '%。')
@@ -280,10 +280,10 @@
       var sale = price * d1 / 10 * d2 / 10;
       var name = GH.name();
       return tag(pctQ(
-        GH.word('一件衫原價 ' + price + ' 元，' + name + '先以' + d1 + '折買入，再享' + d2 + '折優惠，實付幾多蚊？'),
+        GH.word('一件衫原價 ' + price + ' 元，' + name + '先以' + d1 + '折買入，再享' + d2 + '折優惠，實付多少元？'),
         sale,
         {
-          guide: guide('先求第一次折扣後的價錢：' + price + ' × ' + (d1 * 10) + '% 是幾多？',
+          guide: guide('先求第一次折扣後的價錢：' + price + ' × ' + (d1 * 10) + '% 是多少？',
             'fill', price * d1 / 10,
             '對了！再乘 ' + (d2 * 10) + '%。',
             '第一次：' + price + ' × ' + (d1 * 10) + '% = ' + (price * d1 / 10) + ' 元；第二次：' + (price * d1 / 10) + ' × ' + (d2 * 10) + '% = ' + sale + ' 元。')
@@ -299,10 +299,10 @@
       var marked = r1(cost * (100 + up) / 100);
       var final = r1(marked * (100 - down) / 100);
       return tag(pctQ(
-        GH.word('一件貨成本 ' + cost + ' 元，店主先加價 ' + up + '%，再減價 ' + down + '% 出售，最後售價是幾多蚊？'),
+        GH.word('一件貨成本 ' + cost + ' 元，店主先加價 ' + up + '%，再減價 ' + down + '% 出售，最後售價是多少元？'),
         final,
         {
-          guide: guide('先求加價後的價錢：' + cost + ' × ' + (100 + up) + '% 是幾多？',
+          guide: guide('先求加價後的價錢：' + cost + ' × ' + (100 + up) + '% 是多少？',
             'fill', marked,
             '對了！再減 ' + down + '%。',
             '加價後：' + cost + ' × ' + (100 + up) + '% = ' + marked + ' 元；減價後：' + marked + ' × ' + (100 - down) + '% = ' + final + ' 元。')
@@ -320,7 +320,7 @@
         prof,
         {
           unitText: '%',
-          guide: guide('先求利潤：' + sell + ' − ' + cost3 + ' 是幾多？',
+          guide: guide('先求利潤：' + sell + ' − ' + cost3 + ' 是多少？',
             'fill', sell - cost3,
             '對了！再除以成本 ' + cost3 + '。',
             '利潤 = ' + sell + ' − ' + cost3 + ' = ' + (sell - cost3) + ' 元；利潤率 = ' + (sell - cost3) + ' ÷ ' + cost3 + ' = ' + (prof / 100) + ' = ' + prof + '%。')
@@ -342,7 +342,7 @@
       pctAns,
       {
         unitText: '%',
-        guide: guide('先求一份是幾多：' + total + ' ÷ ' + parts + ' 是幾多？',
+        guide: guide('先求一份是多少：' + total + ' ÷ ' + parts + ' 是多少？',
           'fill', per,
           '對了！' + (askFirst ? '甲' : '乙') + '得 ' + share + ' 元，再求百分率。',
           (askFirst ? '甲' : '乙') + '得 ' + share + ' 元，佔總數 ' + share + ' ÷ ' + total + ' = ' + pctAns + '%。')

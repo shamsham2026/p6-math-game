@@ -44,7 +44,7 @@
     { labels: ['小說', '漫畫', '圖畫書', '雜誌'], thing: '圖書' },
     { labels: ['貓', '狗', '兔', '鳥'], thing: '寵物' },
     { labels: ['中文', '英文', '數學', '常識'], thing: '學科' },
-    { labels: ['牛奶', '果汁', '汽水', '清水'], thing: '飲品' },
+    { labels: ['牛奶', '果汁', '汽水', '清水'], thing: '喝品' },
     { labels: ['巴士', '地鐵', '小巴', '的士'], thing: '交通工具' },
     { labels: ['白菜', '蘿蔔', '番茄', '薯仔'], thing: '蔬菜' },
     { labels: ['鋼琴', '小提琴', '長笛', '結他'], thing: '樂器' }
@@ -78,7 +78,7 @@
       return numQ(
         GH.lead('讀棒形圖：') + (D ? D.barChartSvg(topic.labels, values) : tableHtml(topic.labels, values)) + GH.expr('棒形圖顯示全班最喜歡的' + topic.thing + '，「' + label + '」的數量是多少？'),
         v,
-        guide('睇「' + label + '」嗰一格：數值是幾多？',
+        guide('看「' + label + '」那一格：數值是多少？',
           'fill', v,
           '對了！',
           '「' + label + '」的數量是 ' + v + '。')
@@ -130,7 +130,7 @@
       return numQ(
         GH.lead('讀棒形圖：') + (D ? D.barChartSvg(topic2.labels, values2) : tableHtml(topic2.labels, values2)) + GH.expr('棒形圖顯示全班最喜歡的' + topic2.thing + '，最多的一類比最少的一類多多少？'),
         max - min,
-        guide('最多是幾多？最少是幾多？先找出最多和最少。',
+        guide('最多是多少？最少是多少？先找出最多和最少。',
           'fill', max,
           '對了！再減最少 ' + min + '。',
           '最多是 ' + max + '，最少是 ' + min + '，相差 ' + max + ' − ' + min + ' = ' + (max - min) + '。')
@@ -172,7 +172,7 @@
     var kind = U.randInt(1, 5);
 
     if (kind === 5) {
-      // 折線圖兩組比較：兩組五日平均相差幾多
+      // 折線圖兩組比較：兩組五日平均相差多少
       var days = ['星期一', '星期二', '星期三', '星期四', '星期五'];
       var avgA = U.randInt(15, 40);
       var avgB = U.randInt(10, 35);
@@ -183,7 +183,7 @@
       var hiName = avgA > avgB ? '甲組' : '乙組';
       var loName = avgA > avgB ? '乙組' : '甲組';
       return numQ(
-        GH.lead('讀折線圖：') + '<div style="display:flex;gap:8px;justify-content:center"><div style="flex:1;max-width:330px">' + (D ? D.lineChartSvg(days, numsA) : tableHtml(days, numsA, '分鐘')) + '<p style="text-align:center">甲組</p></div><div style="flex:1;max-width:330px">' + (D ? D.lineChartSvg(days, numsB) : tableHtml(days, numsB, '分鐘')) + '<p style="text-align:center">乙組</p></div></div>' + GH.expr('兩組同學五日內每天做的運動分鐘如圖。平均來說，' + hiName + '比' + loName + '每天多做運動幾多分鐘？'),
+        GH.lead('讀折線圖：') + '<div style="display:flex;gap:8px;justify-content:center"><div style="flex:1;max-width:330px">' + (D ? D.lineChartSvg(days, numsA) : tableHtml(days, numsA, '分鐘')) + '<p style="text-align:center">甲組</p></div><div style="flex:1;max-width:330px">' + (D ? D.lineChartSvg(days, numsB) : tableHtml(days, numsB, '分鐘')) + '<p style="text-align:center">乙組</p></div></div>' + GH.expr('兩組同學五日內每天做的運動分鐘如圖。平均來說，' + hiName + '比' + loName + '每天多做運動多少分鐘？'),
         hi - lo,
         guide('先求甲組平均：甲組五日總分鐘除以 5。',
           'fill', avgA,
@@ -218,7 +218,7 @@
         GH.lead('讀棒形圖：') + (D ? D.barChartSvg(topic.labels, vals) : tableHtml(topic.labels, vals, '人數')) + GH.expr('棒形圖顯示全班最喜歡的' + topic.thing + '，以下哪句正確？'),
         U.shuffle(choices),
         trueText,
-        guide('先睇邊個最多、邊個最少：最多嗰類有幾多人？',
+        guide('先看哪一個最多、哪一個最少：最多那類有多少人？',
           'fill', maxV,
           '對了！再數總數。',
           '最多的是「' + maxLabel + '」' + maxV + ' 人；最少的是「' + minLabel + '」' + minV + ' 人；總共 ' + total + ' 人。')
@@ -235,7 +235,7 @@
       return numQ(
         (D ? D.pieSvg(p, label) : '') + GH.word('圓形圖顯示全班最喜歡的' + topic.thing + '，其中喜歡「' + label + '」的佔 ' + p + '%，共有 ' + part + ' 人。全班共有多少人？'),
         total,
-        guide(part + ' 人佔 ' + p + '%：1% 是幾多人？先求 ' + part + ' ÷ ' + p + '。',
+        guide(part + ' 人佔 ' + p + '%：1% 是多少人？先求 ' + part + ' ÷ ' + p + '。',
           'fill', part / p,
           '對了！再乘 100 就是全班人數。',
           '1% = ' + part + ' ÷ ' + p + ' = ' + (part / p) + ' 人；全班 = ' + (part / p) + ' × 100 = ' + total + ' 人。')
@@ -281,12 +281,12 @@
         { value: '散點圖', label: '散點圖' }
       ]),
       choice[1],
-      guide('想一想：要比較數量、睇變化，還是睇比例？',
+      guide('想一想：要比較數量、看變化，還是看比例？',
         'mc', 'think',
         '三種圖各有用途。',
         choice[2],
         [
-          { value: 'think', label: '諗下用途' },
+          { value: 'think', label: '想一想用途' },
           { value: 'guess', label: '憑感覺' }
         ])
     );
@@ -297,7 +297,7 @@
     var kind = U.randInt(1, 3);
 
     if (kind === 1) {
-      // 雙棒形圖比較：甲班與乙班同一類別相差幾多
+      // 雙棒形圖比較：甲班與乙班同一類別相差多少
       var topic = U.pick(CHART_TOPICS);
       var valsA = barValues(50, 5);
       var valsB = barValues(50, 5);
@@ -308,9 +308,9 @@
       var more = valsA[idx] > valsB[idx] ? '甲班' : '乙班';
       var less = valsA[idx] > valsB[idx] ? '乙班' : '甲班';
       return numQ(
-        GH.lead('讀棒形圖：') + '<div style="display:flex;gap:8px;justify-content:center"><div style="flex:1;max-width:330px">' + (D ? D.barChartSvg(topic.labels, valsA) : tableHtml(topic.labels, valsA)) + '<p style="text-align:center">甲班</p></div><div style="flex:1;max-width:330px">' + (D ? D.barChartSvg(topic.labels, valsB) : tableHtml(topic.labels, valsB)) + '<p style="text-align:center">乙班</p></div></div>' + GH.expr('兩班最喜歡的' + topic.thing + '如圖。喜歡「' + label + '」的，' + more + '比' + less + '多幾多人？'),
+        GH.lead('讀棒形圖：') + '<div style="display:flex;gap:8px;justify-content:center"><div style="flex:1;max-width:330px">' + (D ? D.barChartSvg(topic.labels, valsA) : tableHtml(topic.labels, valsA)) + '<p style="text-align:center">甲班</p></div><div style="flex:1;max-width:330px">' + (D ? D.barChartSvg(topic.labels, valsB) : tableHtml(topic.labels, valsB)) + '<p style="text-align:center">乙班</p></div></div>' + GH.expr('兩班最喜歡的' + topic.thing + '如圖。喜歡「' + label + '」的，' + more + '比' + less + '多多少人？'),
         diff,
-        guide('先睇甲班「' + label + '」有幾多人？',
+        guide('先看甲班「' + label + '」有多少人？',
           'fill', valsA[idx],
           '對了！乙班「' + label + '」有 ' + valsB[idx] + ' 人。',
           '甲班「' + label + '」有 ' + valsA[idx] + ' 人，乙班有 ' + valsB[idx] + ' 人；相差 ' + Math.max(valsA[idx], valsB[idx]) + ' − ' + Math.min(valsA[idx], valsB[idx]) + ' = ' + diff + ' 人。')
@@ -328,7 +328,7 @@
       return numQ(
         (D ? '<div style="display:flex;gap:8px;justify-content:center"><div style="flex:1;max-width:330px">' + D.pieSvg(p1, l1) + '</div><div style="flex:1;max-width:330px">' + D.pieSvg(p2, l2) + '</div></div>' : '') + GH.word('圓形圖顯示全校 ' + total2 + ' 名學生最喜歡的' + topic2.thing + '，其中喜歡「' + l1 + '」的佔 ' + p1 + '%，喜歡「' + l2 + '」的佔 ' + p2 + '%。喜歡「' + l1 + '」或「' + l2 + '」的學生共有多少名？'),
         sum,
-        guide('先求喜歡「' + l1 + '」的有幾多人：' + total2 + ' × ' + p1 + '% = ?',
+        guide('先求喜歡「' + l1 + '」的有多少人：' + total2 + ' × ' + p1 + '% = ?',
           'fill', total2 * p1 / 100,
           '對了！再加喜歡「' + l2 + '」的 ' + (total2 * p2 / 100) + ' 人。',
           '喜歡「' + l1 + '」的有 ' + (total2 * p1 / 100) + ' 人，喜歡「' + l2 + '」的有 ' + (total2 * p2 / 100) + ' 人；合共 ' + sum + ' 人。')
@@ -345,7 +345,7 @@
     return numQ(
       GH.lead('讀折線圖：') + (D ? D.lineChartSvg(days, [start, end]) : tableHtml(days, [start, end], '分鐘')) + GH.expr('折線圖顯示小文星期一和星期五每天做的運動分鐘。由星期一到星期五，運動時間' + (up ? '增加' : '減少') + '了百分之幾？'),
       pct,
-      guide('先求變化了幾多分鐘：' + Math.max(start, end) + ' − ' + Math.min(start, end) + ' = ?',
+      guide('先求變化了多少分鐘：' + Math.max(start, end) + ' − ' + Math.min(start, end) + ' = ?',
         'fill', Math.abs(end - start),
         '對了！再除以星期一的 ' + start + ' 分鐘。',
         '變化了 ' + Math.abs(end - start) + ' 分鐘；增減率 = ' + Math.abs(end - start) + ' ÷ ' + start + ' = ' + pct + '%。')

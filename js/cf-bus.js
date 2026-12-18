@@ -1,11 +1,11 @@
 /**
  * 小六數學競技場 — Cloudflare 中轉傳輸（純 HTTPS 短輪詢）。
  * 每場一個中轉 topic 'p6-arena-<room>'；邏輯主題（p6arena/<room>/host、
- * p6arena/<room>/player/<id>）放喺訊息 JSON 入面（{ to, msg }）。
- * 訂閱：每 2 秒 GET /v1/poll?topic=...&since=...（短輪詢；唔用 EventSource、
- * 唔用 WebSocket、唔用長輪詢）。
+ * p6arena/<room>/player/<id>）放在訊息 JSON 入面（{ to, msg }）。
+ * 訂閱：每 2 秒 GET /v1/poll?topic=...&since=...（短輪詢；不用 EventSource、
+ * 不用 WebSocket、不用長輪詢）。
  * 介面同 ntfy bus / MQTT bus 一樣：{ publish, subscribe, onMessage, end }。
- * 基礎 URL：Live.CF_BASE（預設見下面 DEFAULT_BASE——部署後要換成真嘅
+ * 基礎 URL：Live.CF_BASE（預設見下面 DEFAULT_BASE——部署後要換成真的
  * workers.dev 網址），測試可以改去本地假中轉伺服器。
  * 依賴：只用 fetch。
  */
@@ -17,7 +17,7 @@
   var POLL_INTERVAL_MS = 2000;
   var CONNECT_WATCHDOG_MS = 10000;
   var MAX_SEEN = 500;
-  // 小三版：將呢行改成 'p3-arena-'（其他程式碼一模一樣）。
+  // 小三版：將這走改成 'p3-arena-'（其他程式碼一模一樣）。
   var TOPIC_PREFIX = 'p6-arena-';
 
   function cfBase() {
@@ -39,7 +39,7 @@
     var base = cfBase();
     var relayTopic = TOPIC_PREFIX + room;
     var createdAt = Math.floor(Date.now() / 1000);
-    // 扣 2 秒：避開同一秒／客戶端時鐘偏差，唔會漏咗 welcome；唔係 since=all。
+    // 扣 2 秒：避開同一秒／客戶端時鐘偏差，不會漏了 welcome；不是 since=all。
     var startSince = createdAt - 2;
     var subs = [];
     var handler = null;
@@ -61,7 +61,7 @@
       if (!relayMsg || typeof relayMsg !== 'object') return;
       var id = relayMsg.id;
       if (id != null) {
-        if (seen[id]) return; // 同一訊息唔好派兩次
+        if (seen[id]) return; // 同一訊息不要派兩次
         seen[id] = true;
         seenCount++;
         if (seenCount > MAX_SEEN) { seen = {}; seenCount = 0; }
@@ -96,11 +96,11 @@
       });
     }
 
-    // 10 秒內乜都連唔到，先至報錯
+    // 10 秒內甚麼都連不到，先至報錯
     watchdogTimer = setTimeout(function () {
       watchdogTimer = null;
       if (!connected && !ended && opts.onError) {
-        try { opts.onError(new Error('連唔到中轉伺服器，請檢查網絡再試')); } catch (e) {}
+        try { opts.onError(new Error('連不到中轉伺服器，請檢查網絡再試')); } catch (e) {}
       }
     }, CONNECT_WATCHDOG_MS);
 

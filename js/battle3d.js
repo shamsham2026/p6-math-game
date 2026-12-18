@@ -2,8 +2,8 @@
  * Battle3D — 小六數學競技場 3D 對戰
  * - 3D 角色選擇（純 CSS/SVG 渲染，零外部素材，iPad 友善）
  * - 單人對戰 AI（沿用雙人對賽同一條 Game.submitVersus 計分路徑）
- * - 對戰排行榜（本機 localStorage，分課題）
- * 注意：出題一律沿用 Topics.generateRound 隨機生成，呢度唔掂題庫。
+ * - 對戰排走榜（本機 localStorage，分課題）
+ * 注意：出題一律沿用 Topics.generateRound 隨機生成，這裏不正確題庫。
  */
 (function (global) {
   'use strict';
@@ -12,7 +12,7 @@
   var BOARD_KEY = 'p6-battle-board-v1';
   var BOARD_MAX = 100;
 
-  /* 6 個 3D 角色：全部暖黃主調，唔用藍色（小六全黃規則） */
+  /* 6 個 3D 角色：全部暖黃主調，不用藍色（小六全黃規則） */
   var CHARACTERS = [
     { id: 'sprout', name: '小芽', title: '闖關小芽 · 必殺：光合連擊', body: '#65a30d', light: '#a3e635', dark: '#3f6212', shape: 'sprout', hp: '綠' },
     { id: 'lion', name: '黃金獅', title: '草原之王 · 必殺：黃金吼', body: '#f59e0b', light: '#fde68a', dark: '#b45309', shape: 'lion', hp: '金' },
@@ -189,7 +189,7 @@
     return { value: ok ? correctValue(q) : wrongValue(q), delayMs: delayMs, willBeCorrect: ok };
   }
 
-  /* ---- 3D 對戰舞台：mount 一次，之後只更新數字/狀態，唔會每秒重畫 ---- */
+  /* ---- 3D 對戰舞台：mount 一次，之後只更新數字/狀態，不會每秒重畫 ---- */
   function stageHtml(d) {
     var a = d.a, b = d.b;
     var pctA = Math.min(100, Math.round((a.correct / Math.max(d.totalQ, 1)) * 100));
@@ -258,7 +258,7 @@
       if (d.finished) {
         status.textContent = d.winner == null ? '平手！' : (d.winner === 0 ? d.a.name + ' 勝出！' : d.b.name + ' 勝出！');
       } else if (d.aiThinking) {
-        status.textContent = 'AI 諗緊…';
+        status.textContent = 'AI 想緊…';
         status.classList.add('thinking');
       } else {
         status.textContent = '答啱就出招！連擊越多，分越高。';
@@ -279,7 +279,7 @@
     root.removeAttribute('data-b3d-key');
   }
 
-  /* ---- 對戰排行榜（本機，分課題） ---- */
+  /* ---- 對戰排走榜（本機，分課題） ---- */
   function loadBoard() {
     try {
       var raw = localStorage.getItem(BOARD_KEY);

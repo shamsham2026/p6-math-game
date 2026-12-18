@@ -132,12 +132,12 @@
       });
       return GH.choiceQ(
         'ratio',
-        GH.lead(st.a + ' : ' + st.b + ' 的比值是幾多？'),
+        GH.lead(st.a + ' : ' + st.b + ' 的比值是多少？'),
         correct,
         choices,
         {
           answerHtml: askFrac ? Frac.html(st.f[0], st.f[1]) : GH.esc(st.dec),
-          guide: guide('比值即係前項除以後項：' + st.a + ' ÷ ' + st.b + ' 是幾多？',
+          guide: guide('比值即是前項除以後項：' + st.a + ' ÷ ' + st.b + ' 是多少？',
             'fill', U.roundTo(st.a / st.b, 2),
             '對了！比值就是這個數。',
             st.a + ' : ' + st.b + ' 的比值是 ' + st.a + ' ÷ ' + st.b + ' = ' + (askFrac ? Frac.html(st.f[0], st.f[1]) : st.dec) + '。')
@@ -160,7 +160,7 @@
       GH.lead('求 ? 的值：' + show),
       ans,
       {
-        guide: guide('兩個比相等，前項和後項同時乘幾多？',
+        guide: guide('兩個比相等，前項和後項同時乘多少？',
           'fill', mult,
           '對了！前項和後項同時乘 ' + mult + '。',
           r[0] + ' : ' + r[1] + ' 同時乘 ' + mult + '，? = ' + ans + '。')
@@ -173,7 +173,7 @@
     var kind = U.randInt(1, 4);
 
     if (kind === 4) {
-      // Pre-S1 等值比：邊個比同目標比相等？
+      // Pre-S1 等值比：哪一個比同目標比相等？
       var a = U.randInt(2, 9), b = U.randInt(2, 9);
       var g = Frac.gcd(a, b); a = a / g; b = b / g;
       if (a === b) { a = 2; b = 3; }
@@ -195,7 +195,7 @@
       return GH.choiceQ('ratio',
         GH.lead('等值比：') + GH.expr('以下哪個比與 ' + a + ' : ' + b + ' 相等？'),
         correctText, U.shuffle(choices),
-        { guide: guide('等值比即係前項後項同乘一個數：將 ' + a + ' : ' + b + ' 的前項同後項同乘幾多，先至係 ' + correctText + '？', 'fill', mult, '對了！', correctText + ' = ' + a + ' : ' + b + '（前項後項同乘 ' + mult + '）。') });
+        { guide: guide('等值比即是前項後項同乘一個數：將 ' + a + ' : ' + b + ' 的前項同後項同乘多少，先至是 ' + correctText + '？', 'fill', mult, '對了！', correctText + ' = ' + a + ' : ' + b + '（前項後項同乘 ' + mult + '）。') });
     }
 
     if (kind === 1) {
@@ -210,10 +210,10 @@
       var name = GH.name();
       return GH.fillQ(
         'ratio',
-        (D ? D.barModelSvg([{ label: '弟弟 ' + rr[0] + ' 份', value: rr[0] }, { label: '妹妹 ' + rr[1] + ' 份', value: rr[1] }]) : '') + GH.word(name + '有 ' + total + ' 元，按 ' + rr[0] + ' : ' + rr[1] + ' 分給弟弟和妹妹，' + (askFirst ? '弟弟' : '妹妹') + '可得幾多蚊？'),
+        (D ? D.barModelSvg([{ label: '弟弟 ' + rr[0] + ' 份', value: rr[0] }, { label: '妹妹 ' + rr[1] + ' 份', value: rr[1] }]) : '') + GH.word(name + '有 ' + total + ' 元，按 ' + rr[0] + ' : ' + rr[1] + ' 分給弟弟和妹妹，' + (askFirst ? '弟弟' : '妹妹') + '可得多少元？'),
         ans,
         {
-          guide: guide('先求一份是幾多：' + total + ' ÷ ' + parts + ' 是幾多？',
+          guide: guide('先求一份是多少：' + total + ' ÷ ' + parts + ' 是多少？',
             'fill', per,
             '對了！一份是 ' + per + ' 元。',
             total + ' ÷ (' + rr[0] + ' ＋ ' + rr[1] + ') = ' + per + ' 元一份，' + (askFirst ? '弟弟' : '妹妹') + '得 ' + (askFirst ? rr[0] : rr[1]) + ' 份，共 ' + ans + ' 元。')
@@ -230,10 +230,10 @@
       var ans2 = knownFirst ? r2[1] * per2 : r2[0] * per2;
       return GH.fillQ(
         'ratio',
-        GH.word('甲和乙的錢之比是 ' + r2[0] + ' : ' + r2[1] + '，' + (knownFirst ? '甲' : '乙') + '有 ' + knownVal + ' 元，' + (knownFirst ? '乙' : '甲') + '有幾多蚊？'),
+        GH.word('甲和乙的錢之比是 ' + r2[0] + ' : ' + r2[1] + '，' + (knownFirst ? '甲' : '乙') + '有 ' + knownVal + ' 元，' + (knownFirst ? '乙' : '甲') + '有多少元？'),
         ans2,
         {
-          guide: guide('先求一份是幾多：' + knownVal + ' ÷ ' + (knownFirst ? r2[0] : r2[1]) + ' 是幾多？',
+          guide: guide('先求一份是多少：' + knownVal + ' ÷ ' + (knownFirst ? r2[0] : r2[1]) + ' 是多少？',
             'fill', per2,
             '對了！一份是 ' + per2 + ' 元。',
             '一份是 ' + knownVal + ' ÷ ' + (knownFirst ? r2[0] : r2[1]) + ' = ' + per2 + ' 元，' + (knownFirst ? '乙' : '甲') + '有 ' + (knownFirst ? r2[1] : r2[0]) + ' × ' + per2 + ' = ' + ans2 + ' 元。')
@@ -248,10 +248,10 @@
     var askBoys = U.randInt(0, 1) === 1;
     return GH.fillQ(
       'ratio',
-      GH.word('一個班男女生的比是 ' + r3[0] + ' : ' + r3[1] + '，' + (askBoys ? '男生有 ' + boys + ' 人，女生有幾多人？' : '女生有 ' + girls + ' 人，男生有幾多人？')),
+      GH.word('一個班男女生的比是 ' + r3[0] + ' : ' + r3[1] + '，' + (askBoys ? '男生有 ' + boys + ' 人，女生有多少人？' : '女生有 ' + girls + ' 人，男生有多少人？')),
       askBoys ? girls : boys,
       {
-        guide: guide('先求一份是幾多人：' + (askBoys ? boys : girls) + ' ÷ ' + (askBoys ? r3[0] : r3[1]) + ' 是幾多？',
+        guide: guide('先求一份是多少人：' + (askBoys ? boys : girls) + ' ÷ ' + (askBoys ? r3[0] : r3[1]) + ' 是多少？',
           'fill', per3,
           '對了！一份是 ' + per3 + ' 人。',
           '一份是 ' + per3 + ' 人，' + (askBoys ? '女生' : '男生') + '有 ' + (askBoys ? r3[1] : r3[0]) + ' × ' + per3 + ' = ' + (askBoys ? girls : boys) + ' 人。')
@@ -275,10 +275,10 @@
       var ans = rr[idx] * per;
       return GH.fillQ(
         'ratio',
-        (D ? D.barModelSvg([{ label: '甲 ' + rr[0] + ' 份', value: rr[0] }, { label: '乙 ' + rr[1] + ' 份', value: rr[1] }, { label: '丙 ' + rr[2] + ' 份', value: rr[2] }]) : '') + GH.word('甲、乙、丙三人按 ' + rr[0] + ' : ' + rr[1] + ' : ' + rr[2] + ' 分 ' + total + ' 元，' + names[idx] + '可得幾多蚊？'),
+        (D ? D.barModelSvg([{ label: '甲 ' + rr[0] + ' 份', value: rr[0] }, { label: '乙 ' + rr[1] + ' 份', value: rr[1] }, { label: '丙 ' + rr[2] + ' 份', value: rr[2] }]) : '') + GH.word('甲、乙、丙三人按 ' + rr[0] + ' : ' + rr[1] + ' : ' + rr[2] + ' 分 ' + total + ' 元，' + names[idx] + '可得多少元？'),
         ans,
         {
-          guide: guide('先求一份是幾多：' + total + ' ÷ ' + parts + ' 是幾多？',
+          guide: guide('先求一份是多少：' + total + ' ÷ ' + parts + ' 是多少？',
             'fill', per,
             '對了！一份是 ' + per + ' 元。',
             total + ' ÷ (' + rr[0] + ' ＋ ' + rr[1] + ' ＋ ' + rr[2] + ') = ' + per + ' 元一份，' + names[idx] + '得 ' + rr[idx] + ' 份，共 ' + ans + ' 元。')
@@ -294,11 +294,11 @@
       var realKm = U.roundTo(realCm / 100000, 2);
       return GH.fillQ(
         'ratio',
-        GH.word('地圖的比例尺是 1 : ' + scale + '，圖上兩地相距 ' + cm + ' 厘米，實際距離是幾多公里？'),
+        GH.word('地圖的比例尺是 1 : ' + scale + '，圖上兩地相距 ' + cm + ' 厘米，實際距離是多少公里？'),
         realKm,
         {
           inputMode: 'decimal',
-          guide: guide('實際距離 = 圖上距離 × 比例尺的分母：' + cm + ' × ' + scale + ' 是幾多厘米？',
+          guide: guide('實際距離 = 圖上距離 × 比例尺的分母：' + cm + ' × ' + scale + ' 是多少厘米？',
             'fill', realCm,
             '對了！再將厘米化為公里（除以 100000）。',
             cm + ' × ' + scale + ' = ' + realCm + ' 厘米 = ' + realKm + ' 公里。')
@@ -313,10 +313,10 @@
     var askJuice = U.randInt(0, 1) === 1;
     return GH.fillQ(
       'ratio',
-      GH.word('沖果汁時，果汁和水的比是 ' + r3[0] + ' : ' + r3[1] + '，' + (askJuice ? '用了果汁 ' + juice + ' 毫升，需要幾多毫升水？' : '用了水 ' + water + ' 毫升，需要幾多毫升果汁？')),
+      GH.word('沖果汁時，果汁和水的比是 ' + r3[0] + ' : ' + r3[1] + '，' + (askJuice ? '用了果汁 ' + juice + ' 毫升，需要多少毫升水？' : '用了水 ' + water + ' 毫升，需要多少毫升果汁？')),
       askJuice ? water : juice,
       {
-        guide: guide('先求一份是幾多毫升：' + (askJuice ? juice : water) + ' ÷ ' + (askJuice ? r3[0] : r3[1]) + ' 是幾多？',
+        guide: guide('先求一份是多少毫升：' + (askJuice ? juice : water) + ' ÷ ' + (askJuice ? r3[0] : r3[1]) + ' 是多少？',
           'fill', per3,
           '對了！一份是 ' + per3 + ' 毫升。',
           '一份是 ' + per3 + ' 毫升，' + (askJuice ? '水' : '果汁') + '要 ' + (askJuice ? r3[1] : r3[0]) + ' × ' + per3 + ' = ' + (askJuice ? water : juice) + ' 毫升。')
@@ -345,7 +345,7 @@
           placeholder: '例如 2:3:4',
           answerHtml: GH.esc(A + ' : ' + B + ' : ' + C),
           accept: ratio3Accept(A, B, C),
-          guide: guide('先將乙的兩份化為相同：' + b1 + ' 和 ' + b2 + ' 的最小公倍數是幾多？',
+          guide: guide('先將乙的兩份化為相同：' + b1 + ' 和 ' + b2 + ' 的最小公倍數是多少？',
             'fill', l,
             '對了！乙化為 ' + l + ' 份。',
             '乙的最小公倍數是 ' + l + '；甲 : 乙 : 丙 = ' + A + ' : ' + B + ' : ' + C + '。')
@@ -363,11 +363,11 @@
       var tr = U.pick(triples);
       return GH.fillQ(
         'ratio',
-        GH.word('地圖的比例尺是 1 : ' + tr[1] + '，兩地實際相距 ' + tr[0] + ' 公里，圖上兩地相距幾多厘米？'),
+        GH.word('地圖的比例尺是 1 : ' + tr[1] + '，兩地實際相距 ' + tr[0] + ' 公里，圖上兩地相距多少厘米？'),
         tr[2],
         {
           inputMode: 'decimal',
-          guide: guide('先將公里化為厘米：' + tr[0] + ' 公里 = 幾多厘米？',
+          guide: guide('先將公里化為厘米：' + tr[0] + ' 公里 = 多少厘米？',
             'fill', tr[0] * 100000,
             '對了！再除以比例尺的分母。',
             tr[0] + ' 公里 = ' + (tr[0] * 100000) + ' 厘米；圖上距離 = ' + (tr[0] * 100000) + ' ÷ ' + tr[1] + ' = ' + tr[2] + ' 厘米。')
@@ -383,12 +383,12 @@
       var total = (rr[0] + rr[1]) * per;
       return GH.fillQ(
         'ratio',
-        GH.word('甲和乙的錢之比是 ' + rr[0] + ' : ' + rr[1] + '，甲比乙多 ' + diff + ' 元，兩人共有幾多蚊？'),
+        GH.word('甲和乙的錢之比是 ' + rr[0] + ' : ' + rr[1] + '，甲比乙多 ' + diff + ' 元，兩人共有多少元？'),
         total,
         {
-          guide: guide('甲比乙多幾多份？',
+          guide: guide('甲比乙多多少份？',
             'fill', rr[0] - rr[1],
-            '對了！' + (rr[0] - rr[1]) + ' 份是 ' + diff + ' 元，一份是幾多？',
+            '對了！' + (rr[0] - rr[1]) + ' 份是 ' + diff + ' 元，一份是多少？',
             '一份是 ' + diff + ' ÷ ' + (rr[0] - rr[1]) + ' = ' + per + ' 元；兩人共有 ' + (rr[0] + rr[1]) + ' × ' + per + ' = ' + total + ' 元。')
         }
       );
@@ -410,7 +410,7 @@
       {
         inputMode: 'decimal',
         unitText: '%',
-        guide: guide('先求一份是幾多：' + total3 + ' ÷ ' + parts3 + ' 是幾多？',
+        guide: guide('先求一份是多少：' + total3 + ' ÷ ' + parts3 + ' 是多少？',
           'fill', per3,
           '對了！' + names3[idx3] + '得 ' + share3 + ' 元，再求百分率。',
           names3[idx3] + '得 ' + share3 + ' 元，佔總數 ' + share3 + ' ÷ ' + total3 + ' = ' + pct3 + '%。')

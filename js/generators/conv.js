@@ -82,7 +82,7 @@
       return decQ(
         (D ? D.numberLineSvg(0, 2, [{ pos: 0, label: '0' }, { pos: 1, label: '1' }, { pos: 2, label: '2' }, { pos: dv, label: null }]) : '') + GH.lead('把分數化為小數：') + GH.expr(fracHtml(a, d) + ' = ?'),
         dv,
-        guide('分子除以分母：' + a + ' ÷ ' + d + ' 是幾多？',
+        guide('分子除以分母：' + a + ' ÷ ' + d + ' 是多少？',
           'fill', r3(dv),
           '對了！分子除以分母就是小數。',
           fracHtml(a, d) + ' = ' + a + ' ÷ ' + d + ' = ' + dv + '。')
@@ -94,7 +94,7 @@
     return decQ(
       (D ? D.numberLineSvg(0, 1, [{ pos: 0, label: '0' }, { pos: 0.5, label: '0.5' }, { pos: 1, label: '1' }, { pos: p / 100, label: null }]) : '') + GH.lead('把百分數化為小數：') + GH.expr(p + '% = ?'),
       p / 100,
-      guide(p + '% 即是 ' + p + ' ÷ 100，小數點要向左移幾多位？',
+      guide(p + '% 即是 ' + p + ' ÷ 100，小數點要向左移多少位？',
         'mc', '2',
         '對了！除以 100，小數點向左移兩位。',
         p + '% = ' + p + ' ÷ 100 = ' + (p / 100) + '。',
@@ -121,7 +121,7 @@
         tries++;
         var wp = U.pick(pairs);
         if (wp[0] === tp[0] && wp[1] === tp[1]) continue;
-        if (Math.abs(wp[0] / wp[1] - tp[2]) < 1e-9) continue; // 數值相等就唔算錯
+        if (Math.abs(wp[0] / wp[1] - tp[2]) < 1e-9) continue; // 數值相等就不算錯
         var wVal = tp[2] + '=' + wp[0] + '/' + wp[1];
         var wHtml = tp[2] + ' = ' + fracHtml(wp[0], wp[1]);
         if (wrongs.some(function (w) { return w.value === wVal; })) continue;
@@ -133,7 +133,7 @@
       return GH.choiceQ('conv',
         GH.lead('判斷：') + GH.expr('以下哪句等式正確？'),
         correctVal, U.shuffle(choices),
-        { guide: guide('將分數化小數再比較：' + fracHtml(tp[0], tp[1]) + ' 等於幾多？', 'fill', tp[2], '對了！', '正確的是 ' + correctHtml + '。'), answerHtml: correctHtml });
+        { guide: guide('將分數化小數再比較：' + fracHtml(tp[0], tp[1]) + ' 等於多少？', 'fill', tp[2], '對了！', '正確的是 ' + correctHtml + '。'), answerHtml: correctHtml });
     }
 
     if (kind === 1) {
@@ -146,7 +146,7 @@
       return fracQ(
         GH.lead('把百分數化為最簡分數：') + GH.expr('把 ' + pp + '% 化為最簡分數。'),
         0, sn, sd,
-        guide(pp + '% = ' + pp + '/100，分子和分母的最大公因數是幾多？',
+        guide(pp + '% = ' + pp + '/100，分子和分母的最大公因數是多少？',
           'fill', g,
           '對了！分子和分母同除以 ' + g + ' 約分。',
           pp + '% = ' + pp + '/100，分子和分母同除以 ' + g + '，化為最簡分數 ' + fracHtml(sn, sd) + '。')
@@ -169,7 +169,7 @@
       return fracQ(
         (D ? D.numberLineSvg(0, 1, [{ pos: 0, label: '0' }, { pos: 0.5, label: '0.5' }, { pos: 1, label: '1' }, { pos: c[0], label: null }]) : '') + GH.lead('把小數化為最簡分數：') + GH.expr('把 ' + c[0] + ' 化為最簡分數。'),
         0, c[1], c[2],
-        guide(c[0] + ' 即是幾多分之幾？（先寫成 ' + stepNum + '/' + denom + ' 再約分）',
+        guide(c[0] + ' 即是多少分之幾？（先寫成 ' + stepNum + '/' + denom + ' 再約分）',
           'fill', stepNum,
           '對了！再約分就得最簡分數。',
           c[0] + ' = ' + fracHtml(c[1], c[2]) + '。')
@@ -187,7 +187,7 @@
     return decQ(
       (D ? D.numberLineSvg(0, 100, [{ pos: 0, label: '0%' }, { pos: 50, label: '50%' }, { pos: 100, label: '100%' }, { pos: f[2], label: null }]) : '') + GH.lead('把分數化為百分數：') + GH.expr(fracHtml(f[0], f[1]) + ' = ?%'),
       f[2],
-      guide('先把分母化為 100：' + fracHtml(f[0], f[1]) + ' = 幾多 /100？',
+      guide('先把分母化為 100：' + fracHtml(f[0], f[1]) + ' = 多少 /100？',
         'fill', f[2],
         '對了！分母是 100，分子就是百分數。',
         fracHtml(f[0], f[1]) + ' = ' + f[2] + '/100 = ' + f[2] + '%。')
@@ -206,7 +206,7 @@
       return decQ(
         (D ? D.numberLineSvg(0, 1, [{ pos: 0, label: '0' }, { pos: 0.5, label: '0.5' }, { pos: 1, label: '1' }, { pos: dv, label: null }]) : '') + GH.lead('把分數化為小數：') + GH.expr(fracHtml(a, d) + ' = ?'),
         dv,
-        guide('分子除以分母：' + a + ' ÷ ' + d + ' 是幾多？',
+        guide('分子除以分母：' + a + ' ÷ ' + d + ' 是多少？',
           'fill', dv,
           '對了！',
           fracHtml(a, d) + ' = ' + a + ' ÷ ' + d + ' = ' + dv + '。')
@@ -225,7 +225,7 @@
       return fracQ(
         (D ? D.numberLineSvg(0, 1, [{ pos: 0, label: '0' }, { pos: 0.5, label: '0.5' }, { pos: 1, label: '1' }, { pos: c[0], label: null }]) : '') + GH.lead('把小數化為最簡分數：') + GH.expr('把 ' + c[0] + ' 化為最簡分數。'),
         0, c[1], c[2],
-        guide(c[0] + ' 寫成分數（分母 1000 或 100），分子和分母同除以幾多？',
+        guide(c[0] + ' 寫成分數（分母 1000 或 100），分子和分母同除以多少？',
           'fill', Frac.gcd(Math.round(c[0] * 1000), 1000),
           '對了！約分後就是最簡分數。',
           c[0] + ' = ' + fracHtml(c[1], c[2]) + '。')
@@ -243,7 +243,7 @@
     return fracQ(
       GH.lead('把小數化為帶分數：') + GH.expr('把 ' + c2[0] + ' 化為帶分數。'),
       c2[1], c2[2], c2[3],
-      guide(c2[0] + ' 的整數部分是幾多？小數部分化為分數是幾多？',
+      guide(c2[0] + ' 的整數部分是多少？小數部分化為分數是多少？',
         'fill', c2[1],
         '對了！整數部分不變，小數部分化為分數再約分。',
         c2[0] + ' = ' + fracHtml(c2[2], c2[3], c2[1]) + '。')
@@ -295,7 +295,7 @@
       return GH.choiceQ('conv',
         GH.lead('三重互化：') + GH.expr('以下哪組「分數＝小數＝百分數」全部相等？'),
         correctVal, U.shuffle(choices),
-        { guide: guide('先將分數化為小數：' + fracHtml(t.f[0], t.f[1]) + ' 等於幾多？', 'fill', Number(t.dec), '對了！再化為百分數。', '正確的是 ' + correctHtml + '。'), answerHtml: correctHtml });
+        { guide: guide('先將分數化為小數：' + fracHtml(t.f[0], t.f[1]) + ' 等於多少？', 'fill', Number(t.dec), '對了！再化為百分數。', '正確的是 ' + correctHtml + '。'), answerHtml: correctHtml });
     }
 
     if (kind === 2) {
@@ -306,7 +306,7 @@
       return decQ(
         (D ? D.numberLineSvg(0, 1, [{ pos: 0, label: '0' }, { pos: 0.5, label: '0.5' }, { pos: 1, label: '1' }, { pos: dv, label: null }]) : '') + GH.lead('把分數化為小數：') + GH.expr(fracHtml(a, d) + ' = ?'),
         dv,
-        guide('分子除以分母：' + a + ' ÷ ' + d + ' 是幾多？',
+        guide('分子除以分母：' + a + ' ÷ ' + d + ' 是多少？',
           'fill', dv,
           '對了！',
           fracHtml(a, d) + ' = ' + a + ' ÷ ' + d + ' = ' + dv + '。')
@@ -324,7 +324,7 @@
       return decQ(
         (D ? D.numberLineSvg(0, 4, [{ pos: 0, label: '0' }, { pos: 1, label: '1' }, { pos: 2, label: '2' }, { pos: 3, label: '3' }, { pos: 4, label: '4' }, { pos: c3[0], label: null }]) : '') + GH.lead('把帶分數化為小數：') + GH.expr(fracHtml(c3[2], c3[3], c3[1]) + ' = ?'),
         c3[0],
-        guide('先將分數部分化為小數：' + fracHtml(c3[2], c3[3]) + ' 等於幾多？',
+        guide('先將分數部分化為小數：' + fracHtml(c3[2], c3[3]) + ' 等於多少？',
           'fill', r3(c3[2] / c3[3]),
           '對了！再加整數部分 ' + c3[1] + '。',
           fracHtml(c3[2], c3[3], c3[1]) + ' = ' + c3[1] + ' + ' + r3(c3[2] / c3[3]) + ' = ' + c3[0] + '。')
@@ -340,7 +340,7 @@
     return fracQ(
       GH.lead('把百分數化為帶分數：') + GH.expr('把 ' + c4[0] + '% 化為帶分數。'),
       c4[1], c4[2], c4[3],
-      guide(c4[0] + '% = ' + c4[0] + '/100：先寫成假分數，再化為帶分數。整數部分是幾多？',
+      guide(c4[0] + '% = ' + c4[0] + '/100：先寫成假分數，再化為帶分數。整數部分是多少？',
         'fill', c4[1],
         '對了！餘下的分數部分要約簡至最簡。',
         c4[0] + '% = ' + fracHtml(c4[2], c4[3], c4[1]) + '。')

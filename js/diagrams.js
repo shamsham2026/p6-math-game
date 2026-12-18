@@ -218,7 +218,7 @@
 
   /**
    * 數線（number line）：由 min 到 max 的橫線，marks 為 [{pos, label}]。
-   * label 為 null 時只畫一個「?」記號（不標答案位，學生要自行求出）。
+   * label 為 null 時只畫一個「?」記號（不標答案位，學生要自走求出）。
    */
   function numberLineSvg(min, max, marks, o) {
     o = o || {};
@@ -251,7 +251,7 @@
     var total = 0;
     segments.forEach(function (s) { total += s.value; });
     /* 塗色規則（Ueda 2026-12-18）：同一題分數圖入面塗色部分全部同一隻色，
-       全平台一致用鮮明橙色；ABCD 選項本身嘅顏色唔受影響。 */
+       全平台一致用鮮明橙色；ABCD 選項本身的顏色不受影響。 */
     var fillColor = '#f97316';
     var x0 = 30, w = 260, y = 62, h = 40;
     var x = x0;
@@ -788,7 +788,7 @@
       body += '<polygon points="' + x1 + ',' + (yF + fh - wh) + ' ' + (x1 + dx) + ',' + (y0 + fh - wh) + ' ' + (x1 + dx) + ',' + (y0 + fh) + ' ' + x1 + ',' + (yF + fh) + '" fill="rgba(59,130,246,0.35)"/>';
     }
     if (o.labels !== false) {
-      // 高標籤放左邊會出界（闊長方體 x0 細），改為底下與闊並排，頂上標長。
+      // 高標籤放左邊會出界（闊長方體 x0 小），改為底下與闊並排，頂上標長。
       if (!o.onlyHeight) {
         body += dimText(x0 + fw / 2 + dx / 2, Math.max(14, y0 - 8), lab('長', l, o.unknown === 'l', lt.depth));
       }
@@ -862,7 +862,7 @@
 
   function solidInner(name) {
     if (name === '正方體') return prismInner(4);
-    if (name === '長方體') return null; // 長方體用 cuboidSvg（長闊高唔同）
+    if (name === '長方體') return null; // 長方體用 cuboidSvg（長闊高不同）
     if (name === '圓柱') return cylinderInner();
     if (name === '圓錐') return coneInner();
     if (name === '球') return sphereInner();
@@ -898,7 +898,7 @@
     return wrap(inner, '圓柱的側面展開');
   }
 
-  /** 紙樣格：'#' 實格、'.' 空格（虛線框，睇到格位）。 */
+  /** 紙樣格：'#' 實格、'.' 空格（虛線框，看到格位）。 */
   function netSvg(rows, cell) {
     cell = cell || 26;
     var w = 0;
@@ -957,7 +957,7 @@
     return wrap(body, '棒形圖');
   }
 
-  /** 象形圖：每類一行圓點符號。 */
+  /** 象形圖：每類一走圓點符號。 */
   function pictogramSvg(labels, counts, symVal) {
     var body = '';
     labels.forEach(function (lab, i) {

@@ -179,7 +179,7 @@
     var item = U.pick(items);
     return tag(GH.fillQ(
       'frac4',
-      (D ? D.barModelSvg([{ label: '送了 ' + part + '/' + d2, value: part }, { label: '餘下 ' + (d2 - part) + '/' + d2, value: d2 - part }]) : '') + GH.word(name + '有 ' + total + ' ' + item + '，送咗 ' + fracHtml(part, d2) + ' 畀朋友，送咗幾多' + item + '？'),
+      (D ? D.barModelSvg([{ label: '送了 ' + part + '/' + d2, value: part }, { label: '餘下 ' + (d2 - part) + '/' + d2, value: d2 - part }]) : '') + GH.word(name + '有 ' + total + ' ' + item + '，送了 ' + fracHtml(part, d2) + ' 給朋友，送了多少' + item + '？'),
       ans2,
       {
         guide: guide('先求 ' + fracHtml(1, d2) + ' 是多少' + item + '？',
@@ -195,7 +195,7 @@
     var kind = U.randInt(1, 5);
 
     if (kind === 5) {
-      // Pre-S1 比較題：邊個分數最大？
+      // Pre-S1 比較題：哪一個分數最大？
       var fracs = [];
       var seenF = {};
       var tries = 0;
@@ -215,11 +215,11 @@
       return tag(GH.choiceQ('frac4',
         GH.lead('比較大小：') + GH.expr('以下哪個分數最大？'),
         best.n + '/' + best.d, U.shuffle(choices),
-        { guide: guide('將分數化成同分母（或化小數）再比較：最大嗰個大約係幾多？', 'fill', Math.round(maxV * 100) / 100, '對了！', '最大的是 ' + Frac.html(best.n, best.d) + '。'), answerHtml: Frac.html(best.n, best.d) }), 'frac-compare');
+        { guide: guide('將分數化成同分母（或化小數）再比較：最大那一個大約是多少？', 'fill', Math.round(maxV * 100) / 100, '對了！', '最大的是 ' + Frac.html(best.n, best.d) + '。'), answerHtml: Frac.html(best.n, best.d) }), 'frac-compare');
     }
 
     if (kind === 1) {
-      // 異分母加減（小公倍數細）
+      // 異分母加減（小公倍數小）
       var pairs = [[2, 4], [3, 6], [4, 8], [2, 6], [3, 9], [5, 10], [4, 12], [6, 12], [2, 8], [3, 12]];
       var pr = U.pick(pairs);
       var d1 = pr[0], d2 = pr[1];
@@ -264,7 +264,7 @@
       return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr(fracHtml(nA, dA) + ' × ' + fracHtml(nB, dB) + ' = ?'),
         ans2,
-        guide('分數乘分數，分子乘分子，分母乘分母：分子是幾多？',
+        guide('分數乘分數，分子乘分子，分母乘分母：分子是多少？',
           'fill', nA * nB,
           '對了！分子是 ' + (nA * nB) + '，分母是 ' + (dA * dB) + '。',
           fracHtml(nA, dA) + ' × ' + fracHtml(nB, dB) + ' = ' + fracHtml(nA * nB, dA * dB) + '，約簡後是 ' + Frac.html(res.n, res.d) + '。')
@@ -292,7 +292,7 @@
       return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr(fracHtml(st.a[0], st.a[1]) + ' ÷ ' + fracHtml(st.b[0], st.b[1]) + ' = ?'),
         ans3,
-        guide('分數除法要將除數倒轉再相乘：' + fracHtml(st.b[0], st.b[1]) + ' 倒轉後是幾多？',
+        guide('分數除法要將除數倒轉再相乘：' + fracHtml(st.b[0], st.b[1]) + ' 倒轉後是多少？',
           'mc', 'inv',
           '對了！除數倒轉後再相乘。',
           fracHtml(st.a[0], st.a[1]) + ' ÷ ' + fracHtml(st.b[0], st.b[1]) + ' = ' + fracHtml(st.a[0], st.a[1]) + ' × ' + fracHtml(st.b[1], st.b[0]) + ' = ' + Frac.html(st.r[0], st.r[1]) + '。',
@@ -312,13 +312,13 @@
     var nm = GH.name();
     return tag(GH.fillQ(
       'frac4',
-      (D ? D.barModelSvg([{ label: '用咗 ' + used + '/' + d4, value: used }, { label: '餘下 ' + (d4 - used) + '/' + d4, value: d4 - used }]) : '') + GH.word('一條繩長 ' + total4 + ' 米，' + nm + '用咗 ' + fracHtml(used, d4) + '，仲剩幾多米？'),
+      (D ? D.barModelSvg([{ label: '用了 ' + used + '/' + d4, value: used }, { label: '餘下 ' + (d4 - used) + '/' + d4, value: d4 - used }]) : '') + GH.word('一條繩長 ' + total4 + ' 米，' + nm + '用了 ' + fracHtml(used, d4) + '，還剩多少米？'),
       left,
       {
-        guide: guide('先求用咗幾多米：' + total4 + ' × ' + fracHtml(used, d4) + ' 是幾多？',
+        guide: guide('先求用了多少米：' + total4 + ' × ' + fracHtml(used, d4) + ' 是多少？',
           'fill', total4 * used / d4,
-          '對了！用咗 ' + (total4 * used / d4) + ' 米。',
-          '用咗 ' + total4 + ' × ' + fracHtml(used, d4) + ' = ' + (total4 * used / d4) + ' 米，' + total4 + ' − ' + (total4 * used / d4) + ' = ' + left + ' 米。')
+          '對了！用了 ' + (total4 * used / d4) + ' 米。',
+          '用了 ' + total4 + ' × ' + fracHtml(used, d4) + ' = ' + (total4 * used / d4) + ' 米，' + total4 + ' − ' + (total4 * used / d4) + ' = ' + left + ' 米。')
       }
     ), 'frac-part');
   }
@@ -340,7 +340,7 @@
       return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr(fracHtml(wn, wd, ww) + ' × ' + fracHtml(nB5, dB5) + ' = ?'),
         ans5,
-        guide('帶分數乘法要先化為假分數：' + fracHtml(wn, wd, ww) + ' 化為假分數，分子是幾多？',
+        guide('帶分數乘法要先化為假分數：' + fracHtml(wn, wd, ww) + ' 化為假分數，分子是多少？',
           'fill', num1,
           '對了！假分數是 ' + fracHtml(num1, wd) + '，再相乘。',
           fracHtml(wn, wd, ww) + ' × ' + fracHtml(nB5, dB5) + ' = ' + fracHtml(num1, wd) + ' × ' + fracHtml(nB5, dB5) + ' = ' + Frac.html(res5.n, res5.d) + '。')
@@ -390,7 +390,7 @@
       return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr(fracHtml(nA, dA) + ' × ' + fracHtml(nB, dB) + ' = ?'),
         ans2,
-        guide('分子乘分子是幾多？',
+        guide('分子乘分子是多少？',
           'fill', nA * nB,
           '對了！分子是 ' + (nA * nB) + '，分母是 ' + (dA * dB) + '。',
           fracHtml(nA, dA) + ' × ' + fracHtml(nB, dB) + ' = ' + fracHtml(nA * nB, dA * dB) + '，約簡後是 ' + Frac.html(res.n, res.d) + '。')
@@ -414,12 +414,12 @@
       var totalRead = read1 + read2;
       return tag(GH.fillQ(
         'frac4',
-        GH.word('一本書有 ' + pages + ' 頁，小明第一日睇咗 ' + fracHtml(first, dA3) + '，第二日再睇剩低嘅 ' + fracHtml(second, dB3) + '，兩日合共睇咗幾多頁？'),
+        GH.word('一本書有 ' + pages + ' 頁，小明第一日看了 ' + fracHtml(first, dA3) + '，第二日再看剩低的 ' + fracHtml(second, dB3) + '，兩日合共看了多少頁？'),
         totalRead,
         {
-          guide: guide('第一日睇咗幾多頁？',
+          guide: guide('第一日看了多少頁？',
             'fill', read1,
-            '對了！第一日睇咗 ' + read1 + ' 頁。',
+            '對了！第一日看了 ' + read1 + ' 頁。',
             '第一日：' + pages + ' × ' + fracHtml(first, dA3) + ' = ' + read1 + ' 頁；剩低 ' + rest + ' 頁，第二日：' + rest + ' × ' + fracHtml(second, dB3) + ' = ' + read2 + ' 頁；合共 ' + read1 + ' ＋ ' + read2 + ' = ' + totalRead + ' 頁。')
         }
       ), 'frac-part');
@@ -447,11 +447,11 @@
     wrongs.forEach(function (w) { choices.push({ value: w, label: w }); });
     return tag(GH.choiceQ(
       'frac4',
-      GH.lead(fracHtml(c.f[0], c.f[1]) + ' 等於' + (askPct ? '百分之幾' : '邊個小數') + '？'),
+      GH.lead(fracHtml(c.f[0], c.f[1]) + ' 等於' + (askPct ? '百分之幾' : '哪一個小數') + '？'),
       correct,
       choices,
       {
-        guide: guide('分數化' + (askPct ? '百分數' : '小數') + '，要先將分母化成幾多？',
+        guide: guide('分數化' + (askPct ? '百分數' : '小數') + '，要先將分母化成多少？',
           'mc', 'hundred',
           '對了！分母化成 100（百分數）或用除法計出小數。',
           fracHtml(c.f[0], c.f[1]) + ' = ' + c.dec + ' = ' + c.pct + '。',
@@ -481,7 +481,7 @@
       return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr('(' + fracHtml(n1, d1) + ' ＋ ' + fracHtml(n2, d2) + ') × ' + lcm + ' − ' + fracHtml(n3, d3) + ' = ?'),
         ans,
-        guide('括號先算：' + fracHtml(n1, d1) + ' ＋ ' + fracHtml(n2, d2) + ' 通分母後，分子之和是幾多？',
+        guide('括號先算：' + fracHtml(n1, d1) + ' ＋ ' + fracHtml(n2, d2) + ' 通分母後，分子之和是多少？',
           'fill', v,
           '對了！括號內是 ' + fracHtml(v, lcm) + '。',
           '(' + fracHtml(n1, d1) + ' ＋ ' + fracHtml(n2, d2) + ') × ' + lcm + ' = ' + v + '；' + v + ' − ' + fracHtml(n3, d3) + ' = ' + Frac.html(ans.n, ans.d, { whole: ans.whole || undefined }) + '。')
@@ -504,7 +504,7 @@
       return tag(fracFillQ(
         GH.lead('計算下列算式：') + GH.expr(fracHtml(wn, wd, ww) + ' ' + (isMul ? '×' : '÷') + ' ' + fracHtml(nB, dB) + ' = ?'),
         ans2,
-        guide('帶分數乘除要先化為假分數：' + fracHtml(wn, wd, ww) + ' 化為假分數，分子是幾多？',
+        guide('帶分數乘除要先化為假分數：' + fracHtml(wn, wd, ww) + ' 化為假分數，分子是多少？',
           'fill', num1,
           '對了！假分數是 ' + fracHtml(num1, wd) + '。',
           fracHtml(wn, wd, ww) + ' ' + (isMul ? '×' : '÷') + ' ' + fracHtml(nB, dB) + ' = ' + Frac.html(res.n, res.d) + '。')
@@ -523,13 +523,13 @@
     var left = rem1 - used2;
     return tag(GH.fillQ(
       'frac4',
-      GH.word('一條繩長 ' + total + ' 米，小明先用去 ' + fracHtml(f1[0], f1[1]) + '，再用去餘下的 ' + fracHtml(f2[0], f2[1]) + '，仲剩幾多米？'),
+      GH.word('一條繩長 ' + total + ' 米，小明先用去 ' + fracHtml(f1[0], f1[1]) + '，再用去餘下的 ' + fracHtml(f2[0], f2[1]) + '，還剩多少米？'),
       left,
       {
-        guide: guide('第一次用去後剩幾多米？',
+        guide: guide('第一次用去後剩多少米？',
           'fill', rem1,
           '對了！剩 ' + rem1 + ' 米。',
-          '第一次用去後剩 ' + total + ' × ' + fracHtml(f1[1] - f1[0], f1[1]) + ' = ' + rem1 + ' 米；第二次用去 ' + rem1 + ' × ' + fracHtml(f2[0], f2[1]) + ' = ' + used2 + ' 米；仲剩 ' + rem1 + ' − ' + used2 + ' = ' + left + ' 米。')
+          '第一次用去後剩 ' + total + ' × ' + fracHtml(f1[1] - f1[0], f1[1]) + ' = ' + rem1 + ' 米；第二次用去 ' + rem1 + ' × ' + fracHtml(f2[0], f2[1]) + ' = ' + used2 + ' 米；還剩 ' + rem1 + ' − ' + used2 + ' = ' + left + ' 米。')
       }
     ), 'frac-part');
   }

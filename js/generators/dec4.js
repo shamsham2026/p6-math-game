@@ -58,7 +58,7 @@
       return tag(decQ(
         GH.lead('計算下列算式：') + GH.expr(x + ' × ' + mult + ' = ?'),
         ans4,
-        guide('小數 × ' + mult + '，小數點向右移幾多位？',
+        guide('小數 × ' + mult + '，小數點向右移多少位？',
           'fill', shift,
           '對了！小數點向右移 ' + shift + ' 位。',
           x + ' × ' + mult + ' = ' + ans4 + '。')
@@ -98,7 +98,7 @@
       return tag(decQ(
         (D ? D.verticalMul(x, m) : '') + GH.lead('計算下列算式：') + GH.expr(x + ' × ' + m + ' = ?'),
         ans2,
-        guide('先當整數計：' + String(x).replace('.', '') + ' × ' + m + ' 是幾多？',
+        guide('先當整數計：' + String(x).replace('.', '') + ' × ' + m + ' 是多少？',
           'fill', Math.round(x * 10) * m,
           '對了！' + x + ' 有一位小數，所以答案都有一位小數。',
           x + ' × ' + m + ' = ' + ans2 + '。')
@@ -112,7 +112,7 @@
     return tag(decQ(
       (D ? D.divBracket(d, num) : '') + GH.lead('計算下列算式：') + GH.expr(num + ' ÷ ' + d + ' = ?'),
       q,
-      guide('先當整數計：' + String(num).replace('.', '') + ' ÷ ' + d + ' 是幾多？',
+      guide('先當整數計：' + String(num).replace('.', '') + ' ÷ ' + d + ' 是多少？',
         'fill', Math.round(num * 10) / d,
         '對了！再點上小數點。',
         num + ' ÷ ' + d + ' = ' + q + '。')
@@ -135,7 +135,7 @@
       return tag(decQ(
         GH.lead('計算下列算式：') + GH.expr(x5 + ' ÷ ' + div + ' = ?'),
         ans5,
-        guide('小數 ÷ ' + div + '，小數點向左移幾多位？',
+        guide('小數 ÷ ' + div + '，小數點向左移多少位？',
           'fill', shift5,
           '對了！小數點向左移 ' + shift5 + ' 位。',
           x5 + ' ÷ ' + div + ' = ' + ans5 + '。')
@@ -143,7 +143,7 @@
     }
 
     if (kind === 4) {
-      // Pre-S1 比較題：四個小數算式，邊個答案最大？
+      // Pre-S1 比較題：四個小數算式，哪一個答案最大？
       var exprs = [];
       var seenVals = {};
       var tries = 0;
@@ -168,7 +168,7 @@
       return tag(GH.choiceQ('dec4',
         GH.lead('比較大小：') + GH.expr('以下哪個算式的答案最大？'),
         best.text, U.shuffle(choices),
-        { guide: guide('逐個計：邊個算式嘅答案最大？', 'fill', maxV, '對了！', '答案最大的是 ' + best.text + ' = ' + maxV + '。') }), 'dec-compare');
+        { guide: guide('逐個計：哪一個算式的答案最大？', 'fill', maxV, '對了！', '答案最大的是 ' + best.text + ' = ' + maxV + '。') }), 'dec-compare');
     }
 
     if (kind === 1) {
@@ -179,7 +179,7 @@
       return tag(decQ(
         (D ? D.verticalMul(a, b) : '') + GH.lead('計算下列算式：') + GH.expr(a + ' × ' + b + ' = ?'),
         ans,
-        guide('先當整數計：' + Math.round(a * 10) + ' × ' + Math.round(b * 10) + ' 是幾多？',
+        guide('先當整數計：' + Math.round(a * 10) + ' × ' + Math.round(b * 10) + ' 是多少？',
           'fill', Math.round(a * 10) * Math.round(b * 10),
           '對了！兩個因數各有一位小數，答案有兩位小數。',
           a + ' × ' + b + ' = ' + ans + '。')
@@ -194,7 +194,7 @@
       return tag(decQ(
         (D ? D.divBracket(div, num2) : '') + GH.lead('計算下列算式：') + GH.expr(num2 + ' ÷ ' + div + ' = ?'),
         quo,
-        guide('除數和被除數同時乘 10，除數變成幾多？',
+        guide('除數和被除數同時乘 10，除數變成多少？',
           'fill', r3(div * 10),
           '對了！除數變成整數，就可以直接除了。',
           num2 + ' ÷ ' + div + ' = ' + quo + '。')
@@ -209,10 +209,10 @@
     var goods = ['枝鉛筆', '個文具盒', '本簿', '個蘋果', '包紙巾'];
     var good = U.pick(goods);
     return tag(decQ(
-      GH.word('每' + good + '售價 ' + price + ' 元，' + name + '買咗 ' + n + ' ' + good + '，共付幾多蚊？'),
+      GH.word('每' + good + '售價 ' + price + ' 元，' + name + '買了 ' + n + ' ' + good + '，共付多少元？'),
       total,
       {
-        guide: guide('先當整數計：' + Math.round(price * 10) + ' × ' + n + ' 是幾多？',
+        guide: guide('先當整數計：' + Math.round(price * 10) + ' × ' + n + ' 是多少？',
           'fill', Math.round(price * 10) * n,
           '對了！再點上小數點。',
           price + ' × ' + n + ' = ' + total + ' 元。')
@@ -232,7 +232,7 @@
       return tag(decQ(
         (D ? D.divBracket(d4, num4) : '') + GH.lead('計算下列算式：') + GH.expr(num4 + ' ÷ ' + d4 + ' = ?'),
         q4,
-        guide('除數和被除數同時乘 10，除數變成幾多？',
+        guide('除數和被除數同時乘 10，除數變成多少？',
           'fill', r3(d4 * 10),
           '對了！除數變成整數，就可以直接除了。',
           num4 + ' ÷ ' + d4 + ' = ' + q4 + '。')
@@ -255,9 +255,9 @@
       return tag(decQ(
         (D ? D.verticalMul(a, b) : '') + GH.lead('計算下列算式：') + GH.expr(a + ' × ' + b + ' = ?'),
         ans,
-        guide('先當整數計，再數小數位：答案有幾多位小數？',
+        guide('先當整數計，再數小數位：答案有多少位小數？',
           'fill', (String(a).split('.')[1] || '').length,
-          '對了！答案就有咁多位小數。',
+          '對了！答案就有這麼多位小數。',
           a + ' × ' + b + ' = ' + ans + '。')
       ), 'dec-mul');
     }
@@ -270,7 +270,7 @@
       return tag(decQ(
         (D ? D.divBracket(d, num) : '') + GH.lead('計算下列算式：') + GH.expr(num + ' ÷ ' + d + ' = ?'),
         q,
-        guide('先估計：' + num + ' ÷ ' + d + ' 大約是幾多？',
+        guide('先估計：' + num + ' ÷ ' + d + ' 大約是多少？',
           'fill', Math.round(q),
           '接近了！再準確計算。',
           num + ' ÷ ' + d + ' = ' + q + '。')
@@ -282,10 +282,10 @@
     var unit = randDec(1, 2.5, 9.8);
     var total2 = r3(unit * kg);
     return tag(decQ(
-      GH.word(kg + ' 公斤蘋果共售 ' + total2 + ' 元，每公斤蘋果售幾多蚊？'),
+      GH.word(kg + ' 公斤蘋果共售 ' + total2 + ' 元，每公斤蘋果售多少元？'),
       unit,
       {
-        guide: guide('求單價要用除法：先當整數計，' + Math.round(total2 * 10) + ' ÷ ' + kg + ' 是幾多？',
+        guide: guide('求單價要用除法：先當整數計，' + Math.round(total2 * 10) + ' ÷ ' + kg + ' 是多少？',
           'fill', Math.round(total2 * 10) / kg,
           '對了！再點上小數點。',
           total2 + ' ÷ ' + kg + ' = ' + unit + ' 元。')
@@ -305,7 +305,7 @@
       return tag(decQ(
         (D ? D.verticalMul(a, b) : '') + GH.lead('計算下列算式：') + GH.expr(a + ' × ' + b + ' = ?'),
         ans,
-        guide('先當整數計，再數小數位：答案有幾多位小數？',
+        guide('先當整數計，再數小數位：答案有多少位小數？',
           'fill', 3,
           '對了！答案有三位小數。',
           a + ' × ' + b + ' = ' + ans + '。')
@@ -321,7 +321,7 @@
       return tag(decQ(
         GH.lead('計算下列算式：') + GH.expr(a2 + ' × ' + b2 + ' × ' + c2 + ' = ?'),
         ans2,
-        guide('先算前兩個數：' + a2 + ' × ' + b2 + ' 是幾多？',
+        guide('先算前兩個數：' + a2 + ' × ' + b2 + ' 是多少？',
           'fill', r3(a2 * b2),
           '對了！再乘 ' + c2 + '。',
           a2 + ' × ' + b2 + ' = ' + r3(a2 * b2) + '；' + r3(a2 * b2) + ' × ' + c2 + ' = ' + ans2 + '。')
@@ -337,7 +337,7 @@
       return tag(decQ(
         GH.lead('計算下列算式：') + GH.expr('(' + a3 + ' ＋ ' + b3 + ') × ' + c3 + ' = ?'),
         ans3,
-        guide('括號先算：' + a3 + ' ＋ ' + b3 + ' 是幾多？',
+        guide('括號先算：' + a3 + ' ＋ ' + b3 + ' 是多少？',
           'fill', r3(a3 + b3),
           '對了！再乘 ' + c3 + '。',
           '(' + a3 + ' ＋ ' + b3 + ') × ' + c3 + ' = ' + r3(a3 + b3) + ' × ' + c3 + ' = ' + ans3 + '。')
@@ -349,9 +349,9 @@
     if (r3(s1 + s2) >= total) { s1 = 1.25; s2 = 2.5; }
     var ans4 = r3(total - s1 - s2);
     return tag(decQ(
-      GH.word('一條繩長 ' + total + ' 米，先剪去 ' + s1 + ' 米，再剪去 ' + s2 + ' 米，剩下幾多米？'),
+      GH.word('一條繩長 ' + total + ' 米，先剪去 ' + s1 + ' 米，再剪去 ' + s2 + ' 米，剩下多少米？'),
       ans4,
-      guide('先求共剪去幾多米：' + s1 + ' ＋ ' + s2 + ' 是幾多？',
+      guide('先求共剪去多少米：' + s1 + ' ＋ ' + s2 + ' 是多少？',
         'fill', r3(s1 + s2),
         '對了！再用總長減去。',
         '共剪去 ' + s1 + ' ＋ ' + s2 + ' = ' + r3(s1 + s2) + ' 米；剩下 ' + total + ' − ' + r3(s1 + s2) + ' = ' + ans4 + ' 米。')

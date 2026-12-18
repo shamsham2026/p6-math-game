@@ -72,7 +72,7 @@
     return U.q({
       topic: 'equation',
       type: 'mc',
-      promptHtml: '<p class="q-lead">邊個係方程 ' + a + 'x + ' + b + ' = ' + rhs + ' 的解？</p>',
+      promptHtml: '<p class="q-lead">哪一個是方程 ' + a + 'x + ' + b + ' = ' + rhs + ' 的解？</p>',
       answer: x,
       choices: U.mcChoices(x, wrongs),
       accept: function (v) { return U.almostEqual(v, x, 0.01); }

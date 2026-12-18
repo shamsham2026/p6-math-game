@@ -1,27 +1,27 @@
 /* 玩完分析＋跟進（試點：小數四則／分數四則／百分數）
-   每題由出題器標記觀念（q.concept）；跟進題只抽分析卡弱觀念嘅新題，唔重用錯題。
-   只存本機，唔上載、唔收姓名。 */
+   每題由出題器標記觀念（q.concept）；跟進題只抽分析卡弱觀念的新題，不重用錯題。
+   只存本機，不上載、不收姓名。 */
 (function (global) {
   'use strict';
   var CONCEPTS = {
     dec4: [
       { id: 'dec-align', name: '小數點對齊（加減）', tip: '加減先將小數點對齊，位值先啱。', kw: ['小數點對齊', '＋', '－'] },
       { id: 'dec-shift', name: '小數點移位（×／÷10、100、1000）', tip: '乘10/100/1000向右移，除就向左移。', kw: ['向右移', '向左移', '× 10', '× 100', '÷ 10', '÷ 100'] },
-      { id: 'dec-mul', name: '小數乘法小數位', tip: '先當整數計，再數因數共有幾多位小數。', kw: ['位小數', '×'] },
+      { id: 'dec-mul', name: '小數乘法小數位', tip: '先當整數計，再數因數共有多少位小數。', kw: ['位小數', '×'] },
       { id: 'dec-div', name: '小數除法移位', tip: '除數被除數同時乘10變整數先除。', kw: ['同時乘', '÷'] },
-      { id: 'dec-compare', name: '小數大小比較', tip: '逐個計，睇位值唔好睇位數多就大。', kw: ['最大', '比較'] }
+      { id: 'dec-compare', name: '小數大小比較', tip: '逐個計，看位值不要看位數多就大。', kw: ['最大', '比較'] }
     ],
     frac4: [
       { id: 'frac-same', name: '同分母加減', tip: '分母不變，只計分子。', kw: ['同分母'] },
       { id: 'frac-common', name: '通分母加減', tip: '異分母先通分母先加減。', kw: ['通分', '公分母'] },
       { id: 'frac-simplify', name: '約簡最簡分數', tip: '分子分母同除最大公因數。', kw: ['最簡', '約簡', '最大公因數'] },
       { id: 'frac-muldiv', name: '分數乘除', tip: '乘法分子乘分子；除法乘倒數。', kw: ['倒數', '×', '÷'] },
-      { id: 'frac-part', name: '分數求量（應用題）', tip: '先求一份係幾多，再乘份數。', kw: ['送咗', '餘下', '佔'] },
-      { id: 'frac-compare', name: '分數大小比較', tip: '化成同分母或小數再比較。', kw: ['邊個分數最大'] },
-      { id: 'frac-conv', name: '分數小數百分數互化', tip: '分母化成100即百分數，分子除分母即小數。', kw: ['等於百分之幾', '等於邊個小數'] }
+      { id: 'frac-part', name: '分數求量（應用題）', tip: '先求一份是多少，再乘份數。', kw: ['送了', '餘下', '佔'] },
+      { id: 'frac-compare', name: '分數大小比較', tip: '化成同分母或小數再比較。', kw: ['哪一個分數最大'] },
+      { id: 'frac-conv', name: '分數小數百分數互化', tip: '分母化成100即百分數，分子除分母即小數。', kw: ['等於百分之幾', '等於哪一個小數'] }
     ],
     pct: [
-      { id: 'pct-conv', name: '百分數小數分數互化', tip: '百分數即分母100，化小數除100。', kw: ['等於邊個', '百分之幾', '分母係 100'] },
+      { id: 'pct-conv', name: '百分數小數分數互化', tip: '百分數即分母100，化小數除100。', kw: ['等於哪一個', '百分之幾', '分母是 100'] },
       { id: 'pct-of', name: '求一個數的百分之幾', tip: '先化小數或求10%再乘。', kw: ['% 的', '的 10%'] },
       { id: 'pct-discount', name: '折扣', tip: '幾折即原價百分之幾十。', kw: ['折'] },
       { id: 'pct-rate', name: '求百分率（部分佔全部）', tip: '部分÷全部，再化百分數。', kw: ['佔全班', '佔'] },
@@ -74,7 +74,7 @@
       weakConcept: weak.length ? weak[0].concept : null,
       followCount: Math.min(8, Math.max(4, wrongTotal * 2)) };
   }
-  // 跟進題：只抽弱觀念嘅新題（4-8題），唔重用錯題、唔混其他觀念。
+  // 跟進題：只抽弱觀念的新題（4-8題），不重用錯題、不混其他觀念。
   function generateFollowUp(topic, conceptId, count, diffs, excludeQuestions) {
     count = Math.min(8, Math.max(4, count || 4));
     diffs = (diffs && diffs.length) ? diffs : ['normal'];
@@ -83,7 +83,7 @@
       if (q && global.Topics) seen[global.Topics.questionKey(q)] = true;
     });
     var list = [], guard = 0;
-    // 先用相鄰難度；某觀念只喺其他難度出現時，擴到全部難度，保證夠題又唔混觀念
+    // 先用相鄰難度；某觀念只在其他難度出現時，擴到全部難度，保證夠題又不混觀念
     var allDiffs = diffs.concat(['easy', 'normal', 'hard', 'expert']
       .filter(function (d) { return diffs.indexOf(d) < 0; }));
     while (list.length < count && guard < 8000) {
@@ -107,10 +107,10 @@
     var html = '<div class="analysis-card" style="background:#fff8e1;border:3px solid #f9a825;border-radius:16px;padding:1rem;margin:1rem 0;text-align:left">';
     html += '<h2 class="section-title">🔍 玩完分析</h2>';
     if (!a.weak.length) {
-      html += '<p>今次三課題觀念都掌握得好，冇明顯卡位！可以挑戰下一級難度。</p>';
+      html += '<p>今次三課題觀念都掌握得好，沒有明顯卡位！可以挑戰下一級難度。</p>';
     } else {
       var w = a.weak[0];
-      html += '<p><strong>你今次' + (w.wrong >= 2 ? '卡喺' : '可能要留意') + '：' + esc(w.concept.name) +
+      html += '<p><strong>你今次' + (w.wrong >= 2 ? '卡在' : '可能要留意') + '：' + esc(w.concept.name) +
         '</strong>（錯 ' + w.wrong + '／' + w.total + ' 題）</p>';
       html += '<p>💡 ' + esc(w.concept.tip) + '</p>';
       if (a.weak.length > 1) {

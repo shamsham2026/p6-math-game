@@ -5,8 +5,8 @@
  * broker（broker.emqx.io 為主，hivemq / mosquitto 後備）。每場一個房間碼，
  * 房間主題 p6arena/<room>/host 及 p6arena/<room>/player/<id>。沒有伺服器、
  * 沒有登入、沒有帳戶。題目由教師端（host）出，學生各自用自己裝置搶答。
- * 計分（Kahoot 式）：答啱 500–1000 分，愈快愈多；答錯 / 唔答 = 0 分。
- * 計時以學生裝置收到題目一刻起計（避免兩邊時鐘唔同步）。
+ * 計分（Kahoot 式）：答啱 500–1000 分，愈快愈多；答錯 / 不答 = 0 分。
+ * 計時以學生裝置收到題目一刻起計（避免兩邊時鐘不同步）。
  * 依賴：全域 createCfBus（js/cf-bus.js）、createNtfyBus（js/ntfy-bus.js，
  * 後備）、mqtt（js/mqtt.min.js，後備）、qrcode（js/qrcode.js）、Topics、
  * U、Frac。
@@ -14,7 +14,7 @@
 (function (global) {
   'use strict';
 
-  // 排頭係 443 埠（標準 HTTPS 埠，學校防火牆通常唔擋）；其餘三個係後備。
+  // 排頭是 443 埠（標準 HTTPS 埠，學校防火牆通常不擋）；其餘三個是後備。
   var BROKERS = [
     'wss://mqtt.eclipseprojects.io:443/mqtt',
     'wss://broker.emqx.io:8084/mqtt',
@@ -52,7 +52,7 @@
     return m ? m[1].toUpperCase() : '';
   }
 
-  // Kahoot 式計分：答啱即刻 500 分，剩低 500 分按速度遞減；答錯 / 唔答 0 分。
+  // Kahoot 式計分：答啱即刻 500 分，剩低 500 分按速度遞減；答錯 / 不答 0 分。
   function scoreFor(correct, ms, limitMs) {
     if (!correct) return 0;
     if (ms == null || isNaN(ms) || ms < 0) ms = limitMs;
@@ -67,7 +67,7 @@
     return Math.abs(a - b) < 0.001;
   }
 
-  // 數字答案的干擾項：±1、±2、×2、÷2、±10%，去重、保持正數（除非答案本身係 0 或負數）。
+  // 數字答案的干擾項：±1、±2、×2、÷2、±10%，去重、保持正數（除非答案本身是 0 或負數）。
   function numDistractors(ans, count) {
     var cands = [];
     var push = function (v) {
@@ -90,7 +90,7 @@
     return String(Math.round(v * 100) / 100);
   }
 
-  // 由小數值還原最簡分數（conv / frac4 的分數題答案本身係 whole + n/d 的數字）。
+  // 由小數值還原最簡分數（conv / frac4 的分數題答案本身是 whole + n/d 的數字）。
   function fracParts(value) {
     var whole = Math.floor(value);
     var frac = value - whole;
@@ -131,7 +131,7 @@
   }
 
   // 將任何競技場題目轉做選擇題（即時搶答只接受點選答案）。
-  // 回傳 { promptHtml, choices: [{ v, label, labelHtml }], answer, answerHtml }，轉唔到就回傳 null。
+  // 回傳 { promptHtml, choices: [{ v, label, labelHtml }], answer, answerHtml }，轉不到就回傳 null。
   function toMC(q) {
     if (!q) return null;
     var i, choices;
@@ -150,7 +150,7 @@
         answerHtml: q.answer ? '正確' : '錯誤'
       };
     }
-    if (q.type !== 'fill') return null; // multi / compare 唔適合搶答，host 會換題
+    if (q.type !== 'fill') return null; // multi / compare 不適合搶答，host 會換題
     var ans = q.answer;
     if (q.inputMode === 'fraction' && isNum(ans)) {
       var parts = fracParts(ans);
@@ -171,7 +171,7 @@
       return { promptHtml: q.promptHtml, choices: shuffle(choices), answer: ans, answerHtml: q.answerHtml || fmtNum(ans) };
     }
     if (typeof ans === 'string') {
-      // 比：答案係 "a:b" 字串。
+      // 比：答案是 "a:b" 字串。
       var m = ans.match(/^(\d+)\s*[:：]\s*(\d+)$/);
       if (!m) return null;
       var a = parseInt(m[1], 10), b = parseInt(m[2], 10);
@@ -231,7 +231,7 @@
     function tryNext() {
       if (ended) return;
       if (idx >= urls.length) {
-        if (opts.onError) opts.onError(new Error('連唔到任何 broker（試過 ' + urls.length + ' 個）'));
+        if (opts.onError) opts.onError(new Error('連不到任何 broker（試過 ' + urls.length + ' 個）'));
         return;
       }
       var url = urls[idx++];
@@ -351,7 +351,7 @@
       }
       emit('lobby', { players: boardOf(players) });
       if (phase === 'question' && index >= 0) {
-        // 遲入場：只補發而家嗰題，唔重置計時同已收嘅答案
+        // 遲入場：只補發現在那題，不重置計時同已收的答案
         publishQuestion();
       }
     }
@@ -427,7 +427,7 @@
       getIndex: function () { return index; },
       start: function () {
         questions = buildQuestions();
-        if (!questions.length) { emit('error', { message: '出唔到題，請再試一次。' }); return false; }
+        if (!questions.length) { emit('error', { message: '出不到題，請再試一次。' }); return false; }
         index = 0;
         bus.publish(hostTopic(room), { t: 'start', total: questions.length, topic: topic, difficulty: difficulty, timeLimit: timeLimit });
         sendQuestion();
@@ -472,7 +472,7 @@
     var onError = function (e) { onEvent('error', { message: e.message }); };
     var bus = opts.busFactory ? opts.busFactory({ room: room, onConnect: onConnect, onError: onError }) : createDefaultBus(room, { brokers: opts.brokers, onConnect: onConnect, onError: onError });
     if (opts.busFactory) {
-      // 測試用 mock bus：冇 onConnect，加入要手動發
+      // 測試用 mock bus：沒有 onConnect，加入要手動發
       setTimeout(function () { bus.publish(playerTopic(room, playerId), { t: 'join', playerId: playerId, name: name }); }, 0);
     }
     var phase = 'join'; // join | lobby | question | answered | reveal | end
@@ -530,7 +530,7 @@
         var ms = Date.now() - receivedAt;
         bus.publish(playerTopic(room, playerId), { t: 'answer', playerId: playerId, n: cur.n, choice: choice, ms: ms });
         phase = 'answered';
-        // 記低自己揀咗乜，等 reveal 嗰陣對返啱唔啱
+        // 記低自己選了甚麼，等 reveal 那陣對返啱不正確
         lastResult = { choice: choice, ms: ms };
         onEvent('answered', { choice: choice, ms: ms });
         return true;

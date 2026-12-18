@@ -31,17 +31,17 @@
     frac4: '分數加減乘除，通分母再計，答案約簡至最簡分數。',
     conv: '分數、小數、百分數可以互相轉換；化分數記得約簡至最簡。',
     avg: '平均數 = 總和 ÷ 數目；知道平均數可以求返總和。',
-    pct: '百分數即係分母係 100 的分數；折扣、利息、增減都係咁計。',
+    pct: '百分數即是分母是 100 的分數；折扣、利息、增減都是這麼計。',
     ratio: '化簡比、求比值、按比例分配。',
     speed: '距離 = 速率 × 時間，留意單位要一致。',
     circle: '圓周 = π × 直徑，圓面積 = π × 半徑²；π 取 3.14。',
-    stats: '讀棒形圖、折線圖、圓形圖：先睇標題同單位，再逐格讀數。',
+    stats: '讀棒形圖、折線圖、圓形圖：先看標題同單位，再逐格讀數。',
     capvol: '長方體體積 = 長 × 闊 × 高；1 立方厘米 = 1 毫升，1 立方分米 = 1 升。',
-    alg: '解方程：加變減、乘變除，將未知數留喺一邊。',
+    alg: '解方程：加變減、乘變除，將未知數留在一邊。',
     solids: '數面、稜、頂點：角柱 n+2 面、3n 條稜；角錐 n+1 面、2n 條稜。',
-    nets: '正方體展開圖有 6 個正方形；摺起時唔可以重疊、唔可以缺面。',
-    sym: '沿對稱軸摺合，兩邊完全重合；數一數有幾多條對稱軸。',
-    mixper: '周界、面積、體積混合題：睇清楚問咩，先揀啱公式。',
+    nets: '正方體展開圖有 6 個正方形；摺起時不可以重疊、不可以缺面。',
+    sym: '沿對稱軸摺合，兩邊完全重合；數一數有多少條對稱軸。',
+    mixper: '周界、面積、體積混合題：看清楚問咩，先選啱公式。',
     cross: '跨課題綜合：每題橫跨兩個或以上課題，綜合運用已有知識。'
   };
 
@@ -185,7 +185,7 @@
     showScreen('screen-home');
   }
 
-  /* ---- 3D 對戰：主頁設定（角色 + 對戰時間）同排行榜 ---- */
+  /* ---- 3D 對戰：主頁設定（角色 + 對戰時間）同排走榜 ---- */
   function isBattleMode() {
     return state.mode === 'versus' || state.mode === 'ai';
   }
@@ -219,10 +219,10 @@
     var ul = $('#battle-board');
     if (!ul) return;
     var sub = $('#battle-board-sub');
-    if (sub) sub.textContent = '「' + topicName(state.topic) + '」課題嘅最高分對戰';
+    if (sub) sub.textContent = '「' + topicName(state.topic) + '」課題的最高分對戰';
     var top = Battle3D.topForTopic(state.topic, 5);
     if (!top.length) {
-      ul.innerHTML = '<li class="b3d-board-empty">呢個課題未有對戰紀錄，快啲開一局啦！</li>';
+      ul.innerHTML = '<li class="b3d-board-empty">這一個課題未有對戰紀錄，快些開一局！</li>';
     } else {
       var medals = ['🥇', '🥈', '🥉', '4', '5'];
       ul.innerHTML = top.map(function (e, i) {
@@ -365,7 +365,7 @@
     initHome();
   }
 
-  /* ---- 對戰 AI：每題按難度排程出招；人手贏咗 / 換題就取消 ---- */
+  /* ---- 對戰 AI：每題按難度排程出招；人手贏了 / 換題就取消 ---- */
   function clearAiTimer() {
     if (state.aiTimer) clearTimeout(state.aiTimer);
     state.aiTimer = null;
@@ -818,12 +818,12 @@
 
     if (!g) {
       // 舊課題未設分步引導題時，提供針對課題的具體提示與直接看解說選項
-      var tip = (Game.HINTS && Game.HINTS[q.topic]) || '再細心檢查一次步驟或用算草區寫出來！';
+      var tip = (Game.HINTS && Game.HINTS[q.topic]) || '再小心檢查一次步驟或用算草區寫出來！';
       box.innerHTML = head +
         '<p class="guide-card__prompt">' + Frac.escape(tip) + '</p>' +
         '<div class="guide-card__actions">' +
         '<button type="button" class="btn btn-primary" id="btn-guide-retry">我明白了，再試一次</button>' +
-        '<button type="button" class="btn btn-ghost" id="btn-guide-skip">睇正確答案</button>' +
+        '<button type="button" class="btn btn-ghost" id="btn-guide-skip">看正確答案</button>' +
         '</div>';
       card.insertBefore(box, $('#next-wrap').parentNode === card ? $('#next-wrap') : null);
       if ($('#next-wrap') && $('#next-wrap').parentNode === $('#answer-area')) {
@@ -865,7 +865,7 @@
     }
     bodyHtml += '<div class="guide-card__result" id="guide-step-result"></div>' +
       '<div class="guide-card__actions" style="margin-top:0.5rem">' +
-      '<button type="button" class="btn btn-ghost" id="btn-guide-explain" style="font-size:0.85rem">直接睇解說</button>' +
+      '<button type="button" class="btn btn-ghost" id="btn-guide-explain" style="font-size:0.85rem">直接看解說</button>' +
       '</div>';
 
     box.innerHTML = bodyHtml;
@@ -1104,7 +1104,7 @@
 
     if (!result.triggerGuide && !result.finalFail) {
       // 第 1 或 第 2 次答錯：重試機會
-      fb.innerHTML = iconNo + ' <span>唔啱，再試一次！（第 ' + result.attempts + '/3 次，錯 3 次會有小芽引導）</span>';
+      fb.innerHTML = iconNo + ' <span>不正確，再試一次！（第 ' + result.attempts + '/3 次，錯 3 次會有小芽引導）</span>';
       if (btnEl) {
         btnEl.classList.add('wrong');
         setTimeout(function () { btnEl.classList.remove('wrong'); }, 550);
@@ -1127,7 +1127,7 @@
     s.lockedElapsedMs = result.elapsedMs;
     var q = Game.currentQuestion(s);
     var explain = (q && q.guide && q.guide.explainHtml) ? ('<br><small>' + q.guide.explainHtml + '</small>') : '';
-    fb.innerHTML = iconNo + ' <span>唔啱。正確答案：' + formatAnswerDisplay(result.answer, q) + explain + '</span>';
+    fb.innerHTML = iconNo + ' <span>不正確。正確答案：' + formatAnswerDisplay(result.answer, q) + explain + '</span>';
     if (btnEl) btnEl.classList.add('wrong');
     setAnswerAreaEnabled(false);
     var nw2 = $('#next-wrap');
@@ -1197,7 +1197,7 @@
     panel.classList.add('got-no');
     setBattleFx(playerIndex, 'hit');
     fb.classList.add('no', 'show');
-    fb.innerHTML = iconNo + ' <span>唔啱 · 對手仲可以搶答</span>';
+    fb.innerHTML = iconNo + ' <span>不正確 · 對手還可以搶答</span>';
     if (btnEl) btnEl.classList.add('wrong');
     state.advPose = 'stumble';
     renderVersusCenter('stumble');
@@ -1211,10 +1211,10 @@
     if (result.bothWrong) {
       s.lockedElapsedMs = result.elapsedMs;
       var reveal = formatAnswerDisplay(result.answer, Game.currentQuestion(s));
-      fb.innerHTML = iconNo + ' <span>兩邊都唔啱 · 答案：' + reveal + '</span>';
+      fb.innerHTML = iconNo + ' <span>兩邊都不正確 · 答案：' + reveal + '</span>';
       var ofb2 = $('#vs-feedback-' + other);
       ofb2.classList.add('no', 'show');
-      ofb2.innerHTML = iconNo + ' <span>兩邊都唔啱 · 答案：' + reveal + '</span>';
+      ofb2.innerHTML = iconNo + ' <span>兩邊都不正確 · 答案：' + reveal + '</span>';
       $('#btn-vs-next').hidden = false;
       $('#btn-vs-next').textContent = '下一題 →';
     } else {
@@ -1350,22 +1350,22 @@
     );
   }
 
-  // 小六要快要準：結果頁一句評語，準確率 + 平均時間一齊睇。
+  // 小六要快要準：結果頁一句評語，準確率 + 平均時間一起看。
   function speedVerdict(pl, targetSec) {
     var acc = pl.total ? pl.accuracy : 0;
     var avgSec = pl.avgMs == null ? null : pl.avgMs / 1000;
     var fast = avgSec != null && avgSec <= targetSec;
     var text;
     if (acc >= 0.9 && fast) text = '又快又準！';
-    else if (acc >= 0.9) text = '夠準，可以再快啲！';
+    else if (acc >= 0.9) text = '夠準，可以再快些！';
     else if (acc >= 0.7 && fast) text = '夠快，準確率再加油！';
-    else if (acc >= 0.7) text = '唔錯，準確同速度一齊練！';
-    else text = '慢慢嚟，先求準確！';
+    else if (acc >= 0.7) text = '不錯，準確同速度一起練！';
+    else text = '慢慢來，先求準確！';
     return '<p class="speed-verdict">' + text + '</p>';
   }
 
   function reviewList(reviews, names) {
-    if (!reviews || !reviews.length) return '<p class="review-empty">今次冇錯題，好犀利！</p>';
+    if (!reviews || !reviews.length) return '<p class="review-empty">今次沒有錯題，好犀利！</p>';
     return '<ul class="review-list">' + reviews.map(function (r) {
       var who = names ? ((names[r.playerIndex] || '') + ' · ') : '';
       return '<li>' +
@@ -1402,7 +1402,7 @@
       html += statCards(sum.players[0]) + speedVerdict(sum.players[0], Game.targetSeconds(s.topic, s.difficulty));
     }
     if (typeof Analysis !== 'undefined' && s.mode !== 'versus') html += Analysis.renderCard(s.topic, s.events || [], sum.reviews || []);
-    html += '<h2 class="section-title">再睇一眼</h2>' + reviewList(sum.reviews, s.mode === 'versus' ? [sum.players[0].name, sum.players[1].name] : null);
+    html += '<h2 class="section-title">再看一眼</h2>' + reviewList(sum.reviews, s.mode === 'versus' ? [sum.players[0].name, sum.players[1].name] : null);
     return html;
   }
 
@@ -1471,7 +1471,7 @@
         var lower = diffs[Math.max(0, cur - 1)];
         var qs = [];
         try {
-          // 只練分析卡弱觀念嘅新題，唔重用剛答錯嘅原題
+          // 只練分析卡弱觀念的新題，不重用剛答錯的原題
           qs = Analysis.generateFollowUp(state.topic, state.followConcept, n,
             [lower, state.difficulty], state.lastMissedQuestions || []);
         } catch (e) { qs = []; }
@@ -1514,7 +1514,7 @@
     var clearBoardBtn = $('#btn-clear-battle-board');
     if (clearBoardBtn) {
       clearBoardBtn.addEventListener('click', function () {
-        if (confirm('確定清除對戰排行榜？')) {
+        if (confirm('確定清除對戰排走榜？')) {
           if (typeof Battle3D !== 'undefined') Battle3D.clearBoard();
           renderBattleBoard();
         }
@@ -1594,7 +1594,7 @@
   }
 
   function bindLive() {
-    if (typeof Live === 'undefined') return; // live.js 未載入：入口唔做嘢
+    if (typeof Live === 'undefined') return; // live.js 未載入：入口不做嘢
     var sel = $('#live-topic');
     Topics.TOPIC_ORDER.forEach(function (id) {
       var o = document.createElement('option');
@@ -1658,7 +1658,7 @@
           } else if (type === 'reveal') {
             $('#live-host-choices').innerHTML = liveChoicesHtml(d.question.choices, { answer: d.question.answer });
             $('#live-host-board').hidden = false;
-            $('#live-host-board').innerHTML = '<h3 class="section-title">排行榜</h3>' + liveBoardHtml(d.board);
+            $('#live-host-board').innerHTML = '<h3 class="section-title">排走榜</h3>' + liveBoardHtml(d.board);
             $('#btn-live-reveal').hidden = true;
             $('#btn-live-next').hidden = false;
           } else if (type === 'end') {
@@ -1667,7 +1667,7 @@
           }
         }
       });
-      // 房間碼、加入連結同 QR 碼即刻顯示，唔等 broker 連線（QR 只係編碼加入連結，唔需要連線）
+      // 房間碼、加入連結同 QR 碼即刻顯示，不等 broker 連線（QR 只是編碼加入連結，不需要連線）
       $('#live-room-code').textContent = liveHost.room;
       var joinUrl = Live.joinUrl(liveHost.room);
       $('#live-join-url').textContent = joinUrl;
@@ -1700,10 +1700,10 @@
           } else if (type === 'error') {
             $('#live-player-status').textContent = '連線失敗：' + (d.message || '請檢查網絡再試');
           } else if (type === 'welcome') {
-            $('#live-player-who').textContent = '房間 ' + room + ' · 你係「' + d.name + '」';
+            $('#live-player-who').textContent = '房間 ' + room + ' · 你是「' + d.name + '」';
             showLivePlayerPanel('live-player-lobby');
           } else if (type === 'start') {
-            $('#live-player-wait').textContent = '開始喇…';
+            $('#live-player-wait').textContent = '開始…';
           } else if (type === 'question') {
             livePlayerChoices = d.choices || [];
             showLivePlayerPanel('live-player-q');
@@ -1726,16 +1726,16 @@
           } else if (type === 'reveal') {
             showLivePlayerPanel('live-player-reveal');
             var v = $('#live-player-verdict');
-            if (d.myCorrect === true) { v.textContent = '答啱喇！'; v.className = 'section-title live-verdict-ok'; }
-            else if (d.myCorrect === false) { v.textContent = '答錯咗'; v.className = 'section-title live-verdict-no'; }
-            else { v.textContent = '今題你冇答'; v.className = 'section-title'; }
+            if (d.myCorrect === true) { v.textContent = '答啱！'; v.className = 'section-title live-verdict-ok'; }
+            else if (d.myCorrect === false) { v.textContent = '答錯了'; v.className = 'section-title live-verdict-no'; }
+            else { v.textContent = '今題你沒有答'; v.className = 'section-title'; }
             var me = d.me;
-            $('#live-player-result').textContent = me ? ('你而家 ' + me.points + ' 分 · 第 ' + me.rank + ' 名（共 ' + (d.board || []).length + ' 人）') : '';
+            $('#live-player-result').textContent = me ? ('你現在 ' + me.points + ' 分 · 第 ' + me.rank + ' 名（共 ' + (d.board || []).length + ' 人）') : '';
             $('#live-player-board').innerHTML = liveBoardHtml(d.board, livePlayer ? livePlayer.playerId : null);
           } else if (type === 'end') {
             showLivePlayerPanel('live-player-end');
             var me2 = d.me;
-            $('#live-player-final-me').textContent = me2 ? ('你係「' + me2.name + '」· ' + me2.points + ' 分 · 第 ' + me2.rank + ' 名') : '';
+            $('#live-player-final-me').textContent = me2 ? ('你是「' + me2.name + '」· ' + me2.points + ' 分 · 第 ' + me2.rank + ' 名') : '';
             $('#live-player-final').innerHTML = liveBoardHtml(d.board, livePlayer ? livePlayer.playerId : null);
           }
         }

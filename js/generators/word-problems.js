@@ -110,7 +110,7 @@
       inputMode: 'fraction',
       promptHtml: '<p class="q-lead">文字題</p><p class="q-word">' +
         '蛋糕切成 ' + den + ' 等份，小華吃了 ' + Frac.html(num, den) +
-        '，剩低 ' + Frac.html(den - num, den) + '。若整塊是 1，小華吃了幾多？（約簡）</p>',
+        '，剩低 ' + Frac.html(den - num, den) + '。若整塊是 1，小華吃了多少？（約簡）</p>',
       answer: Frac.simplify(num, den),
       answerDisplay: Frac.html(num, den),
       accept: global.GenFraction.acceptFrac(Frac.simplify(num, den))

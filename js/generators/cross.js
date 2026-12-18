@@ -74,7 +74,7 @@
       return numQ(
         GH.word('一個長方形的面積是 ' + area + ' 平方厘米，長是 ' + len + ' 厘米，它的周界是多少厘米？'),
         per,
-        guide('先求闊：' + area + ' ÷ ' + len + ' 是幾多？',
+        guide('先求闊：' + area + ' ÷ ' + len + ' 是多少？',
           'fill', wid,
           '對了！闊是 ' + wid + ' 厘米。',
           '闊 = ' + area + ' ÷ ' + len + ' = ' + wid + ' 厘米；周界 = (' + len + ' + ' + wid + ') × 2 = ' + per + ' 厘米。'),
@@ -90,9 +90,9 @@
       var t1 = l1[0] / l1[1], t2 = l2[0] / l2[1];
       var totalT = t1 + t2;
       return numQ(
-        GH.word('小文由甲地去乙地：第一段路 ' + l1[0] + ' 公里，時速 ' + l1[1] + ' 公里；第二段路 ' + l2[0] + ' 公里，時速 ' + l2[1] + ' 公里。全程共需幾多小時？'),
+        GH.word('小文由甲地去乙地：第一段路 ' + l1[0] + ' 公里，時速 ' + l1[1] + ' 公里；第二段路 ' + l2[0] + ' 公里，時速 ' + l2[1] + ' 公里。全程共需多少小時？'),
         totalT,
-        guide('先求第一段時間：' + l1[0] + ' ÷ ' + l1[1] + ' 是幾多小時？',
+        guide('先求第一段時間：' + l1[0] + ' ÷ ' + l1[1] + ' 是多少小時？',
           'fill', t1,
           '對了！再加第二段。',
           '第一段：' + l1[0] + ' ÷ ' + l1[1] + ' = ' + t1 + ' 小時；第二段：' + l2[0] + ' ÷ ' + l2[1] + ' = ' + t2 + ' 小時；合共 ' + totalT + ' 小時。'),
@@ -110,7 +110,7 @@
         return numQ(
           GH.word('一個長方形長 ' + dm[0] + ' 米、闊 ' + dm[1] + ' 米，它的周界是多少厘米？'),
           per4,
-          guide('先將長化為厘米：' + dm[0] + ' 米 = 幾多厘米？',
+          guide('先將長化為厘米：' + dm[0] + ' 米 = 多少厘米？',
             'fill', lCm,
             '對了！闊是 ' + wCm + ' 厘米。',
             '長 = ' + dm[0] + ' 米 = ' + lCm + ' 厘米；闊 = ' + dm[1] + ' 米 = ' + wCm + ' 厘米；周界 = (' + lCm + ' + ' + wCm + ') × 2 = ' + per4 + ' 厘米。'),
@@ -121,7 +121,7 @@
       return numQ(
         GH.word('一個長方形長 ' + dm[0] + ' 米、闊 ' + dm[1] + ' 米，它的面積是多少平方厘米？'),
         area4,
-        guide('先將長化為厘米：' + dm[0] + ' 米 = 幾多厘米？',
+        guide('先將長化為厘米：' + dm[0] + ' 米 = 多少厘米？',
           'fill', lCm,
           '對了！闊是 ' + wCm + ' 厘米。',
           '長 = ' + dm[0] + ' 米 = ' + lCm + ' 厘米；闊 = ' + dm[1] + ' 米 = ' + wCm + ' 厘米；面積 = ' + lCm + ' × ' + wCm + ' = ' + area4 + ' 平方厘米。'),
@@ -135,7 +135,7 @@
       return numQ(
         GH.word('一個對稱圖形沿對稱軸摺合後，一半的面積是 ' + half + ' 平方厘米，整個圖形的面積是多少平方厘米？'),
         half * 2,
-        guide('對稱圖形的兩邊面積相等：一半是 ' + half + '，全圖是幾多？',
+        guide('對稱圖形的兩邊面積相等：一半是 ' + half + '，全圖是多少？',
           'fill', half * 2,
           '對了！全圖是兩倍。',
           '沿對稱軸摺合，兩邊完全重合，面積相等；全圖面積 = ' + half + ' × 2 = ' + (half * 2) + ' 平方厘米。'),
@@ -150,9 +150,9 @@
       var c = U.randInt(3, 8);
       var ans6 = (a + b) * c;
       return numQ(
-        GH.word('每盒有 (' + a + ' + ' + b + ') 枝鉛筆，小文買了 ' + c + ' 盒，共有幾多枝鉛筆？'),
+        GH.word('每盒有 (' + a + ' + ' + b + ') 枝鉛筆，小文買了 ' + c + ' 盒，共有多少枝鉛筆？'),
         ans6,
-        guide('括號先算：' + a + ' + ' + b + ' 是幾多？',
+        guide('括號先算：' + a + ' + ' + b + ' 是多少？',
           'fill', a + b,
           '對了！每盒有 ' + (a + b) + ' 枝。',
           '每盒有 ' + a + ' + ' + b + ' = ' + (a + b) + ' 枝；' + c + ' 盒共有 ' + (a + b) + ' × ' + c + ' = ' + ans6 + ' 枝。'),
@@ -172,7 +172,7 @@
       return numQ(
         GH.word('甲和乙按 ' + rr[0] + ' : ' + rr[1] + ' 分 ' + total7 + ' 元，' + (askFirst ? '甲' : '乙') + '可得的錢佔總數的百分之幾？'),
         pct7,
-        guide('先求一份是幾多：' + total7 + ' ÷ ' + parts + ' 是幾多？',
+        guide('先求一份是多少：' + total7 + ' ÷ ' + parts + ' 是多少？',
           'fill', per,
           '對了！' + (askFirst ? '甲' : '乙') + '得 ' + share + ' 元，再求百分率。',
           (askFirst ? '甲' : '乙') + '得 ' + share + ' 元，佔總數 ' + share + ' ÷ ' + total7 + ' = ' + pct7 + '%。'),
@@ -188,9 +188,9 @@
       if (used !== Math.floor(used)) { total8 = 240; fr8 = [3, 4]; used = 180; }
       var left = total8 - used;
       return numQ(
-        GH.word('一個水箱可盛水 ' + total8 + ' 升，現已盛了 ' + fracHtml(fr8[0], fr8[1]) + '，還要注幾多升水先至注滿？'),
+        GH.word('一個水箱可盛水 ' + total8 + ' 升，現已盛了 ' + fracHtml(fr8[0], fr8[1]) + '，還要注多少升水先至注滿？'),
         left,
-        guide('先求已盛了幾多升：' + total8 + ' × ' + fracHtml(fr8[0], fr8[1]) + ' 是幾多？',
+        guide('先求已盛了多少升：' + total8 + ' × ' + fracHtml(fr8[0], fr8[1]) + ' 是多少？',
           'fill', used,
           '對了！再用總容量減去。',
           '已盛了 ' + total8 + ' × ' + fracHtml(fr8[0], fr8[1]) + ' = ' + used + ' 升；還要注 ' + total8 + ' − ' + used + ' = ' + left + ' 升。'),
@@ -221,7 +221,7 @@
     var v = U.pick([30, 40, 50, 60, 70, 80]);
     var d = t * v;
     return numQ(
-      GH.word('一架車行了 ' + d + ' 公里，用了 ' + t + ' 小時。設時速為 x 公里，列式 ' + t + 'x = ' + d + '，x = ?'),
+      GH.word('一架車走了 ' + d + ' 公里，用了 ' + t + ' 小時。設時速為 x 公里，列式 ' + t + 'x = ' + d + '，x = ?'),
       v,
       guide('解方程 ' + t + 'x = ' + d + '：兩邊除以 ' + t + '。',
         'fill', v,
@@ -242,9 +242,9 @@
       var area = r2(3.14 * r * r);
       var part = r2(area * pct / 100);
       return decQ(
-        (D ? D.circleSvg({ r: r }) : '') + GH.word('一個圓的半徑是 ' + r + ' 厘米（π 取 3.14），它的面積的 ' + pct + '% 是幾多平方厘米？'),
+        (D ? D.circleSvg({ r: r }) : '') + GH.word('一個圓的半徑是 ' + r + ' 厘米（π 取 3.14），它的面積的 ' + pct + '% 是多少平方厘米？'),
         part,
-        guide('先求圓面積：3.14 × ' + r + ' × ' + r + ' 是幾多？',
+        guide('先求圓面積：3.14 × ' + r + ' × ' + r + ' 是多少？',
           'fill', area,
           '對了！再求 ' + pct + '%。',
           '圓面積 = 3.14 × ' + r + ' × ' + r + ' = ' + area + ' 平方厘米；' + pct + '% = ' + area + ' × ' + pct + '% = ' + part + ' 平方厘米。'),
@@ -270,7 +270,7 @@
       return numQ(
         GH.lead('讀棒形圖：') + (D ? D.barChartSvg(topic.labels, values) : '') + GH.expr('棒形圖顯示全班 100 人最喜歡的' + topic.thing + '，喜歡「' + label + '」的佔全班百分之幾？'),
         values[idx],
-        guide('喜歡「' + label + '」的有幾多人？',
+        guide('喜歡「' + label + '」的有多少人？',
           'fill', values[idx],
           '對了！全班 100 人，佔百分之幾？',
           '喜歡「' + label + '」的有 ' + values[idx] + ' 人，佔全班 ' + values[idx] + ' ÷ 100 = ' + values[idx] + '%。'),
@@ -284,9 +284,9 @@
       var mins = U.pick([10, 12, 15, 20]);
       var cap = rate * mins;
       return numQ(
-        GH.word('水喉每分鐘注水 ' + rate + ' 升，' + mins + ' 分鐘後水箱注滿，這個水箱可盛水幾多升？'),
+        GH.word('水喉每分鐘注水 ' + rate + ' 升，' + mins + ' 分鐘後水箱注滿，這個水箱可盛水多少升？'),
         cap,
-        guide('容量 = 注水速率 × 時間：' + rate + ' × ' + mins + ' 是幾多？',
+        guide('容量 = 注水速率 × 時間：' + rate + ' × ' + mins + ' 是多少？',
           'fill', cap,
           '對了！',
           '水箱容量 = ' + rate + ' × ' + mins + ' = ' + cap + ' 升。'),
@@ -304,7 +304,7 @@
     return numQ(
       GH.word('甲、乙、丙三人按 ' + rr[0] + ' : ' + rr[1] + ' : ' + rr[2] + ' 分 ' + total + ' 元，乙可得的錢佔總數的百分之幾？'),
       pct4,
-      guide('先求一份是幾多：' + total + ' ÷ ' + parts + ' 是幾多？',
+      guide('先求一份是多少：' + total + ' ÷ ' + parts + ' 是多少？',
         'fill', per,
         '對了！乙得 ' + share + ' 元，再求百分率。',
         '乙得 ' + share + ' 元，佔總數 ' + share + ' ÷ ' + total + ' = ' + pct4 + '%。'),

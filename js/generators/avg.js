@@ -104,7 +104,7 @@
       return GH.choiceQ('avg',
         GH.lead('比較平均數：') + GH.expr('以下哪組數的平均數最大？'),
         best.arr.join(','), U.shuffle(choices),
-        { guide: guide('逐組計平均數：最大嗰組平均數係幾多？', 'fill', maxM, '對了！', '平均數最大的是 ' + best.arr.join('、') + '，平均數是 ' + maxM + '。') });
+        { guide: guide('逐組計平均數：最大那組平均數是多少？', 'fill', maxM, '對了！', '平均數最大的是 ' + best.arr.join('、') + '，平均數是 ' + maxM + '。') });
     }
 
     if (kind === 1) {

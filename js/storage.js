@@ -45,7 +45,7 @@
         mastery: Object.assign({}, d.mastery, data.mastery || {}),
         mulHeat: Object.assign({}, d.mulHeat, data.mulHeat || {})
       });
-      // 舊版預設 120 秒係寫死嘅出廠值，冇得畀用家自己揀，舊機一律跟新預設 180 秒。
+      // 舊版預設 120 秒是寫死的出廠值，沒有得給用家自己選，舊機一律跟新預設 180 秒。
       if (merged.settings.secondsPerRound === 120) merged.settings.secondsPerRound = 180;
       return merged;
     } catch (e) {
