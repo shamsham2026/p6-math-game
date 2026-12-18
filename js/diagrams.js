@@ -250,14 +250,16 @@
     var unit = o.unit || '';
     var total = 0;
     segments.forEach(function (s) { total += s.value; });
-    var colors = ['rgba(125,211,252,0.55)', 'rgba(253,230,138,0.65)', 'rgba(167,243,208,0.6)', 'rgba(252,165,165,0.55)', 'rgba(196,181,253,0.55)'];
+    /* 塗色規則（Ueda 2026-12-18）：同一題分數圖入面塗色部分全部同一隻色，
+       全平台一致用鮮明橙色；ABCD 選項本身嘅顏色唔受影響。 */
+    var fillColor = '#f97316';
     var x0 = 30, w = 260, y = 62, h = 40;
     var x = x0;
     var body = '';
     var labelsBelow = '';
     segments.forEach(function (s, i) {
       var segW = Math.round(w * s.value / total);
-      var fill = colors[i % colors.length];
+      var fill = fillColor;
       body += '<rect x="' + x + '" y="' + y + '" width="' + segW + '" height="' + h + '" fill="' + fill + '" stroke="#92400e" stroke-width="2.5"/>';
       var label = s.label + (unit ? ' ' + unit : '');
       if (segW >= 52) {
@@ -980,7 +982,7 @@
     var mid = a0 + (ang / 2) * Math.PI / 180;
     var tx = Math.round(cx + R * 0.55 * Math.cos(mid)), ty = Math.round(cy + R * 0.55 * Math.sin(mid));
     var body = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="#fde68a" stroke="#92400e" stroke-width="3.5"/>' +
-      '<path d="M ' + cx + ' ' + cy + ' L ' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A ' + R + ' ' + R + ' 0 ' + large + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5"/>' +
+      '<path d="M ' + cx + ' ' + cy + ' L ' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A ' + R + ' ' + R + ' 0 ' + large + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Z" fill="#f97316" stroke="#92400e" stroke-width="2.5"/>' +
       dimText(tx, ty + 4, pct + '%') +
       dimText(214, 80, '「' + label + '」', 'start') +
       dimText(214, 100, pct + '%', 'start');
